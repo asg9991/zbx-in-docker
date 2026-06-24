@@ -92,7 +92,7 @@ Definidas en `.env`:
 ```env
 UNIFI_URL=https://10.0.0.40
 UNIFI_USER=admin
-UNIFI_PASS=Sitio-E\$2026
+UNIFI_PASS=CHANGE_ME
 ```
 
 Configuradas en `docker-compose.yml`:
