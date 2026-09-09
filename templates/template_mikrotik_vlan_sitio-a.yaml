@@ -1,0 +1,177 @@
+# Sitio-A-dedicated MikroTik VLAN template (Zabbix 7.4 export format).
+#
+# Same LLD approach as template_mikrotik_vlan_generic.yaml, but the discovery
+# filter is whitelisted to the union of Sitio-A VLAN IDs (proven live via snmpwalk):
+#   100,105,110,111,115,120,125,130,135,140,145,150,155,160,165,170,175,180,185,190,195,205,210,215,220,225,230,235,240,245,250,301,305,310,315,320
+#
+# Per-host ifIndex reference (snmpwalk, community public; ifDescr==ifName==vlan<ID>):
+#   10.0.0.6: vlan105 idx40, vlan145 idx41, vlan215 idx43, vlan195 idx47, vlan155 idx48 (stale vlan225 idx45 down — excluded, belongs to 502/.59)
+#   10.0.0.8: vlan100 idx47, vlan110 idx48, vlan120 idx45, vlan140 idx46, vlan160 idx49, vlan310 idx54
+#   10.0.0.7: vlan180 idx78, vlan240 idx77, vlan245 idx80, vlan250 idx79, vlan301 idx83, vlan305 idx84, vlan315 idx86, vlan320 idx87
+#   10.0.0.10: vlan125 idx61, vlan130 idx60, vlan135 idx59, vlan150 idx58, vlan165 idx57, vlan170 idx56 (stale vlan10 idx62 excluded per client correction)
+#   10.0.0.11: vlan111 idx60, vlan115 idx59, vlan185 idx58, vlan205 idx57, vlan210 idx55, vlan230 idx56
+#   10.0.0.9: vlan175 idx78, vlan190 idx79, vlan220 idx81, vlan225 idx77, vlan235 idx80 (vlan225 authoritative here, up — not on 401/.56)
+# NOTE: ifIndex can shift on reboot/config change -> LLD (not hardcoded idx) is authoritative.
+# Numeric HC OIDs only (poller has no MIBs):
+#   In  .1.3.6.1.2.1.31.1.1.1.6.<idx>   Out .1.3.6.1.2.1.31.1.1.1.10.<idx>
+zabbix_export:
+  version: '7.4'
+  template_groups:
+    - uuid: 299c38f2c1094cabaf9676e6f9d6bea2
+      name: 'Templates/Network devices'
+  templates:
+    - uuid: 21fc0a02f35149ba866afb060f95595e
+      template: 'Mikrotik VLAN Sitio-A by SNMP'
+      name: 'Mikrotik VLAN Sitio-A by SNMP'
+      description: |
+        Sitio-A-dedicated template: discovers ONLY the whitelisted Sitio-A VLAN IDs
+        via LLD on {#IFDESCR} (see {$Sitio-A.VLAN.MATCHES}); pppoe-* excluded.
+
+        Sitio-A hosts (ejemplo 401/402/501/601/602/502 site labels to be assigned
+        per host inventory — confirm IP-to-model mapping before linking):
+        - 10.0.0.6: vlan 105,145,155,195,215
+        - 10.0.0.8: vlan 100,110,120,140,160,310
+        - 10.0.0.7: vlan 180,240,245,250,301,305,315,320
+        - 10.0.0.10: vlan 125,130,135,150,165,170
+        - 10.0.0.11: vlan 111,115,185,205,210,230
+        - 10.0.0.9: vlan 175,190,220,225,235
+
+        Numeric OIDs only (poller has no MIBs):
+        In  .1.3.6.1.2.1.31.1.1.1.6.<idx>  (ifHCInOctets, 64-bit)
+        Out .1.3.6.1.2.1.31.1.1.1.10.<idx> (ifHCOutOctets, 64-bit)
+        Per-host ifIndex reference is kept as comments at the top of this file.
+      groups:
+        - name: 'Templates/Network devices'
+      items:
+        - uuid: 043e7ee4267a4c13b06a0b4a385ed35c
+          name: 'Mikrotik VLAN Sitio-A: SNMP walk VLAN interfaces'
+          type: SNMP_AGENT
+          snmp_oid: 'walk[1.3.6.1.2.1.31.1.1.1.1,1.3.6.1.2.1.31.1.1.1.18,1.3.6.1.2.1.2.2.1.2,1.3.6.1.2.1.2.2.1.3,1.3.6.1.2.1.31.1.1.1.6,1.3.6.1.2.1.31.1.1.1.10]'
+          key: net.vlan.walk
+          delay: 1m
+          history: '0'
+          value_type: TEXT
+          description: 'Master walk feeding Sitio-A VLAN discovery and 64-bit HC counters (IF-MIB, numeric OIDs).'
+          tags:
+            - tag: component
+              value: raw
+      discovery_rules:
+        - uuid: 8f6ee3d5e04e45548dc3e67f3024ac16
+          name: 'Sitio-A VLAN interfaces discovery'
+          type: DEPENDENT
+          key: net.vlan.discovery
+          delay: 1h
+          filter:
+            evaltype: AND
+            conditions:
+              - macro: '{#IFDESCR}'
+                value: '{$Sitio-A.VLAN.MATCHES}'
+              - macro: '{#IFDESCR}'
+                value: '{$Sitio-A.VLAN.NOT_MATCHES}'
+                operator: NOT_MATCHES_REGEX
+              - macro: '{#IFNAME}'
+                value: '{$Sitio-A.VLAN.NOT_MATCHES}'
+                operator: NOT_MATCHES_REGEX
+          description: 'Discovers whitelisted Sitio-A VLANs only; excludes pppoe-* churn.'
+          item_prototypes:
+            - uuid: 7248d7d75a4046f0881096696d35735e
+              name: 'VLAN {#IFDESCR}: Bits received'
+              type: DEPENDENT
+              key: 'net.vlan.in[ifHCInOctets.{#SNMPINDEX}]'
+              units: bps
+              description: |
+                IF-MIB ifHCInOctets (.1.3.6.1.2.1.31.1.1.1.6), 64-bit.
+                Rate per second x8 = bits per second.
+              preprocessing:
+                - type: SNMP_WALK_VALUE
+                  parameters:
+                    - '1.3.6.1.2.1.31.1.1.1.6.{#SNMPINDEX}'
+                    - '0'
+                - type: CHANGE_PER_SECOND
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+              master_item:
+                key: net.vlan.walk
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFDESCR}'
+            - uuid: 449014439ed643299bc496c46848c876
+              name: 'VLAN {#IFDESCR}: Bits sent'
+              type: DEPENDENT
+              key: 'net.vlan.out[ifHCOutOctets.{#SNMPINDEX}]'
+              units: bps
+              description: |
+                IF-MIB ifHCOutOctets (.1.3.6.1.2.1.31.1.1.1.10), 64-bit.
+                Rate per second x8 = bits per second.
+              preprocessing:
+                - type: SNMP_WALK_VALUE
+                  parameters:
+                    - '1.3.6.1.2.1.31.1.1.1.10.{#SNMPINDEX}'
+                    - '0'
+                - type: CHANGE_PER_SECOND
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+              master_item:
+                key: net.vlan.walk
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFDESCR}'
+              trigger_prototypes:
+                - uuid: 57982ca747934a15a066fef60de6bf23
+                  expression: 'min(/Mikrotik VLAN Sitio-A by SNMP/net.vlan.out[ifHCOutOctets.{#SNMPINDEX}],5m)=0'
+                  name: 'VLAN {#IFDESCR}: No traffic sent for 5m'
+                  priority: HIGH
+                  description: 'Bits sent stayed at 0 for 5 minutes. Idle VLANs will fire by design — review before linking.'
+          graph_prototypes:
+            - uuid: 8b58002451924396a8aabd6e9eb99752
+              name: 'VLAN {#IFDESCR}: Traffic'
+              graph_items:
+                - drawtype: GRADIENT_LINE
+                  color: 199C0D
+                  item:
+                    host: 'Mikrotik VLAN Sitio-A by SNMP'
+                    key: 'net.vlan.in[ifHCInOctets.{#SNMPINDEX}]'
+                - sortorder: '1'
+                  drawtype: BOLD_LINE
+                  color: F63100
+                  item:
+                    host: 'Mikrotik VLAN Sitio-A by SNMP'
+                    key: 'net.vlan.out[ifHCOutOctets.{#SNMPINDEX}]'
+          master_item:
+            key: net.vlan.walk
+          preprocessing:
+            - type: SNMP_WALK_TO_JSON
+              parameters:
+                - '{#IFDESCR}'
+                - 1.3.6.1.2.1.2.2.1.2
+                - '0'
+                - '{#IFNAME}'
+                - 1.3.6.1.2.1.31.1.1.1.1
+                - '0'
+                - '{#IFALIAS}'
+                - 1.3.6.1.2.1.31.1.1.1.18
+                - '0'
+                - '{#IFTYPE}'
+                - 1.3.6.1.2.1.2.2.1.3
+                - '0'
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+      tags:
+        - tag: class
+          value: network
+        - tag: target
+          value: mikrotik
+      macros:
+        - macro: '{$Sitio-A.VLAN.MATCHES}'
+          value: '^(vlan100|vlan105|vlan110|vlan111|vlan115|vlan120|vlan125|vlan130|vlan135|vlan140|vlan145|vlan150|vlan155|vlan160|vlan165|vlan170|vlan175|vlan180|vlan185|vlan190|vlan195|vlan205|vlan210|vlan215|vlan220|vlan225|vlan230|vlan235|vlan240|vlan245|vlan250|vlan301|vlan305|vlan310|vlan315|vlan320)$'
+          description: 'LLD whitelist: union of Sitio-A VLAN IDs (see file header comments for per-host idx).'
+        - macro: '{$Sitio-A.VLAN.NOT_MATCHES}'
+          value: '^pppoe-.*'
+          description: 'LLD exclude: pppoe churn (applied to both {#IFDESCR} and {#IFNAME}).'
