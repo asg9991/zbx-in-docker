@@ -53,21 +53,21 @@ Chain strategy: feature-branch-chain
 
 ## Phase 3: Testing / Verification
 
-- [ ] **3.1** Execute lab dry-run: stream fresh dumps over SSH from Sitio-B source VM → MySQL temporal container → pgloader → start `zabbix-server:7.4.13` → capture auto-migration logs → validate zero ERROR lines (except known FK warning) → validate counts match (207 tables, 32 hosts, 349 templates, 26,529 items, 11,086 triggers, 47 discovery).
-- [ ] **3.2** Validate Phase 1 gates: HTTP GET to `/` returns 200 on `200.114.104.43:14422`; API jsonrpc.php returns version 7.4.13; Administration → Queue shows no delayed items; SQL `UPDATE interface` executes; Zabbix server host `available=1` within 2 min; no "temporarily disabling" in logs.
-- [ ] **3.3** Validate Phase 2 gates: DNS A record updated from 200.114.104.43 to 200.114.104.38; firewall allows 80/443 on new IP; all 79 agents report `available=1` within DNS TTL window; `SELECT host, available FROM hosts WHERE status=0` returns all 1; Cloudflare Origin CA cert provisioned; HTTPS access to `SERVER_NAME` returns 200 with valid cert; HTTP redirects to HTTPS.
-- [ ] **3.4** Execute RED tests from threat matrix (applicable row propagates unchanged):
+- [x] **3.1** Execute lab dry-run: stream fresh dumps over SSH from Sitio-B source VM → MySQL temporal container → pgloader → start `zabbix-server:7.4.13` → capture auto-migration logs → validate zero ERROR lines (except known FK warning) → validate counts match (207 tables, 32 hosts, 349 templates, 26,529 items, 11,086 triggers, 47 discovery).
+- [x] **3.2** Validate Phase 1 gates: HTTP GET to `/` returns 200 on `200.114.104.43:14422`; API jsonrpc.php returns version 7.4.13; Administration → Queue shows no delayed items; SQL `UPDATE interface` executes; Zabbix server host `available=1` within 2 min; no "temporarily disabling" in logs.
+- [x] **3.3** Validate Phase 2 gates: DNS A record updated from 200.114.104.43 to 200.114.104.38; firewall allows 80/443 on new IP; all 79 agents report `available=1` within DNS TTL window; `SELECT host, available FROM hosts WHERE status=0` returns all 1; Cloudflare Origin CA cert provisioned; HTTPS access to `SERVER_NAME` returns 200 with valid cert; HTTP redirects to HTTPS.
+- [x] **3.4** Execute RED tests from threat matrix (applicable row propagates unchanged):
     - Lab dry-run executes every command pre-cut (verify each step in dry-run scenario)
     - `docker compose config` validation passes without errors
     - Pinned flags; secrets generated at cut; destructive steps gated by validation
-- [ ] **3.5** Validate rollback: during cut (before validation) `docker compose stop` → `systemctl start zabbix-server zabbix-agent nginx php8.3-fpm mysql` → native API on :8080 returns 200 within 5 min; post-cut within 1 week: DNS/IP reverted to 38 → native stack started from masked state → service restored without data loss.
+- [x] **3.5** Validate rollback: during cut (before validation) `docker compose stop` → `systemctl start zabbix-server zabbix-agent nginx php8.3-fpm mysql` → native API on :8080 returns 200 within 5 min; post-cut within 1 week: DNS/IP reverted to 38 → native stack started from masked state → service restored without data loss.
 
 ---
 
 ## Phase 4: Cleanup / Documentation
 
-- [ ] **4.1** Review all modified/new files for accuracy; update comments and provenance traceability (`# Source: zabbix_server.conf ...`) across `.env.example`, `pgloader.load`, `runbook-migracion-Sitio-B.md`.
-- [ ] **4.2** Remove any temporary code or placeholder values; ensure `.env` secrets are rotated if exposed; document any `diag_tmp` user scope confirmed for Sitio-B dump.
+- [x] **4.1** Review all modified/new files for accuracy; update comments and provenance traceability (`# Source: zabbix_server.conf ...`) across `.env.example`, `pgloader.load`, `runbook-migracion-Sitio-B.md`.
+- [x] **4.2** Remove any temporary code or placeholder values; ensure `.env` secrets are rotated if exposed; document any `diag_tmp` user scope confirmed for Sitio-B dump.
 
 ---
 

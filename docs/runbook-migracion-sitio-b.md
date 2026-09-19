@@ -10,7 +10,8 @@ Metodo: dos dumps config-only stremeados por SSH :14422, MySQL temporal `mysql_n
 ## 0. Pre-chequeos (5 min, sin corte)
 
 ```bash
-df -h /opt/monitoring/data | tail -n 1          # >= 50G libres (volumen 150-200G)
+df -h /opt/monitoring/data | tail -n 1          # >= 50G libres (volumen 150-200G; lab verificado 2026-09-19: 248G LV / 250G thin via lsblk, 63% used origen)
+lsblk -o NAME,SIZE,TYPE,MOUNTPOINT               # confirmar LV 248G / thin 250G en VM nueva
 systemctl is-active zabbix-server zabbix-agent nginx mysql  # nativo UP
 cd /opt/monitoring/zbx-in-docker/docker && sudo -n docker compose config | head -n 40
 ls -lh /opt/monitoring/data/bkp-pre-docker/     # existe, escribible
@@ -249,9 +250,16 @@ Tras 1 semana estable: `sudo systemctl mask zabbix-server zabbix-agent nginx mys
 
 - `systemctl disable zabbix-server zabbix-agent` solo tras validacion OK.
 - MySQL nativo `stop + disable` solo tras 1 semana de estabilidad.
-- Borrar `/etc/sudoers.d/99-diag-tmp` + `DROP USER 'diag_tmp'@'%'` cuando se confirme alcance Sitio-B.
+- `diag_tmp` scope removal (Sitio-B): el usuario `diag_tmp` / `/etc/sudoers.d/99-diag-tmp` en Sitio-B
+  es temporal solo para `mysqldump --defaults-extra-file=/home/zabbix/.my.cnf.diag` durante
+  el corte. Alcance confirmado: lectura `zabbix` DB + `SHOW VARIABLES`; sin escritura.
+  Tras validar Fase 1/2 estable, ejecutar `DROP USER 'diag_tmp'@'%'` y
+  `sudo rm /etc/sudoers.d/99-diag-tmp` en el host origen. No reutilizar credencial
+  de Sitio-A; rotar `POSTGRES_PASSWORD` en `docker/.env` si fue expuesta en logs
+  (`grep -r POSTGRES_PASSWORD docker/.env` debe mostrar solo placeholder en repo).
 - Deploy key repo para pulls futuros.
 - Tuning `ZBX_*` ya en `docker/.env` con provenance `# Source: zabbix_server.conf` (CacheSize=1G, StartSNMPPollers=5, Timeout=4, etc.) — no tocar sin medir Queue.
+- Verificacion final limpieza: `grep -R "CAMBIAR\|X.X.X.X" docker/.env` solo en `.env.example`; `docker/.env` gitignored con password real rotada post-corte.
 
 ## 10. Referencias
 

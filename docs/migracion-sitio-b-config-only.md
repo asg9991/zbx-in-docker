@@ -2,7 +2,8 @@
 
 Fecha: 2026-09-19
 Origen: Zabbix 7.0.29 / MySQL 8.0.45 — 10.64 GiB total (history_uint 7.17 GiB, trends_uint 1.89 GiB, history 1 GiB) — 79 hosts habilitados (429 totales con templates), 349 templates, 26 529 items, 11 086 triggers, 47 discovery rules — ~46 NVPS
-Destino: zbx-in-docker 7.4.13 / Postgres 15 — VM nueva 200.114.104.43:14422 (Fase 1) -> 200.114.104.38:80/443 (Fase 2) — DATA_DIR=/opt/monitoring/data
+Destino: zbx-in-docker 7.4.13 / Postgres 15 — VM nueva 200.114.104.43:14422 (Fase 1) -> 200.114.104.38:80/443 (Fase 2) — DATA_DIR=/opt/monitoring/data (volumen 248G LV / 250G thin verificado 2026-09-19 via lsblk)
+Disco: VM nueva 248G LV (250G thin) — verificado `lsblk` 2026-09-19; pre-chequeo `df -h /opt/monitoring/data >=50G libres`
 
 > **Aclaracion de alcance — Sitio-A como referencia de metodo solamente**
 > La validacion lab con dumps de Sitio-A (2026-09-10 / 2026-09-15) es referencia de metodo
