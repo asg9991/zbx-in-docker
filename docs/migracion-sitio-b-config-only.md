@@ -110,6 +110,9 @@ sudo -n docker run --rm --network zbx-in-docker_backend \
 # OK esperado: ~437k rows, 207 tablas, 521 indices, 14-20s, 0 errores
 # Unico error aceptado: FK c_sysmaps_elements_2 (iconid -> images vacia en origen) — no bloqueante
 # Cualquier otro ERROR => Rollback
+# FIX dry-run 2026-09-19: renombrar indices idx_* antes de arrancar server (ver runbook §3).
+# pgloader nombra idx_<id>_<orig> y rompe patch 07010015 `drop index proxy_history_1`.
+# Ejecutar bloque rename de `docs/runbook-migracion-Sitio-B.md` §3 y verificar 0 idx_*.
 
 sudo -n docker rm -f mysql-cfg
 ```
@@ -122,7 +125,7 @@ CAST y FK (ver `specs/pgloader-migration`):
 - `c_sysmaps_elements_2` falla si `images` vacia: WARNING documentado, no bloquea. Post-migracion opcional: `ALTER TABLE sysmaps_elements DROP CONSTRAINT c_sysmaps_elements_2` si aplica.
 - `ALTER SCHEMA 'zabbix' RENAME TO 'public'` requerido (pgloader crea schema zabbix).
 
-## 4. Auto-migracion 7.0.29 -> 7.4.13 (7000000 -> 7040013)
+## 4. Auto-migracion 7.0.29 -> 7.4.13 (7000000 -> 7040011; imagen 7.4.13 rev 3c95000 reporta mandatory 7040000 optional 7040011; docs previos decian 7040013)
 
 Zabbix server 7.4.13 migra automaticamente el esquema al primer start. No usar upgrade manual tarball.
 
@@ -130,7 +133,7 @@ Zabbix server 7.4.13 migra automaticamente el esquema al primer start. No usar u
 sudo -n docker compose up -d
 sleep 60   # esperar auto-migracion
 sudo -n docker logs zabbix-server 2>&1 | grep -i "upgrade\|database\|70400"
-# esperado: upgrade steps 7000000 -> 7040013, sin ERROR salvo FK conocido
+# esperado: upgrade steps 7000000 -> 7040011 (imagen 7.4.13 rev 3c95000 reporta mandatory 7040000 optional 7040011; docs previos decian 7040013), sin ERROR salvo FK conocido
 sudo -n docker logs zabbix-server 2>&1 | grep -ci "error" || echo LOG_OK
 # -> 0 (o 1 por FK c_sysmaps_elements_2)
 
@@ -141,7 +144,7 @@ curl -s http://127.0.0.1:14422/api_jsonrpc.php -H 'Content-Type: application/jso
 
 # DB version
 sudo -n docker exec zabbix-postgres psql -U zabbix -tAc "SELECT mandatory FROM dbversion;"
-# -> 7040013
+# -> 7040011 (aceptar 7040011 o 7040013)
 ```
 
 Validar `information_schema.columns column_default` vs `database/postgresql/schema.sql` del tarball 7.4.13 si hay sospecha de DEFAULT perdidos (Sitio-A detecto 63 columnas con DEFAULT caido por pgloader).

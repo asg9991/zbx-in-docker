@@ -26,8 +26,8 @@ Dos dumps (schema + config) stremeados, no filtrado local grep. Ver `docs/migrac
 
 ```bash
 STAMP=$(date +%Y%m%d-%H%M)
-SSH_OPTS="-p 14422"
-SRC="zabbix@200.114.104.43"
+SSH_OPTS="-p 6022"
+SRC="zabbix@200.114.104.38"  # origen Sitio-B (vieja); destino VM nueva 200.114.104.43:14422
 CNF="/home/zabbix/.my.cnf.diag"
 BKP="/opt/monitoring/data/bkp-pre-docker"
 
@@ -90,6 +90,12 @@ sudo -n docker run --rm --network zbx-in-docker_backend \
   -v $PWD/pgloader-Sitio-B.load:/pgloader.load:ro \
   dimitri/pgloader:latest pgloader /pgloader.load
 # OK: 0 errores, o 1 FK c_sysmaps_elements_2 (no bloqueante). Otro ERROR => Rollback §8.
+# FIX dry-run 2026-09-19: renombrar indices idx_* a nombre original (si no, server falla en patch 07010015)
+sudo -n docker exec zabbix-postgres psql -U zabbix -tAc "SELECT 'ALTER INDEX \"' || indexname || '\" RENAME TO ' || substring(indexname from 'idx_[0-9]+_(.*)') || ';' FROM pg_indexes WHERE schemaname='public' AND indexname LIKE 'idx\\_%'" > /tmp/rename_idx.sql
+sudo -n docker exec -i zabbix-postgres psql -U zabbix -f /tmp/rename_idx.sql || true
+# verificar: debe quedar 379 indices primarios aprox, sin idx_*
+sudo -n docker exec zabbix-postgres psql -U zabbix -tAc "SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND indexname LIKE 'idx\\_%';"
+# -> 0
 sudo -n docker rm -f mysql-cfg
 ```
 
@@ -113,7 +119,7 @@ ALTER SCHEMA 'zabbix' RENAME TO 'public'
 
 ```bash
 sudo -n docker compose up -d
-sleep 60   # auto-migracion 7000000 -> 7040013
+sleep 60   # auto-migracion 7000000 -> 7040011 (imagen 7.4.13 rev 3c95000 reporta mandatory 7040000 optional 7040011; docs previos decian 7040013)
 
 # API 7.4.13
 curl -s http://127.0.0.1:14422/api_jsonrpc.php -H 'Content-Type: application/json-rpc' \
@@ -144,7 +150,7 @@ sudo -n docker exec zabbix-postgres psql -U zabbix -tAc "SELECT count(*) FROM ho
 
 # DB version
 sudo -n docker exec zabbix-postgres psql -U zabbix -tAc "SELECT mandatory FROM dbversion;"
-# -> 7040013
+# -> 7040011 (aceptar 7040011 o 7040013)
 
 # Logs sin ERROR (salvo FK conocido)
 sudo -n docker logs --since 10m zabbix-server 2>&1 | grep -ci "error" || echo LOG_OK
@@ -156,7 +162,7 @@ Gates Fase 1 (si cualquiera falla tras 2 intentos => **Rollback §8**):
 - API `apiinfo.version` == 7.4.13
 - Frontend `http://127.0.0.1:14422/` == 200
 - Tablas == 207, hosts 32/429, templates 349, items 26529, triggers 11086, discovery 47
-- DB version == 7040013, logs sin ERROR
+- DB version == 7040011 (aceptar 7040011 o 7040013), logs sin ERROR
 
 ## 5. Repoint agent del host "Zabbix server" (2 min)
 
