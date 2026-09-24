@@ -4,7 +4,7 @@
 # Standard mode (strict_tdd: false): Work Unit Evidence without RED→GREEN, but
 # threat-matrix applicable row is validated here via static RED checks.
 #
-# Usage: bash scripts/verify-Sitio-B-migration.sh
+# Usage: bash overlays/Sitio-B/verify-Sitio-B-migration.sh
 # Exit 0 = all gates PASS. Non-zero = FAIL with details.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -112,7 +112,7 @@ echo ""
 echo "[7] lab dry-run execution plan (3.1)"
 if grep -q "Lab dry-run verde antes de ventana Sitio-B" docs/migracion-checklist.md; then ok "checklist lab dry-run gate"; else bad "checklist dry-run" "missing"; fi
 if grep -qi "dry-run lab" docs/migracion-Sitio-B-config-only.md; then ok "config-only dry-run section"; else bad "config-only dry-run" "missing"; fi
-if [ -x scripts/verify-Sitio-B-migration.sh ]; then ok "verify script executable"; else bad "verify script executable" "not executable"; fi
+if [ -x overlays/Sitio-B/verify-Sitio-B-migration.sh ]; then ok "verify script executable"; else bad "verify script executable" "not executable"; fi
 
 # 7. Phase 1/2 gates (Tasks 3.2, 3.3)
 echo ""
