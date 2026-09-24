@@ -1,8 +1,10 @@
 # Runbook de corte — Sitio-B: Zabbix nativo 7.0.29 (MySQL) -> zbx-in-docker 7.4.13 (Postgres) en VM nueva
 
-Ventana: Fase 1 en `200.114.104.43:14422` HTTP sin TLS. Fase 2 rota a `200.114.104.38:80/443` + Cloudflare TLS.
+Ventana: Fase 1 en `200.114.104.43:8080` HTTP sin TLS (no 14422: lo usa SSH).
+Fase 2 rota a `200.114.104.38:80/443` + Cloudflare TLS.
 Rollback: `docker compose stop` + `systemctl start` nativo (paquetes intactos) con MySQL siempre UP durante corte.
 Metodo: dos dumps config-only stremeados por SSH :14422, MySQL temporal `mysql_native_password`, pgloader `workers=4 concurrency=2`.
+Anti-susto: tras migrar a staging, apagar actions y Telegram hasta el corte.
 
 > **Aclaracion:** Sitio-A es referencia de metodo lab-validada solamente. Este runbook se ejecuta
 > exclusivamente sobre dumps frescos de Sitio-B stremeados por SSH. No se reutilizan dumps de Sitio-A.
@@ -19,6 +21,23 @@ cat docker/.env | grep -E "DATA_DIR|SERVER_NAME|POSTGRES_PASSWORD|ZBX_"  # prove
 ```
 
 Gate: `docker compose config` exit 0 sin warnings. Si falla => no iniciar ventana.
+
+## 1b. Silenciar notificaciones en staging (anti-susto, inmediato tras `up -d`)
+
+El staging hereda actions y mediatypes (Telegram): con hosts sin datos
+dispara alertas a técnicos. Apagar antes de validar:
+
+```bash
+docker exec zabbix-postgres psql -U zabbix -d zabbix -tAc \
+  "UPDATE actions SET status=1 WHERE status=0;"
+docker exec zabbix-postgres psql -U zabbix -d zabbix -tAc \
+  "UPDATE media_type SET status=1 WHERE status=0 AND name ILIKE '%telegram%';"
+docker exec zabbix-postgres psql -U zabbix -d zabbix -tAc \
+  "DELETE FROM escalations;"
+# Gate: 0 alertas nuevas en 5 min:
+# SELECT count(*) FROM alerts WHERE clock > EXTRACT(EPOCH FROM now()) - 300;
+# En Fase 2 se reactivan (status=0) tras validar el corte.
+```
 
 ## 1. Dumps frescos config-only via SSH (3 min, nativo sigue UP) — MySQL queda UP
 
@@ -210,6 +229,10 @@ sudo -n docker compose up -d nginx
 curl -s -o /dev/null -w '%{http_code}\n' http://200.114.104.38/
 # -> 200
 # TLS (Cloudflare Origin CA): cert en ${DATA_DIR}/certs, nginx 443
+# Nota Fase 1: nginx exige fullchain.pem aunque sea HTTP: generar self-signed
+# temporal (`openssl req -x509 -days 90 -subj "/CN=<IP-FASE1>"`) con
+# `privkey.pem 600`. Si `data/certs` quedó root-owned (lo crea docker),
+# `chown -R <user>:<user> data/certs` antes de generar.
 curl -ks -o /dev/null -w '%{http_code}\n' https://zabbix.Sitio-B/
 # -> 200 con cert valido (verificar con openssl s_client -connect zabbix.Sitio-B:443 -servername zabbix.Sitio-B)
 # Redirect 80 -> 443
