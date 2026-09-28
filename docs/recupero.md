@@ -179,7 +179,7 @@ configuración, no las series históricas.
 | Sitio | Estado | `SERVER_NAME` (ejemplo) | `DATA_DIR` | Respaldo | Puertos / TLS |
 |---|---|---|---|---|---|
 | Sitio-A | Migrado | `ejemplo.com` | `/opt/monitoring/data` | `/opt/monitoring/bkp-pre-docker` | Producción en `80/443` con TLS |
-| Sitio-B | Pendiente (Fase 1 / Fase 2) | `<SERVER_NAME>` de Sitio-B | `/opt/monitoring/data` (LV de 248G / thin de 250G) | `/opt/monitoring/data/bkp-pre-docker` | Fase 1: `HTTP_BIND_IP=<IP-FASE1>:14422` por HTTP sin TLS; Fase 2: `<IP-PROD>:80/443` + Cloudflare con TLS |
+| Sitio-B | Migrado 2026-09-28 | `ejemplo.com` | `/opt/monitoring/data` | `/opt/monitoring/data/bkp-pre-docker` | Corte completo a `200.114.104.38` (réplica de privadas `.113`/`10.0.0.37`); origen HTTP vía Cloudflare Flexible hasta Fase2 TLS |
 
 Notas:
 

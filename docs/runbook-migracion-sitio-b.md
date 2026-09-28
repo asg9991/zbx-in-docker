@@ -46,7 +46,7 @@ Dos dumps (schema + config) stremeados, no filtrado local grep. Ver `docs/migrac
 ```bash
 STAMP=$(date +%Y%m%d-%H%M)
 SSH_OPTS="-p 6022"
-SRC="zabbix@200.114.104.38"  # origen Sitio-B (vieja); destino VM nueva 200.114.104.43:14422
+SRC="zabbix@200.114.104.38"  # origen Sitio-B (vieja); destino VM nueva (SSH :14422, HTTP Fase1 :8080)
 CNF="/home/zabbix/.my.cnf.diag"
 BKP="/opt/monitoring/data/bkp-pre-docker"
 
@@ -162,13 +162,13 @@ sudo -n docker compose up -d
 sleep 60   # auto-migracion 7000000 -> 7040011 (imagen 7.4.13 rev 3c95000 reporta mandatory 7040000 optional 7040011; docs previos decian 7040013)
 
 # API 7.4.13
-curl -s http://127.0.0.1:14422/api_jsonrpc.php -H 'Content-Type: application/json-rpc' \
+curl -s http://127.0.0.1:8080/api_jsonrpc.php -H 'Content-Type: application/json-rpc' \
   -d '{"jsonrpc":"2.0","method":"apiinfo.version","params":{},"id":1}'
 # -> {"result":"7.4.13"}
 # Gate: version == 7.4.13, si no => Rollback
 
 # Frontend HTTP 200 Fase 1
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:14422/
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/
 # -> 200
 
 # Tablas
@@ -200,7 +200,7 @@ sudo -n docker logs --since 10m zabbix-server 2>&1 | grep -ci "error" || echo LO
 Gates Fase 1 (si cualquiera falla tras 2 intentos => **Rollback §8**):
 
 - API `apiinfo.version` == 7.4.13
-- Frontend `http://127.0.0.1:14422/` == 200
+- Frontend `http://127.0.0.1:8080/` == 301 a HTTPS (200 en :443)
 - Tablas == 207, hosts 32/429, templates 349, items 26529, triggers 11086, discovery 47
 - DB version == 7040011 (aceptar 7040011 o 7040013), logs sin ERROR
 
@@ -260,7 +260,7 @@ Pre-condicion: Fase 1 estable, Queue limpia, 79 agents con `available=1` observa
 ```bash
 # 1. Bajar TTL DNS antes de rotar (gestion Sitio-B/Cloudflare)
 # 2. Cambiar .env: HTTP_BIND_IP=200.114.104.38 HTTP_PORT=80 HTTPS_PORT=443
-#    SERVER_NAME=zabbix.Sitio-B (verificar DNS ya resuelve a .38)
+#    SERVER_NAME=ejemplo.com (corte 2026-09-28, resuelve a .38 via Cloudflare)
 # 3. Firewall: permitir 80/443 en .38 (verificar con ss/nc desde externo)
 sudo -n docker compose config | grep -A2 HTTP_BIND_IP
 sudo -n docker compose up -d nginx

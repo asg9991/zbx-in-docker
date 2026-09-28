@@ -2,7 +2,7 @@
 
 Fecha: 2026-09-19
 Origen: Zabbix 7.0.29 / MySQL 8.0.45 — 10.64 GiB total (history_uint 7.17 GiB, trends_uint 1.89 GiB, history 1 GiB) — 79 hosts habilitados (429 totales con templates), 349 templates, 26 529 items, 11 086 triggers, 47 discovery rules — ~46 NVPS
-Destino: zbx-in-docker 7.4.13 / Postgres 15 — VM nueva 200.114.104.43:14422 (Fase 1) -> 200.114.104.38:80/443 (Fase 2) — DATA_DIR=/opt/monitoring/data (volumen 248G LV / 250G thin verificado 2026-09-19 via lsblk)
+Destino: zbx-in-docker 7.4.13 / Postgres 15 — VM nueva (SSH :14422, HTTP Fase1 :8080) -> corte 2026-09-28 a 200.114.104.38 — DATA_DIR=/opt/monitoring/data (volumen 248G LV / 250G thin verificado 2026-09-19 via lsblk)
 Disco: VM nueva 248G LV (250G thin) — verificado `lsblk` 2026-09-19; pre-chequeo `df -h /opt/monitoring/data >=50G libres`
 
 > **Aclaracion de alcance — Sitio-A como referencia de metodo solamente**
@@ -138,7 +138,7 @@ sudo -n docker logs zabbix-server 2>&1 | grep -ci "error" || echo LOG_OK
 # -> 0 (o 1 por FK c_sysmaps_elements_2)
 
 # Version API
-curl -s http://127.0.0.1:14422/api_jsonrpc.php -H 'Content-Type: application/json-rpc' \
+curl -s http://127.0.0.1:8080/api_jsonrpc.php -H 'Content-Type: application/json-rpc' \
   -d '{"jsonrpc":"2.0","method":"apiinfo.version","params":{},"id":1}'
 # -> {"result":"7.4.13"}
 
@@ -158,15 +158,16 @@ Ejecutar via psql o API `host.get`/`item.get`/`trigger.get` tras `docker compose
 SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE';
 -- -> 207
 
--- hosts
-SELECT count(*) FROM hosts WHERE status=0 AND flags=0;  -- -> 32 habilitados
-SELECT count(*) FROM hosts;                               -- -> 429 totales (con templates)
+-- hosts (comparar contra fresh dump del día; corte 2026-09-28: 26 habilitados
+-- por bajas del equipo, baseline previo 32)
+SELECT count(*) FROM hosts WHERE status=0 AND flags=0;
+SELECT count(*) FROM hosts;
 SELECT count(*) FROM hosts WHERE status=3;                -- -> 349 templates
 SELECT count(*) FROM hosts WHERE status=0 AND flags=2;    -- -> 47 discovery
 
--- items / triggers
-SELECT count(*) FROM items;     -- -> 26529
-SELECT count(*) FROM triggers;  -- -> 11086
+-- items / triggers (corte 2026-09-28: 24125 / 9878; baseline previo 26529/11086)
+SELECT count(*) FROM items;
+SELECT count(*) FROM triggers;
 
 -- history/trends vacios (config-only)
 SELECT count(*) FROM history;       -- -> 0
@@ -178,7 +179,7 @@ Si cualquier conteo diverge sin explicacion documentada (drift legitimo por alta
 
 ## 6. Dry-run lab (gate obligatorio pre-corte)
 
-Antes de cortar en produccion, stremear dumps frescos de Sitio-B al lab y ejecutar pipeline completo (MySQL temporal -> pgloader -> zabbix-server:7.4.13) capturando logs y conteos. Gate: 0 errores pgloader (salvo FK conocido), 207 tablas, conteos Sitio-B OK, API 7.4.13, sin `temporarily disabling`. Ver `docs/runbook-migracion-Sitio-B.md` Fase 1.
+Antes de cortar en produccion, stremear dumps frescos de Sitio-B al lab y ejecutar pipeline completo (MySQL temporal -> pgloader -> zabbix-server:7.4.13) capturando logs y conteos. Gate: 0 errores pgloader (salvo FK conocido), 207 tablas, conteos Sitio-B OK, API 7.4.13, sin `temporarily disabling`. Ver `docs/runbook-migracion-Sitio-B.md` Fase 1. Corte real 2026-09-28: 26 hosts / 24125 items / 9878 triggers (drift desde 32/26529/11086 por bajas del equipo), `dbversion` 7040000/7040011.
 
 ## 7. Referencias
 
