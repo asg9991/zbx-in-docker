@@ -115,6 +115,16 @@ sudo -n docker exec -i zabbix-postgres psql -U zabbix -f /tmp/rename_idx.sql || 
 # verificar: debe quedar 379 indices primarios aprox, sin idx_*
 sudo -n docker exec zabbix-postgres psql -U zabbix -tAc "SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND indexname LIKE 'idx\\_%';"
 # -> 0
+# FIX 2026-09-28 (Fase 1 real): los PK `idx_*_primary` colisionan con la
+# palabra reservada: renombrarlos a `<tabla>_pkey` (únicos, convención PG).
+# FIX 2026-09-28: el CAST con `drop default` deja columnas sin DEFAULT y
+# rompe futuros `item.create`/`trigger.create` por API ("SQL statement
+# execution has failed"). Restaurar comparando contra un prod sano:
+# items.params/description/query_fields/posts/headers DEFAULT '',
+# triggers.comments DEFAULT ''. Sin esto no se pueden crear ítems/triggers.
+# Tras crear ítems por API, si el server dice "cannot retrieve key from
+# configuration cache": `zabbix_server -R config_cache_reload`, y si
+# persiste, `compose restart zabbix-server`.
 sudo -n docker rm -f mysql-cfg
 ```
 
