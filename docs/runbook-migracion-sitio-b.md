@@ -238,6 +238,15 @@ Si no vacio => `UPDATE hosts SET name_upper=upper(name) WHERE name_upper='';`
 
 ## 7. Fase 2 — Rotacion IP 43 -> 38 + Cloudflare TLS (ventana separada, tras estabilidad Fase 1)
 
+> **Resultado ventana 2026-09-28:** corte completo en una sola ventana (privadas
+> + pública). El panel mueve la `.38` a nivel red (ARP gratuito no alcanza por
+> filtro MAC/puerto). `ens19` lleva `.38` (+`.43` transitoria), `ens18` `.113`
+> estática, `ens20` `10.0.0.37` + ruta `10.0.0.36/24 via .60`. El viejo NO se
+> apaga: suelta `.38`, queda con `.116` de gestión, servicios stop. Acceso por
+> salto `nueva -> vieja (.116:6022)`. Agents `available=0` en gris es estado
+> estable también en el viejo (checks activos), no regresión: comparar contra
+> viejo antes de alarmarse.
+
 Pre-condicion: Fase 1 estable, Queue limpia, 79 agents con `available=1` observados al menos 30 min.
 
 ```bash
