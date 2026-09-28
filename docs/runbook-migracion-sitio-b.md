@@ -238,6 +238,14 @@ Si no vacio => `UPDATE hosts SET name_upper=upper(name) WHERE name_upper='';`
 
 ## 7. Fase 2 — Rotacion IP 43 -> 38 + Cloudflare TLS (ventana separada, tras estabilidad Fase 1)
 
+> **TLS interino 2026-09-28 (revisar en Fase2):** el plan Free está en modo
+> **Flexible** (CF habla al origen por HTTP:80), así que el origen quedó con
+> `docker-compose.cf-flexible.yml` (temporal, solo en el host) + ejemplo
+> `nginx/examples/http-cf-flexible.conf.example` y puerto 80 publicado. En
+> Fase2: TLS en origen (Origin cert o Let's Encrypt), SSL a Full/Strict,
+> borrar el override y `up -d`. El 521 inicial era el puerto 80 cerrado,
+> no red ni MACs.
+
 > **Resultado ventana 2026-09-28:** corte completo en una sola ventana (privadas
 > + pública). El panel mueve la `.38` a nivel red (ARP gratuito no alcanza por
 > filtro MAC/puerto). `ens19` lleva `.38` (+`.43` transitoria), `ens18` `.113`
