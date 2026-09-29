@@ -236,7 +236,19 @@ Si no vacio => `UPDATE hosts SET name_upper=upper(name) WHERE name_upper='';`
 - Login frontend con credenciales migradas (tabla users intacta).
 - Agents pasivos/activos del mismo segmento reconectan al mismo puerto/IP (Fase 1 conserva .43).
 
-## 7. Fase 2 — Rotacion IP 43 -> 38 + Cloudflare TLS (ventana separada, tras estabilidad Fase 1)
+## 7. Fase 2 — TLS en origen + Cloudflare (decidido 2026-09-29: opción A)
+
+> **Decisión:** nube gris (DNS directo a `.38`) + Let's Encrypt en origen
+> (`docs/tls-letsencrypt-direct.md`, webroot ya montado). Motivo: con plan
+> Free no se puede fijar modo Full y el Flexible deja CF→origen en HTTP
+> plano (credenciales en claro). Ventana ~15 min, reversible.
+>
+> **En evaluación con el cliente (2026-09-29): acceso solo por VPN, sin
+> pública expuesta.** Implicancias a definir: agents remotos por internet
+> (ej. el que llega de `.62`) necesitarían VPN o proxy; usuarios solo por
+> túnel; puertos 80/443/10051 cerrados al exterior. Si se aprueba, el
+> BIND pasa a las privadas y se documenta el acceso (WireGuard/IPSec,
+> quién emite cuentas). Sin definición, rige opción A.
 
 > **TLS interino 2026-09-28 (revisar en Fase2):** el plan Free está en modo
 > **Flexible** (CF habla al origen por HTTP:80), así que el origen quedó con
