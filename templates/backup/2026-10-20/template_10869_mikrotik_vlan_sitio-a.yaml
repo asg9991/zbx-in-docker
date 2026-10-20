@@ -1,0 +1,125 @@
+# Live export of Zabbix template 10869 ('Mikrotik VLAN Sitio-A by SNMP').
+# Source: Zabbix 7.4 database (item_preproc / item_condition / item_discovery).
+# The 7.4 API does not expose LLD preprocessing, filters or prototypes.
+# Template hosts: SW-ejemplo-501, SW-ejemplo-502, SW-ejemplo-602, SW-ejemplo-601, SW-ejemplo-701, SW-ejemplo-702, SW-ejemplo-703
+zabbix_export:
+  version: '7.4'
+  templates:
+    - uuid: 21fc0a02f35149ba866afb060f95595e
+      template: Mikrotik VLAN Sitio-A by SNMP
+      name: Mikrotik VLAN Sitio-A by SNMP
+      description: |-
+        Sitio-A-dedicated template: discovers ONLY the whitelisted Sitio-A VLAN IDs
+        via LLD on {#IFDESCR} (see {$Sitio-A.VLAN.MATCHES}); pppoe-* excluded.
+        
+        Sitio-A hosts (ejemplo 401/402/501/601/602/502 site labels to be assigned
+        per host inventory — confirm IP-to-model mapping before linking):
+        - 10.0.0.6: vlan 105,145,155,195,215
+        - 10.0.0.8: vlan 100,110,120,140,160,310
+        - 10.0.0.7: vlan 180,240,245,250,301,305,315,320
+        - 10.0.0.10: vlan 125,130,135,150,165,170
+        - 10.0.0.11: vlan 111,115,185,205,210,230
+        - 10.0.0.9: vlan 175,190,220,225,235
+        
+        Numeric OIDs only (poller has no MIBs):
+        In  .1.3.6.1.2.1.31.1.1.1.6.<idx>  (ifHCInOctets, 64-bit)
+        Out .1.3.6.1.2.1.31.1.1.1.10.<idx> (ifHCOutOctets, 64-bit)
+        Per-host ifIndex reference is kept as comments at the top of this file.
+      items:
+        - uuid: 043e7ee4267a4c13b06a0b4a385ed35c
+          name: 'Mikrotik VLAN Sitio-A: SNMP walk VLAN interfaces'
+          type: SNMP_AGENT
+          key: net.vlan.walk
+          snmp_oid: walk[1.3.6.1.2.1.31.1.1.1.1,1.3.6.1.2.1.31.1.1.1.18,1.3.6.1.2.1.2.2.1.2,1.3.6.1.2.1.2.2.1.3,1.3.6.1.2.1.31.1.1.1.6,1.3.6.1.2.1.31.1.1.1.10]
+          delay: 1m
+          value_type: TEXT
+          description: Master walk feeding Sitio-A VLAN discovery and 64-bit HC counters (IF-MIB, numeric OIDs).
+      discovery_rules:
+        - uuid: 8f6ee3d5e04e45548dc3e67f3024ac16
+          name: Sitio-A VLAN interfaces discovery
+          type: DEPENDENT
+          key: net.vlan.discovery
+          lifetime: 7d
+          description: Discovers whitelisted Sitio-A VLANs only; excludes pppoe-* churn.
+          preprocessing:
+            - type: SNMP_WALK_TO_JSON
+              parameters:
+                - '{#IFDESCR}'
+                - 1.3.6.1.2.1.2.2.1.2
+                - '0'
+                - '{#IFNAME}'
+                - 1.3.6.1.2.1.31.1.1.1.1
+                - '0'
+                - '{#IFALIAS}'
+                - 1.3.6.1.2.1.31.1.1.1.18
+                - '0'
+                - '{#IFTYPE}'
+                - 1.3.6.1.2.1.2.2.1.3
+                - '0'
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+          master_item:
+            key: net.vlan.walk
+          item_prototypes:
+            - uuid: 7248d7d75a4046f0881096696d35735e
+              name: 'VLAN {#IFDESCR}: Bits received'
+              type: DEPENDENT
+              key: net.vlan.in[ifHCInOctets.{#SNMPINDEX}]
+              value_type: UNSIGNED
+              units: bps
+              history: 31d
+              trends: 365d
+              description: |-
+                IF-MIB ifHCInOctets (.1.3.6.1.2.1.31.1.1.1.6), 64-bit.
+                Rate per second x8 = bits per second.
+              preprocessing:
+                - type: SNMP_WALK_VALUE
+                  parameters:
+                    - 1.3.6.1.2.1.31.1.1.1.6.{#SNMPINDEX}
+                    - '0'
+                - type: CHANGE_PER_SECOND
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+              master_item:
+                key: net.vlan.walk
+            - uuid: 449014439ed643299bc496c46848c876
+              name: 'VLAN {#IFDESCR}: Bits sent'
+              type: DEPENDENT
+              key: net.vlan.out[ifHCOutOctets.{#SNMPINDEX}]
+              value_type: UNSIGNED
+              units: bps
+              history: 31d
+              trends: 365d
+              description: |-
+                IF-MIB ifHCOutOctets (.1.3.6.1.2.1.31.1.1.1.10), 64-bit.
+                Rate per second x8 = bits per second.
+              preprocessing:
+                - type: SNMP_WALK_VALUE
+                  parameters:
+                    - 1.3.6.1.2.1.31.1.1.1.10.{#SNMPINDEX}
+                    - '0'
+                - type: CHANGE_PER_SECOND
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+              master_item:
+                key: net.vlan.walk
+          filters:
+            - macro: '{#IFDESCR}'
+              value: '{$Sitio-A.VLAN.MATCHES}'
+              op: MATCHES_REGEX
+            - macro: '{#IFDESCR}'
+              value: '{$Sitio-A.VLAN.NOT_MATCHES}'
+              op: NOT_MATCHES_REGEX
+            - macro: '{#IFNAME}'
+              value: '{$Sitio-A.VLAN.NOT_MATCHES}'
+              op: NOT_MATCHES_REGEX
+      macros:
+        - macro: '{$Sitio-A.VLAN.MATCHES}'
+          value: ^(vlan100|vlan105|vlan110|vlan111|vlan115|vlan120|vlan125|vlan130|vlan135|vlan140|vlan145|vlan150|vlan155|vlan160|vlan165|vlan170|vlan175|vlan180|vlan185|vlan190|vlan195|vlan205|vlan210|vlan215|vlan220|vlan225|vlan230|vlan235|vlan240|vlan245|vlan250|vlan301|vlan305|vlan310|vlan315|vlan320)$
+          description: 'LLD whitelist: union of Sitio-A VLAN IDs (see file header comments for per-host idx).'
+        - macro: '{$Sitio-A.VLAN.NOT_MATCHES}'
+          value: ^pppoe-.*
+          description: 'LLD exclude: pppoe churn (applied to both {#IFDESCR} and {#IFNAME}).'
