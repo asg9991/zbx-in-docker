@@ -46,9 +46,10 @@ zabbix_export:
         - uuid: 043e7ee4267a4c13b06a0b4a385ed35c
           name: 'Mikrotik VLAN Sitio-A: SNMP walk VLAN interfaces'
           type: SNMP_AGENT
-          snmp_oid: 'walk[1.3.6.1.2.1.31.1.1.1.1,1.3.6.1.2.1.31.1.1.1.18,1.3.6.1.2.1.2.2.1.2,1.3.6.1.2.1.2.2.1.3,1.3.6.1.2.1.31.1.1.1.6,1.3.6.1.2.1.31.1.1.1.10]'
+          snmp_oid: 'walk[1.3.6.1.2.1.31.1.1.1.1,1.3.6.1.2.1.31.1.1.1.18,1.3.6.1.2.1.2.2.1.2,1.3.6.1.2.1.2.2.1.3]'
           key: net.vlan.walk
-          delay: 1m
+          timeout: 60s
+          delay: 5m
           history: '0'
           value_type: TEXT
           description: 'Master walk feeding Sitio-A VLAN discovery and 64-bit HC counters (IF-MIB, numeric OIDs).'
@@ -76,23 +77,19 @@ zabbix_export:
           item_prototypes:
             - uuid: 7248d7d75a4046f0881096696d35735e
               name: 'VLAN {#IFDESCR}: Bits received'
-              type: DEPENDENT
+              type: SNMP_AGENT
               key: 'net.vlan.in[ifHCInOctets.{#SNMPINDEX}]'
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.6.{#SNMPINDEX}'
+              delay: 1m
               units: bps
               description: |
                 IF-MIB ifHCInOctets (.1.3.6.1.2.1.31.1.1.1.6), 64-bit.
                 Rate per second x8 = bits per second.
               preprocessing:
-                - type: SNMP_WALK_VALUE
-                  parameters:
-                    - '1.3.6.1.2.1.31.1.1.1.6.{#SNMPINDEX}'
-                    - '0'
                 - type: CHANGE_PER_SECOND
                 - type: MULTIPLIER
                   parameters:
                     - '8'
-              master_item:
-                key: net.vlan.walk
               tags:
                 - tag: component
                   value: network
@@ -100,23 +97,19 @@ zabbix_export:
                   value: '{#IFDESCR}'
             - uuid: 449014439ed643299bc496c46848c876
               name: 'VLAN {#IFDESCR}: Bits sent'
-              type: DEPENDENT
+              type: SNMP_AGENT
               key: 'net.vlan.out[ifHCOutOctets.{#SNMPINDEX}]'
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.10.{#SNMPINDEX}'
+              delay: 1m
               units: bps
               description: |
                 IF-MIB ifHCOutOctets (.1.3.6.1.2.1.31.1.1.1.10), 64-bit.
                 Rate per second x8 = bits per second.
               preprocessing:
-                - type: SNMP_WALK_VALUE
-                  parameters:
-                    - '1.3.6.1.2.1.31.1.1.1.10.{#SNMPINDEX}'
-                    - '0'
                 - type: CHANGE_PER_SECOND
                 - type: MULTIPLIER
                   parameters:
                     - '8'
-              master_item:
-                key: net.vlan.walk
               tags:
                 - tag: component
                   value: network
