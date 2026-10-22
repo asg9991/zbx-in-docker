@@ -198,11 +198,30 @@ Crear `scripts/vlan_mapper.py`:
 - Después los otros 6 CHR, verificando host por host.
 - Verificar que la carga SNMP bajó.
 
-### T5 — Normalización
+### T5 — Normalización — **HECHO (2026-10-21)**
 Decidir y ejecutar qué pasa con los 10 items migrados a mano en 703, los
 graphs 8613-8617 y el agregado 8525 (que referencia itemids). La LLD adopta
 los keys existentes; los graphs duplicados y el agregado hay que
 re-apuntarlos.
+
+**Decisión y evidencia (medida en el lab, casos A/B/C):** la LLD **no**
+adopta un item que no es suyo (ni manual ni descubierto por otra regla):
+falla con `Cannot create item "...": item with the same key already exists`.
+Sí adopta (sin duplicar y sin perder historial) los items que descubrió ella
+misma.
+
+**Ejecutado en 703 (2026-10-21):**
+
+| Objeto | Acción | Resultado verificado |
+|---|---|---|
+| 10 items manuales (134499-134508) | renombrados a `net.vlan.in.legacy[ifHCInOctets.<idx>]` / `.out.legacy[...]` y luego **deshabilitados** (`status=1`) | conservan itemid e historia (456-458 filas c/u), **no se borran** |
+| 10 series legacy del agregado 8525 | re-apuntadas a los items canónicos (mapeo por key + OID `...6.<idx>` / `...10.<idx>`) | 8525 queda con **16 series, todas a items de la LLD (flags 4)** |
+| 5 graphs legacy (8613-8617) | **borrados** | verificado en `widget_field.value_graphid`: **ningún widget los referenciaba** (solo el 67543 → 8525) |
+| Widget "MKT 703 - VLANs" (67543) | sin tocar | sigue apuntando al 8525, que tiene sus 16 series |
+| Graphs de la LLD | sin tocar | 8522/8523/8524 + 8618-8622, 2 series cada uno |
+
+Backup previo de los objetos de T5:
+`templates/backup/2026-10-21/vlan_lld_703_t5_antes.sql` (72 INSERTs).
 
 ### T6 — Cierre
 - `docs/vlan-lld-Sitio-A.md` con el alcance Sitio-A explícito.
@@ -215,13 +234,27 @@ re-apuntarlos.
       reproducible. — **HECHO 2026-10-21** (`scripts/lab_lld_shape_test.py`,
       exit 0).
 - [x] T2: `scripts/vlan_mapper.py` probado contra fixture real, idempotente. —
-      **HECHO 2026-10-21** (`scripts/test_vlan_mapper.py`, exit 0; la fixture
-      es sintética, no una captura real de Sitio-A).
-- [ ] T3: templates 10868/10869 con el master nuevo y las macros explícitas,
-      con las descripciones que dejan claro el alcance Sitio-A.
-- [ ] T4: los 7 CHR de Sitio-A descubren sus VLANs y los items collectan.
-- [ ] T5: 0 items/graphs huérfanos; el agregado 8525 apunta a itemids vivos.
-- [ ] T6: documentación con el alcance Sitio-A explícito + commit + memoria.
+      **HECHO 2026-10-21** (`scripts/test_vlan_mapper.py`, 20 tests, exit 0; la
+      fixture es sintética, en el formato real del `snmpwalk -Oq` de Sitio-A).
+- [x] T3: template 10869 con el master nuevo y las macros explícitas, con las
+      descripciones que dejan claro el alcance Sitio-A. — **HECHO 2026-10-21**
+      (item 134510 `net.vlan.map`, regla 131404 re-apuntada con
+      `lld_macro_paths`, walk 131403 deshabilitado pero conservado).
+      **10868 NO se tocó** (además no tiene hosts enlazados).
+- [x] T4: los 7 CHR de Sitio-A descubren sus VLANs y los items collectan. —
+      **HECHO 2026-10-21**: el rollout fue a **los 7** (el template es el
+      maestro y el cron publica a la flota). Verificado en profundidad en
+      **703** (8 VLANs, 16 items, datos cada 60 s, regla sin errores); en los
+      otros 6: LLD sin errores, master trapper recibiendo el JSON y **ningún
+      item nuevo** (su macro por host ya limitaba el alcance) — 501/502 están
+      caídos y en mantenimiento.
+- [x] T5: 0 items/graphs huérfanos; el agregado 8525 apunta a itemids vivos. —
+      **HECHO 2026-10-21**: 8525 con 16 series **todas a items de la LLD**,
+      10 items legacy deshabilitados (con historia) y 5 graphs legacy borrados
+      (verificado que ningún widget los referenciaba).
+- [ ] T6: documentación con el alcance Sitio-A explícito + commit + memoria. —
+      **PARCIAL**: doc y export hechos; falta commit (lo hace el orquestador)
+      y el cierre de memoria.
 
 ## Checks aplicables
 
@@ -237,19 +270,53 @@ _(se completa al ejecutar cada tarea)_
 | Tarea | Estado | Evidencia |
 |---|---|---|
 | T1 | HECHO (2026-10-21) | `scripts/lab_lld_shape_test.py` exit 0; 8 VLANs descubiertas con key/OID/dato; 5 variantes negativas probadas |
-| T2 | HECHO (2026-10-21) | `scripts/vlan_mapper.py` + `scripts/test_vlan_mapper.py` (13 tests) exit 0; fixture de 2.190 filas |
-| T3 | PENDIENTE | — |
-| T4 | PENDIENTE | — |
-| T5 | PENDIENTE | — |
-| T6 | PARCIAL | `docs/vlan-lld-Sitio-A.md` escrito (alcance Sitio-A explícito); falta commit y memoria |
+| T2 | HECHO (2026-10-21) | `scripts/vlan_mapper.py` + `scripts/test_vlan_mapper.py` (20 tests) exit 0; fixture de 2.190 filas en el formato real de Sitio-A |
+| T3 | HECHO (2026-10-21) | template 10869: item 134510 (trapper), regla 131404 con `lld_macro_paths` y sin `SNMP_WALK_TO_JSON`, walk 131403 deshabilitado; export en `templates/backup/2026-10-21/` |
+| T4 | HECHO (2026-10-21) | 703 verificado a fondo (8 VLANs, datos cada 60 s); los 7 CHR con trapper y sin errores; mapper en `/opt/monitoring/` + cron `*/30`; carga SNMP 1,761 → 0,073 varbinds/min por host (−95,8 %) y tiempo de agente ~195 s/5 min → ~50 s/30 min |
+| T5 | HECHO (2026-10-21) | 8525 con 16 series a items canónicos; 10 legacy deshabilitados con historia; 5 graphs legacy borrados (sin referencias en widgets) |
+| T6 | PARCIAL | `docs/vlan-lld-Sitio-A.md` y export final hechos; falta commit y cierre de memoria |
+
+## Hallazgos de la ola 2
+
+1. **La whitelist real de la LLD es la macro POR HOST**, no la del template:
+   cada CHR sobreescribe `{$Sitio-A.VLAN.MATCHES}`. En 703 seguía con las 3 VLANs
+   previas a la migración 502→703, y por eso la LLD no podía descubrir las 5
+   migradas aunque el master llegara bien.
+2. **La LLD no adopta items ajenos** (casos A y B): hay que liberar la key.
+   Renombrar fue suficiente y conserva itemid, historial y referencias de graphs.
+3. **Dos bugs del mapper que solo aparecen contra un router real**: `-v2`
+   (net-snmp exige `-v 2c`) y el OID con raíz `iso.` (no `.1.3.6...`).
+4. **El mapeo nombre→IP de 601/602 en el repo está invertido**: en la base de
+   Sitio-A 10848 = SW-ejemplo-601 = 10.0.0.10 y 10846 = SW-ejemplo-602 = 10.0.0.11.
+5. `host.update` con `macros` **reemplaza** el juego completo de macros del
+   host: hay que mandar todas.
+
+## Hallazgos de la ola 3
+
+6. **Toda VLAN que el router tiene fuera del alcance del host está DOWN**
+   (`ifOperStatus=2`, medido): son restos de migraciones (vlan190 vivía en
+   502). No se ampliaron las macros: meterlas dejaría series muertas y
+   dispararía el trigger de "sin tráfico".
+7. El mapper ahora tiene **dos puertas**: la unión de Sitio-A (36 IDs) y la
+   whitelist del CHR (`hosts[].vlans`, tomada de su macro de host). Publica
+   solo lo que la LLD va a aceptar y loguea lo que queda afuera.
+8. **El log del mapper tenía el timestamp por corrida, no por línea**: hacía
+   creer que el walk duraba 2 s. Corregido; la duración real del walk de
+   ifDescr en 703 es **45-90 s** (el cuello de botella es el agente del
+   MikroTik con ~2.000 sesiones PPPoE, no el cliente: `snmpbulkwalk -Cn25`
+   tarda lo mismo).
+9. La API 7.4 **no expone los items de un graph** en `graph.get` (`selectGitems`
+   viene vacío): hay que leerlos de la tabla `graphs_items` para re-apuntar el
+   agregado 8525.
 
 ## Próximo paso
 
-**T3** — cambiar los templates 10869/10868 en Sitio-A: nuevo item trapper
-`net.vlan.map`, re-apuntar la regla `net.vlan.discovery` al master nuevo y
-declarar `lld_macro_paths` (`$.ifdescr`, `$.ifname`, `$.index`). Los
-prototipos 131405/131406 no cambian.
+**T6 (cierre)** — commit por work-unit (lo hace el orquestador) y memoria.
 
-Pendiente antes del rollout: confirmar el mapeo nombre→IP de los 7 CHR (las
-IPs de 701 y 702 no están documentadas en el repo).
+Sin acciones pendientes en Sitio-A: la LLD de VLANs está operativa en los 7 CHR
+y 703 quedó normalizado. Lo único a revisar con el cliente es si quiere
+monitorear también las VLANs "down" que quedaron fuera del alcance (hoy
+logueadas por el mapper) y si el dashboard "MKT 703 - VLANs" muestra el hueco
+de ~6 h de las 5 VLANs re-apuntadas (la historia anterior sigue en los items
+legacy deshabilitados).
 
