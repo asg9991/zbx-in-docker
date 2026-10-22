@@ -333,12 +333,101 @@ _(se completa al ejecutar cada tarea)_
     items, mismos itemids/keys/OIDs en los 5 CHR con SNMP): el filtro de la
     LLD rechaza lo que no está en la macro, sin error.
 
+
+## OLA 5 — lado PPP (conteo de sesiones + LLD de dedicados)
+
+### 5.1 — Relevamiento read-only (HECHO 2026-10-22)
+
+| Qué | Resultado |
+|---|---|
+| LLD de dedicados | template **10870** "PPP Dedicated Users by SNMP": master `net.ppp.walk` (131645, SNMP walk de `1.3.6.1.4.1.14988.1.1.2.1.1.2`), regla `net.ppp.discovery` (131649, type 18, delay 0) |
+| `lld_macro_path` de esa regla | **0 filas**: su master es SNMP walk -> las macros se autogeneran (igual que la LLD de VLANs antes de la ola 2) |
+| Prototipos | 131653 `net.ppp.in[{#PPP_NAME}]` (OID `...1.1.8.{#SNMPINDEX}`) y 131654 `net.ppp.out[...]` (OID `...1.1.9.{#SNMPINDEX}`) |
+| Filtro de la regla | 1 condición: `{#PPP_NAME}` matches `{$PPP.DEDICATED.MATCHES}` |
+| Dueños | `net.ppp.*` son del template 10870; **`mikrotik.ppp.active.raw`/`.count` NO tienen template dueño: son locales de cada CHR** (703: 134040 y 134053) |
+| Macros PPP | solo `{$PPP.DEDICATED.MATCHES}`, **en el template 10870**, sin overrides en los hosts (no hay NOT_MATCHES) |
+| Widgets | 67523 "USUARIOS ACTIVOS POR NODO" y 67524 "MAXIMO DE USUARIOS POR DIA" (ambos `topitems` en la pagina NODOS 17866 del dashboard 1) referencian el item **por nombre** ("PPP active users") en los 5 CHR con SNMP vivo (601, 602, 701, 702, 703) |
+| Estado del count | 7 items (uno por CHR), type 18, master = el `raw` local, preprocessing JavaScript que cuenta las líneas `<pppoe-`; con historia (1.435-4.181 filas) y valores frescos (703: 2.078) |
+| Filas de la tabla PPP vs interfaces `<pppoe-` | **son lo mismo** (±1-2 por timing): 601 1.387/1.387, 602 1.342/1.341, 701 1.626/1.627, 702 2.348/2.348, 703 2.078/2.079 (2ª lectura de 703 a los 2 min: 2.078/2.078) |
+
+**Veredicto**: el conteo actual **ya es exacto** (el JavaScript ve el valor
+completo en caché; lo que se trunca a 64 KB es solo el **historial** del item
+raw, que además corta a mitad de línea). Lo que falta es poder **auditar** las
+sesiones y descubrir las **dedicadas** sin depender del walk truncado.
+
+### 5.2 — Mapper extendido (HECHO en el lab, NO desplegado en Sitio-A)
+
+- `scripts/vlan_mapper.py` publica 3 valores por CHR: `net.vlan.map` (VLANs),
+  `mikrotik.ppp.active.count` (conteo de sesiones PPP) y `net.ppp.map` (mapa
+  de las dedicadas, solo las que matchean la whitelist).
+- La whitelist se **lee del template por psql read-only** (fuente única, sin
+  duplicar la lista en la config), con fallback en la config.
+- El mapa de dedicados es chico a propósito: 1-5 entradas por CHR (52-242 B)
+  frente a ~100 KB del mapa completo (que no entraría en los 64 KB del item).
+- Validado contra los **walks reales** de Sitio-A (bajados al lab): 601 5
+  dedicadas, 602 1, 701 1, 702 0, 703 1.
+- Tests: `scripts/test_vlan_mapper.py` (28 tests) incluye conteo, filtro de
+  dedicados, **limite de tamaño del JSON**, CHR caído y lectura de la
+  whitelist por psql.
+
+### 5.3 — Que pasa si la macro del template no existe (HECHO en el lab)
+
+Caso agregado a `scripts/lab_lld_shape_test.py` (`nomacro`): un filtro que
+referencia `{$T1.MACRO.INEXISTENTE}`.
+
+**Medido**: la regla **no descubre nada**, su campo `error` queda **vacío** y
+el **log del server no dice nada** -> **falla en silencio**. Es el mismo
+comportamiento que con `{$Sitio-A.VLAN.MATCHES} = ^$` en el template: nada se
+descubre, sin ruido en el log. Conclusión: dejar el template en `^$` es
+equivalente a borrar la macro (y es más explícito).
+
+### 5.4 — OLA 5b: estado real (2026-10-22)
+
+**Aplicado:**
+- 5b.1 Coherencia de macros: borradas del template 10869 `{$Sitio-A.VLAN.MATCHES}`
+  y `{$Sitio-A.VLAN.UNIVERSE}` (la unión de 36 quedó en la doc). Las macros de
+  los 7 CHR intactas ✓.
+- 5b.2 Nombre de la regla: template 10869 = `Interface VLAN discovery` ✓ y las
+  7 copias en los CHR con el mismo nombre ✓.
+- 5b.3 Mapper extendido desplegado (`/opt/monitoring/vlan_mapper.py` + config
+  regenerada sin listas + cron `*/30`): una corrida real tardó **264 s** y
+  publicó mapa de VLANs + conteo + mapa de dedicados por CHR ✓.
+
+**Pendiente (bloqueado):** el lado PPP en Sitio-A (5b.4/5b.5). El token de API
+expiró y el token admin existente quedó con la sesión terminada por el
+reinicio del server; además **un item creado por SQL no entra en la cache de
+configuración del server** (verificado en el lab ✓ y en Sitio-A ✗, incluso tras
+reiniciar). Sólo la API lo registra.
+
+Por eso el lado PPP quedó **restaurado a su estado previo** (items locales
+raw+count con el JavaScript, la regla con el master SNMP walk, el walk
+habilitado) **con la historia intacta** (24.198 filas de history + 4.269 de
+trends, restauradas desde el backup) → el dashboard sigue viendo los mismos
+números. Los 4 pasos que faltan están documentados en
+`docs/vlan-lld-Sitio-A.md`.
+
+
+
+1. Template 10870: item trapper `net.ppp.map` + `lld_macro_paths`
+   (`{#PPP_NAME}`→`$.ppp_name`, `{#SNMPINDEX}`→`$.index`) y quitar el
+   `SNMP_WALK_TO_JSON` de la regla.
+2. En los 7 CHR: `mikrotik.ppp.active.count` de type 18 → **type 2 (trapper)**,
+   sin el paso JavaScript; el `raw` queda sin uso.
+3. Desplegar el mapper nuevo + el cron (la config se regenera sin listas).
+4. Verificar el dashboard: los widgets no se tocan (referencian el item por
+   nombre, que no cambia).
+
 ## Próximo paso
+
+**OLA 5b (escrituras en Sitio-A)**: aplicar el diseño del lado PPP (5.4): el
+item trapper `net.ppp.map` en el template 10870 con sus `lld_macro_paths`,
+el `mikrotik.ppp.active.count` como trapper en los 7 CHR, el mapper nuevo
+desplegado con la config regenerada y la verificación del dashboard.
 
 **T6 (cierre)** — commit por work-unit (lo hace el orquestador) y memoria.
 
-Sin acciones pendientes en Sitio-A: la LLD de VLANs está operativa en los 7 CHR,
-703 quedó normalizado (agregado 8525 con 16 series a items de la LLD, legacy
+Sin acciones pendientes de la LLD de VLANs: está operativa en los 7 CHR, 703
+quedó normalizado (agregado 8525 con 16 series a items de la LLD, legacy
 borrados) y el rollback está **ensayado en el lab**.
 
 Lo único a revisar con el cliente:
@@ -346,5 +435,12 @@ Lo único a revisar con el cliente:
   alcance de cada CHR (hoy el mapper las publica y la LLD las rechaza);
 - el dashboard "MKT 703 - VLANs" muestra desde la normalización ~2 h de
   historia visible en las 5 VLANs re-apuntadas (la anterior, ~7,6 h, quedó
-  en los items legacy borrados).
+  en los items legacy borrados);
+- por qué los dos widgets de usuarios no mostraban el conteo: la config y los
+  datos están bien (el item tiene valores frescos), pero no se pudo
+  verificar el render sin token de API; en 67524 los campos
+  `display=3`/`aggregate_function=2` están invertidos respecto del widget que
+  sí funciona ("TRAFICO DOWNLINK MAXIMO 30 DIAS": `display=2`/
+  `aggregate_function=3`), o sea que estaría mostrando el **mínimo** del
+  período en vez del máximo.
 

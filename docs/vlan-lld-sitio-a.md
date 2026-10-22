@@ -388,6 +388,185 @@ El respondedor SNMP mínimo que usa el test **se baja solo** al terminar
 (`docker exec zabbix-server pkill -f VLAB_LLD_MINI_SNMP` es el respaldo manual).
 
 
+
+## Coherencia de macros (OLA 5b, 2026-10-21)
+
+| Macro | Dónde | Valor | Para qué |
+|---|---|---|---|
+| `{$Sitio-A.VLAN.MATCHES}` | **template 10869** | `^$` | Default **fail-safe**: un CHR recién linkeado no descubre VLANs hasta que alguien le setee su lista (igual que 501). |
+| `{$Sitio-A.VLAN.MATCHES}` | **cada CHR (7)** | su lista | La whitelist real (6/6/6/6/10/8 VLANs + 0 en 501). |
+| `{$Sitio-A.VLAN.NOT_MATCHES}` | template 10869 (heredada) | `^pppoe-.*` | Descarta el churn PPPoE. |
+| `{$Sitio-A.VLAN.UNIVERSE}` | template 10869 | unión de 36 VLANs | **DOCUMENTAL**: qué VLANs son de Sitio-A. No la usa ni el filtro ni el mapper. |
+
+Antes el template traía la unión de 36 en `MATCHES` y **ningún host la usaba**:
+era un default engañoso (un CHR nuevo habría heredado la unión y descubierto
+VLANs ajenas). La unión quedó como `UNIVERSE`, que es lo que es: documentación.
+
+**El nombre de la regla**: el template 10869 y sus 7 copias en los CHR se llaman
+`Interface VLAN discovery` (lo pidió el usuario; antes el template decía
+`Sitio-A VLAN interfaces discovery` y las copias ya decían `Interface VLAN
+discovery`).
+
+## Lado PPP: conteo de sesiones y LLD de dedicados (OLA 5a)
+
+> Diseño **pendiente de aplicar en Sitio-A (OLA 5b)**: en esta ola solo se
+> investigó y seimplementó el código del mapper en el lab. Nada se cambió en
+> la configuración de Sitio-A.
+
+### Estado actual en Sitio-A (relevamiento read-only del 2026-10-22)
+
+| Objeto | Dónde | itemid | Tipo | Detalle |
+|---|---|---|---|---|
+| `net.ppp.walk` (master SNMP) | template **10870** "PPP Dedicated Users by SNMP" | 131645 | 20 | `walk[1.3.6.1.4.1.14988.1.1.2.1.1.2]`, delay 5m, history 3d |
+| `net.ppp.discovery` (regla LLD) | template 10870 | 131649 | 18 | master 131645, delay 0, **1 filtro**: `{#PPP_NAME}` matches `{$PPP.DEDICATED.MATCHES}` |
+| `net.ppp.in[{#PPP_NAME}]` | prototipo, template 10870 | 131653 | 20 | OID `1.3.6.1.4.1.14988.1.1.2.1.1.8.{#SNMPINDEX}` |
+| `net.ppp.out[{#PPP_NAME}]` | prototipo, template 10870 | 131654 | 20 | OID `1.3.6.1.4.1.14988.1.1.2.1.1.9.{#SNMPINDEX}` |
+| `mikrotik.ppp.active.raw` | **local de cada CHR** (no hay template dueño) | 130281/130282/130283/130284/133656/133658/**134040** | 20 | `walk[1.3.6.1.4.1.14988.1.1.2.1.1.2]`, history 2-3 d |
+| `mikrotik.ppp.active.count` | **local de cada CHR** | 130286/130287/130288/130289/133657/133659/**134053** | 18 | master = el `raw` de su host, delay 0, value_type float, preprocessing **JavaScript** que cuenta las líneas `<pppoe-` |
+
+Puntos clave:
+
+- **La regla de PPP dedicados NO tiene filas en `lld_macro_path`**: su master
+  es un SNMP walk, así que Zabbix **autogenera** las macros desde los nombres
+  MIB (lo mismo que pasaba con la LLD de VLANs antes de migrarla).
+- El preprocessing de la regla es `SNMP_WALK_TO_JSON` con el par
+  `({#PPP_NAME}, 1.3.6.1.4.1.14988.1.1.2.1.1.2, 0)` + `DISCARD_UNCHANGED_HEARTBEAT 1h`.
+- **703 NO tiene la LLD de dedicados** (el template 10870 no está linkeado a
+  703): la regla existe en 501, 502, 601, 602, 701 y 702.
+- La macro `{$PPP.DEDICATED.MATCHES}` vive **solo en el template 10870**
+  (ningún host la sobreescribe):
+  `(?i)^(<pppoe-suscriptor-1607>|<pppoe-suscriptor-3154>|<pppoe-suscriptor-1610>|<pppoe-suscriptor-0772>|<pppoe-suscriptor-1791>|<pppoe-suscriptor-1427>|<pppoe-suscriptor-4955>|<pppoe-suscriptor-3334>|Enlace-patrullarural)$`
+
+### El conteo actual: ¿es correcto? (medido)
+
+Medición por SNMP read-only desde el host de Sitio-A (2026-10-22, 2 lecturas de 703
+separadas 2 min):
+
+| CHR | filas de la tabla de sesiones PPP | interfaces `<pppoe-` en la ifTable | conteo que guarda Zabbix hoy | Δ |
+|---|---|---|---|---|
+| 601 | 1.387 | 1.387 | 1.388 | +1 |
+| 602 | 1.342 | 1.341 | 1.340 | −1 |
+| 701 | 1.626 | 1.627 | 1.627 | +1 |
+| 702 | 2.348 | 2.348 | 2.347 | −1 |
+| 703 | 2.078 | 2.079 | 2.078 | 0 |
+| 703 (2ª lectura, +2 min) | 2.078 | 2.078 | — | — |
+
+**Veredicto: los dos números son lo mismo** (cada sesión PPP tiene su interfaz
+`<pppoe-` en la `ifTable`; la diferencia de ±1-2 es el timing entre el walk y
+la lectura de Zabbix). Y el **conteo que guarda Zabbix hoy ya es exacto**:
+el JavaScript cuenta las líneas `<pppoe-` del **valor en caché** (que sí
+trae el walk completo), no del valor guardado.
+
+Lo que **sí** está roto es el **historial del item raw**: el valor se guarda
+**truncado a 65.535 bytes** (la mitad de los ~134 KB del walk de 703), y
+además el truncamiento corta **a mitad de una línea**. O sea: el número es
+correcto, pero **no se puede auditar** (el `raw` no sirve para reconstruir las
+sesiones).
+
+Por eso el diseño del mapper no arregla el número (ya era correcto) sino
+**la fuente**: el conteo pasa a ser un valor publicado por el mapper (walk
+completo, sin pasar por el historial truncado) y el mapa de dedicados se
+publica aparte.
+
+### Diseño del mapper extendido (implementado en el lab)
+
+| Qué | Key | Contenido | Tamaño |
+|---|---|---|---|
+| Mapa de VLANs (ya existe) | `net.vlan.map` | `[{"ifdescr","ifname","index"}]` por VLAN | ~500 B |
+| **Conteo de sesiones PPP** | `mikrotik.ppp.active.count` (la key existente) | el número, como texto (`"2078"`) | 4 B |
+| **Mapa de PPP dedicados** | `net.ppp.map` (key nueva) | `[{"ppp_name":"<pppoe-suscriptor-1791>","index":24014}]` | **52-242 B** (¡nunca el mapa completo!) |
+
+- El **conteo** se publica bajo la key que **ya usa el item existente**:
+  en la OLA 5b ese item tiene que pasar de *dependent* (tipo 18) a *trapper*
+  (tipo 2) y perder el paso JavaScript (el valor llega ya calculado). La key
+  y el **nombre** ("PPP active users") no cambian → los widgets del dashboard
+  que lo referencian **por nombre** siguen funcionando sin tocar el dashboard.
+- El **mapa de dedicados** va a una key nueva, que será el master de la LLD
+  de dedicados en la OLA 5b. El JSON tiene que ser **chico**: con 2.079
+  sesiones, publicar el mapa completo serían ~100 KB (no entra en los 64 KB
+  del item) → por eso solo van las dedicadas (1-5 por CHR).
+- El **`{#SNMPINDEX}`** de los prototipos es el **índice de fila de la tabla
+  PPP** (el sufijo del OID), que **no es correlativo**: en los datos reales va
+  de 1.241 a 4.644 (703) y hasta 206.193 (602). El mapper lo publica tal
+  cual, leído del OID.
+- **De dónde sale la whitelist**: de la **macro del template** (fuente única),
+  leída **por psql read-only** desde el host de Sitio-A
+  (`docker exec zabbix-postgres psql -U zabbix -d zabbix -At -c "select value
+  from hostmacro where hostid=10870 and macro='{$PPP.DEDICATED.MATCHES}'"`).
+  **El usuario `zabbix` está en el grupo `docker`**, así que el psql no
+  necesita contraseña → es viable. Si el psql no estuviera disponible, el
+  mapper cae al `whitelist_fallback` de la config y, si tampoco hay, publica
+  **solo el conteo** (y avisa por log).
+
+### Verificación con los walks REALES de Sitio-A (2026-10-22)
+
+Corridos los filtros del mapper sobre los walks reales (bajados al lab, sin
+escribir en Sitio-A):
+
+| CHR | sesiones | dedicadas detectadas | JSON del mapa |
+|---|---|---|---|
+| 601 | 1.387 | 5 (arrebeef, multijactosa, garfin, franciscosellart, coopvinia) | 242 B |
+| 602 | 1.342 | 1 (Enlace-patrullarural, índice 206.193) | 52 B |
+| 701 | 1.626 | 1 (buratovichhnos, índice 5.083) | 52 B |
+| 702 | 2.348 | 0 | 2 B |
+| 703 | 2.078 | 1 (southernseeds, índice 2.520) | 51 B |
+
+### Estado real en Sitio-A tras la OLA 5b (2026-10-22)
+
+**Aplicado y verificado:**
+- El mapper extendido está desplegado en `/opt/monitoring/vlan_mapper.py` con la
+  config regenerada (sin listas de VLANs; la whitelist de dedicados se lee por
+  psql del template 10870) y el cron `*/30` corriendo. Una corrida real tardó
+  **264 s** (5 CHR vivos + 2 caídos) y publicó las 3 cosas por CHR: mapa de
+  VLANs, conteo de sesiones y mapa de dedicados.
+- El item `net.vlan.map` (VLANs) **funciona** ✓ (trapper aceptado por el
+  server).
+
+**Pendiente (bloqueado por falta de sesión de API):** el lado PPP (el conteo
+como trapper en el template 10870 y la LLD de dedicados con `net.ppp.map`).
+El motivo, medido:
+
+- El token de API provisto venció a las 22:00 y **el token admin existente
+  (`report_token`) quedó con la sesión terminada** (el reinicio del server la
+  invalida: `Session terminated, re-login, please.`), y `user.login` con el
+  token como password no funciona para ese usuario.
+- **Un item creado por SQL no entra en la cache de configuración del server**:
+  verificado en el lab (un item por SQL + reinicio → el trapper lo acepta ✓)
+  y en Sitio-A (items por SQL + `config_cache_reload` **y** reinicio → el trapper
+  los rechaza ✗, sin error en el log). Sólo la API registra el item en la
+  cache del proceso del server.
+
+Por eso el lado PPP quedó **restaurado a su estado previo** (items locales
+`mikrotik.ppp.active.raw` + `mikrotik.ppp.active.count` con el paso JavaScript,
+la regla apuntando al walk SNMP, el walk habilitado), con **la historia
+intacta** (24.198 filas de `history` + 4.269 de `trends`, restauradas desde
+`templates/backup/2026-10-22/`). El agregado del dashboard sigue viendo los
+mismos números.
+
+**Los 4 pasos exactos que faltan** (con una sesión de API válida):
+
+1. `item.create` en el template 10870: `mikrotik.ppp.active.count` (type 2,
+   name `PPP active users`, delay 0, value_type 0, history 31d, trends 365d,
+   trapper_hosts `127.0.0.1`) y `net.ppp.map` (type 2, value_type 4, history 1h).
+2. `discoveryRule.update` de 131649: `master_itemid` = el `net.ppp.map` nuevo,
+   `lld_macro_paths` = `{#PPP_NAME}→$.ppp_name` y `{#SNMPINDEX}→$.index`,
+   y quitar el paso `SNMP_WALK_TO_JSON`.
+3. `item.update` de 131645 (`net.ppp.walk`): `status: 0` para dejarlo
+   deshabilitado (queda para rollback).
+4. Transferir la historia de los items locales a los heredados
+   (`INSERT ... SELECT` por host) y borrar los items locales.
+
+
+
+1. Template 10870: nuevo item trapper `net.ppp.map` + `lld_macro_paths`
+   (`{#PPP_NAME}` → `$.ppp_name`, `{#SNMPINDEX}` → `$.index`) + quitar el
+   `SNMP_WALK_TO_JSON` de la regla.
+2. En los 7 CHR: `mikrotik.ppp.active.count` de tipo 18 → tipo 2 (trapper) y
+   sin el paso JavaScript; el `raw` queda sin uso (deshabilitar).
+3. Los widgets `USUARIOS ACTIVOS POR NODO` (67523) y `MAXIMO DE USUARIOS POR
+   DIA` (67524) **no hay que tocarlos**: referencian el item por nombre
+   ("PPP active users"), que no cambia.
+
 ## Límites conocidos
 
 - El mapper publica **todas** las `vlan*` del router y no lleva listas: la

@@ -82,7 +82,7 @@ zabbix_export:
             NO portar a otros sitios (Sitio-B y demas clientes) sin volver a medir la ifTable.
       discovery_rules:
         - uuid: 8f6ee3d5e04e45548dc3e67f3024ac16
-          name: Sitio-A VLAN interfaces discovery
+          name: Interface VLAN discovery
           type: DEPENDENT
           key: net.vlan.discovery
           lifetime: 7d
