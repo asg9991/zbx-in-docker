@@ -176,7 +176,7 @@ quedó con errores y que el número de items no cambió.
 | Objeto | itemids | Estado |
 |---|---|---|
 | Items de VLAN de la LLD (8 VLANs × in/out) | 134096-134101 (98/99/100) + 134518-134527 (102-106) | **habilitados**, con key y OID correctos y datos cada 60 s |
-| Items legacy (renombrados) | 134499-134508 | **deshabilitados** (T5), conservan itemid e historia (456-458 filas c/u) |
+| Items legacy (renombrados) | 134499-134508 | **BORRADOS** (T5, con el pedido explícito del usuario): sin referencias, historia (~7,6 h) respaldada en `templates/backup/2026-10-21/vlan_lld_703_legacy_history.csv` |
 | Agregado del dashboard "MKT 703 - VLANs" (widget 67543 → graph 8525) | 16 series, **todas a items de la LLD** | OK |
 | Graphs por VLAN de la LLD | 8522/8523/8524 (250/301/305) + 8618-8622 (175-235) | OK |
 | Graphs legacy | 8613-8617 | **borrados** (verificado: ningún widget los referenciaba) |
@@ -206,51 +206,73 @@ vez que el agregado 8525 se re-apuntó a los items de la LLD.
 El template 10869 define `{$Sitio-A.VLAN.MATCHES}` con la unión de todas las VLANs
 de Sitio-A, pero **cada CHR la sobreescribe a nivel host** con su propia lista.
 El filtro de la LLD usa la del host, así que ésa es la whitelist efectiva, y
-**el mapper filtra por esa misma lista** (config `hosts[].vlans`): lo que
-publica es exactamente lo que la LLD de ese CHR va a aceptar.
+**la macro de host es la única autoridad** de qué se monitorea en un CHR.
 
-| CHR | hostid | IP | macro de host `{$Sitio-A.VLAN.MATCHES}` | VLANs del router | A publicar | En el router pero fuera del alcance |
-|---|---|---|---|---|---|---|
-| 501 | 10844 | 10.0.0.7 | `^$` | — (caído) | — | — |
-| 502 | 10845 | 10.0.0.9 | 175/190/220/225/235 | — (caído) | — | — |
-| 601 | 10848 | 10.0.0.10 | 125/130/135/150/165/170 | 8 | 6 | vlan190, vlan245 (**down**) |
-| 602 | 10846 | 10.0.0.11 | 111/115/185/205/210/230 | 9 | 6 | vlan160, vlan235, vlan240 (**down**) |
-| 701 | 10877 | 10.0.0.12 | 100/120/160/180/240/245 | 7 | 6 | vlan499 (down, no es VLAN de cliente) |
-| 702 | 10878 | 10.0.0.13 | 105/110/140/145/155/195/215/310/315/320 | 14 | 10 | vlan100, vlan120, vlan160 (**down**), vlan499 (down) |
-| 703 | 10879 | 10.0.0.14 | 250/301/305/175/190/220/225/235 | 9 | 8 | vlan499 (down), vlan101_alejandrovisiconte (no matchea el patrón) |
+#### Coherencia de macros (2026-10-21)
 
-**No se amplió ninguna macro de host**: todas las VLANs que el router tiene
-fuera del alcance del host están **operativamente down** (`ifOperStatus=2`,
-medido por SNMP) → son restos de migraciones de VLAN (por ejemplo `vlan190`
-vivía en 502 y se movió a 703). Monitorearlas dejaría series muertas en el
-dashboard y dispararía el trigger de "sin tráfico" sin motivo. El mapper las
-loguea como aviso para que un humano decida:
+El par de macros era incoherente: `MATCHES` la sobreescribía cada host y
+`NOT_MATCHES` la heredaba del template. Y el valor del template para `MATCHES`
+(unión de 36 VLANs) **no lo usaba ningún host**: era un default engañoso —un
+CHR recién linkeado heredaría la unión y descubriría VLANs que no son suyas.
 
-```
-[2026-10-21 21:11:06] SW-ejemplo-601: en el router pero FUERA de la macro del host
-(no se publican, revisar si hay que ampliar la macro): vlan10, vlan190, vlan245
-```
-
-Además el mapper tiene dos puertas: la **unión de Sitio-A** (36 IDs, la del
-template: ¿es una VLAN de Sitio-A?) y la **whitelist del host** (¿la monitorea
-este CHR?). En 701/702/703 existe una interfaz `vlan499` que matchea el patrón
-`^vlan[0-9]+$` pero no es una VLAN de cliente: la unión la excluye.
+| Macro | Dónde | Valor | Para qué |
+|---|---|---|---|
+| `{$Sitio-A.VLAN.MATCHES}` | **template 10869** | `^$` | Default **fail-safe**: un host sin lista propia no descubre ninguna VLAN (igual que 501 hoy). |
+| `{$Sitio-A.VLAN.MATCHES}` | **cada CHR (7)** | su lista | La whitelist real del CHR (el filtro de la LLD). |
+| `{$Sitio-A.VLAN.NOT_MATCHES}` | template 10869 | `^pppoe-.*` | Se hereda: descarta el churn PPPoE. |
+| `{$Sitio-A.VLAN.UNIVERSE}` | template 10869 | unión de 36 VLANs | **DOCUMENTAL**: qué VLANs son de Sitio-A. **No la usa ninguna automatización** (ni el filtro ni el mapper). |
 
 > Ojo con el mapeo: en la base de Sitio-A **10848 = SW-ejemplo-601 = 10.0.0.10** y
 > **10846 = SW-ejemplo-602 = 10.0.0.11**. Algunas notas del repo tienen 601/602
 > invertidos.
 
+#### El mapper NO lleva listas de VLANs
+
+El mapper publicaba la unión de VLANs y, desde la ola 3, también una lista por
+host (`hosts[].vlans`): **dos fuentes de verdad** para lo mismo. Si un técnico
+agregaba una VLAN a la macro del host, el mapper no la publicaba y la LLD
+nunca la veía.
+
+Ahora el mapper **no filtra por ninguna lista**: publica **todas** las
+interfaces `vlan*` que encuentra en el router y loguea cuáles publica. La
+macro de host decide (el filtro de la LLD rechaza lo que no está en ella, así
+que publicar de más es inofensivo). Agregar una VLAN a un CHR es **tocar una
+sola lista**: su macro.
+
+| CHR | hostid | IP | macro de host `{$Sitio-A.VLAN.MATCHES}` | VLANs en el router | Mapper publica | La LLD descubre |
+|---|---|---|---|---|---|---|
+| 501 | 10844 | 10.0.0.7 | `^$` | — (caído) | — | — |
+| 502 | 10845 | 10.0.0.9 | 175/190/220/225/235 | — (caído) | — | — |
+| 601 | 10848 | 10.0.0.10 | 125/130/135/150/165/170 | 9 | 9 | 6 (las de su macro) |
+| 602 | 10846 | 10.0.0.11 | 111/115/185/205/210/230 | 9 | 9 | 6 |
+| 701 | 10877 | 10.0.0.12 | 100/120/160/180/240/245 | 7 | 7 | 6 |
+| 702 | 10878 | 10.0.0.13 | 105/110/140/145/155/195/215/310/315/320 | 14 | 14 | 10 |
+| 703 | 10879 | 10.0.0.14 | 250/301/305/175/190/220/225/235 | 10 | 10 | 8 |
+
+Las VLANs que el router tiene y el host no monitorea están **operativamente
+down** (`ifOperStatus=2`, medido por SNMP): son restos de migraciones (vlan190
+vivía en 502 y se movió a 703). Monitorearlas dejaría series muertas en el
+dashboard y dispararía el trigger de "sin tráfico" sin motivo.
+
+**Medición del criterio de aceptación**: después del cambio, la corrida del
+cron + rediscover **no cambió el conjunto de items descubiertos en ningún CHR**
+(mismo itemid, misma key, mismo OID: 72 items, idénticos antes y después) y
+ninguna regla LLD quedó con error.
+
 ### Qué publica el mapper (dry-run desde el host de Sitio-A, 2026-10-21)
 
-| CHR | filas de ifTable | VLANs publicadas |
+Publica **todas** las interfaces `vlan*` del router (las que la macro del
+host no acepta, las rechaza el filtro de la LLD):
+
+| CHR | filas de ifTable | VLANs publicadas por el mapper |
 |---|---|---|
 | 501 | — | (sin SNMP: se saltea con error) |
 | 502 | — | (sin SNMP: se saltea con error) |
-| 601 | 1.466 | 6 |
-| 602 | 1.415 | 6 |
-| 701 | 1.722 | 6 |
-| 702 | 2.471 | 10 |
-| 703 | 2.197 | 8 (vlan250/301/305/175/190/220/225/235) |
+| 601 | 1.408 | 9 |
+| 602 | 1.355 | 9 |
+| 701 | 1.638 | 7 |
+| 702 | 2.364 | 14 |
+| 703 | 2.091 | 10 |
 
 ## Puesta en marcha (reproducible)
 
@@ -272,9 +294,30 @@ python3 vlan_mapper.py --config vlan_mapper_config.json --host SW-ejemplo-703
 Para **desinstalar**: borrar la línea del crontab (`crontab -e`) y, si se
 quiere, `rm /opt/monitoring/vlan_mapper.py /opt/monitoring/vlan_mapper_config.json`.
 
-## Rollback
+## Rollback — ENSAYADO en el lab (2026-10-21)
 
-Volver al master SNMP son 4 llamadas (por API, contra el template 10869):
+> El ensayo es **en el lab local**, no en Sitio-A. Script reproducible:
+> `python3 scripts/lab_lld_rollback_test.py` (exit 0, 14 verificaciones,
+> idempotente: se puede correr dos veces seguidas y el lab queda como estaba —
+> borra al final todo lo que creó). Tarda ~2,5 min.
+
+| # | Paso | Llamada | Qué se verifica | Tiempo |
+|---|---|---|---|---|
+| 1 | Quitar las `lld_macro_paths` de la regla | `discoveryRule.update {"itemid": <regla>, "lld_macro_paths": []}` | la tabla `lld_macro_path` queda con 0 filas para esa regla y la LLD **no descubre items nuevos** (sin macros no resuelve `{#SNMPINDEX}`) | 0,1 s |
+| 2 | Re-apuntar el master al item SNMP walk | `discoveryRule.update {"itemid": <regla>, "master_itemid": <net.vlan.walk>}` | `master_itemid` de la regla == el itemid del walk | 0,1 s |
+| 3 | Trapper deshabilitado y SNMP walk habilitado | `item.update {"itemid": <trapper>, "status": 1}` + `item.update {"itemid": <walk>, "status": 0}` | el trapper queda deshabilitado y el walk habilitado | 0,1 s |
+| 4 | Dejar de publicar el JSON (equivale a sacar el cron) | `crontab -e` → borrar la línea del mapper | el trapper **rechaza** el JSON (`processed: 0; failed: 1`) y su valor no cambia | 15 s |
+
+Verificaciones finales del ensayo: el master SNMP walk no tiene valor (la LLD
+no puede parsear nada), **no se descubrió ningún item nuevo** tras el
+rollback, el trapper quedó deshabilitado y **no quedaron items descubiertos
+huérfanos**.
+
+> Nota: el campo `error` de la regla **conserva el último mensaje** (no se
+> limpia solo). En producción se limpia en el próximo rediscover exitoso.
+
+Volver al master SNMP en Sitio-A son las mismas 4 llamadas (por API, contra el
+template 10869):
 
 ```jsonc
 // 1) item.update: rehabilitar el walk SNMP (131403) -> status 0
@@ -347,10 +390,11 @@ El respondedor SNMP mínimo que usa el test **se baja solo** al terminar
 
 ## Límites conocidos
 
-- El mapper publica **solo** VLANs que pasan las dos puertas: la unión de
-  Sitio-A (36 IDs, la del template) y la **whitelist del CHR** (su macro de
-  host). Una VLAN nueva hay que agregarla a la unión **y** a la macro del
-  host; el mapper loguea las que el router tiene y el host no.
+- El mapper publica **todas** las `vlan*` del router y no lleva listas: la
+  autoridad es la macro de host del CHR. Una VLAN nueva hay que agregarla
+  **solo** a la macro del host (el mapper la va a publicar sola).
+- La macro `{$Sitio-A.VLAN.UNIVERSE}` del template es **documental**: no la usa
+  ni el filtro ni el mapper (si se usara, habria que tocar dos listas).
 - Si un CHR no responde, el mapper **no publica** ese host (para no vaciar su
   LLD) y sigue con los demás: hoy 501 y 502 están caídos y en mantenimiento.
 - El trapper solo acepta datos de `127.0.0.1` (`trapper_hosts`): el sender
@@ -362,8 +406,11 @@ El respondedor SNMP mínimo que usa el test **se baja solo** al terminar
 - El walk de la ifTable tarda **45-90 s** en un CHR cargado (~2.000 sesiones
   PPPoE): el cron tarda ~5-7 min por corrida (5 CHR vivos + 2 caídos) y la
   corrida se solapa con la siguiente si el router se demora.
-- Los 10 items legacy de 703 quedan **deshabilitados con su historia**: si
-  un ifIndex cambiara, el LLD crearía el item nuevo y el legacy no lo
-  seguiría (por eso están deshabilitados y no collectando).
+- Los 10 items legacy de 703 fueron **borrados** (T5): ya no hay items con
+  OID fijo que se queden viejos si un ifIndex cambia. Su historia (~7,6 h)
+  quedó respaldada en `templates/backup/2026-10-21/vlan_lld_703_legacy_history.csv`.
+- El agregado 8525 muestra desde la normalización solo los items de la LLD:
+  las 5 VLANs re-apuntadas (175/190/220/225/235) tienen **~2 h de historia
+  visible** (la anterior, ~7,6 h, quedó en los items legacy borrados).
 - El diseño **no** aplica a Sitio-B ni a los demás clientes: allí la LLD por
   SNMP walk funciona y no hay por qué cambiar nada.

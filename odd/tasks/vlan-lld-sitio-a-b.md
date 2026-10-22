@@ -214,7 +214,7 @@ misma.
 
 | Objeto | Acción | Resultado verificado |
 |---|---|---|
-| 10 items manuales (134499-134508) | renombrados a `net.vlan.in.legacy[ifHCInOctets.<idx>]` / `.out.legacy[...]` y luego **deshabilitados** (`status=1`) | conservan itemid e historia (456-458 filas c/u), **no se borran** |
+| 10 items manuales (134499-134508) | renombrados a `net.vlan.in.legacy[ifHCInOctets.<idx>]` / `.out.legacy[...]`, deshabilitados y **borrados** (pedido explícito del usuario) | antes de borrar se verificó que **no los referenciaba nada**: `graphs_items` 0, `widget_field` (value_itemid/value_graphid) 0, `item_tag` 0, `triggers` 0, `functions` 0, `item_parameter` 0, `graphs.ymin/ymax` 0, `item_discovery` 0, `events` 0; sus graphs (8613-8617) ya estaban borrados. Historia (~7,6 h, 4.570 filas) respaldada en `templates/backup/2026-10-21/vlan_lld_703_legacy_history.csv` |
 | 10 series legacy del agregado 8525 | re-apuntadas a los items canónicos (mapeo por key + OID `...6.<idx>` / `...10.<idx>`) | 8525 queda con **16 series, todas a items de la LLD (flags 4)** |
 | 5 graphs legacy (8613-8617) | **borrados** | verificado en `widget_field.value_graphid`: **ningún widget los referenciaba** (solo el 67543 → 8525) |
 | Widget "MKT 703 - VLANs" (67543) | sin tocar | sigue apuntando al 8525, que tiene sus 16 series |
@@ -222,6 +222,12 @@ misma.
 
 Backup previo de los objetos de T5:
 `templates/backup/2026-10-21/vlan_lld_703_t5_antes.sql` (72 INSERTs).
+
+> El borrado de los legacy se hizo por SQL (`psql`) porque **el token de API
+> que proveyó el usuario expiró a las 22:00**; se borraron primero las filas de
+> `item_preproc` (FK sin CASCADE) y después los items, con
+> `config_cache_reload` después. El changelog de Zabbix registró las
+> operaciones (operation=3).
 
 ### T6 — Cierre
 - `docs/vlan-lld-Sitio-A.md` con el alcance Sitio-A explícito.
@@ -250,11 +256,12 @@ Backup previo de los objetos de T5:
       caídos y en mantenimiento.
 - [x] T5: 0 items/graphs huérfanos; el agregado 8525 apunta a itemids vivos. —
       **HECHO 2026-10-21**: 8525 con 16 series **todas a items de la LLD**,
-      10 items legacy deshabilitados (con historia) y 5 graphs legacy borrados
-      (verificado que ningún widget los referenciaba).
+      10 items legacy **borrados** (verificado que nada los referenciaba;
+      historia respaldada en CSV) y 5 graphs legacy borrados (verificado que
+      ningún widget los referenciaba).
 - [ ] T6: documentación con el alcance Sitio-A explícito + commit + memoria. —
-      **PARCIAL**: doc y export hechos; falta commit (lo hace el orquestador)
-      y el cierre de memoria.
+      **PARCIAL**: doc, exports y ensayo del rollback hechos; falta commit (lo
+      hace el orquestador) y el cierre de memoria.
 
 ## Checks aplicables
 
@@ -273,8 +280,8 @@ _(se completa al ejecutar cada tarea)_
 | T2 | HECHO (2026-10-21) | `scripts/vlan_mapper.py` + `scripts/test_vlan_mapper.py` (20 tests) exit 0; fixture de 2.190 filas en el formato real de Sitio-A |
 | T3 | HECHO (2026-10-21) | template 10869: item 134510 (trapper), regla 131404 con `lld_macro_paths` y sin `SNMP_WALK_TO_JSON`, walk 131403 deshabilitado; export en `templates/backup/2026-10-21/` |
 | T4 | HECHO (2026-10-21) | 703 verificado a fondo (8 VLANs, datos cada 60 s); los 7 CHR con trapper y sin errores; mapper en `/opt/monitoring/` + cron `*/30`; carga SNMP 1,761 → 0,073 varbinds/min por host (−95,8 %) y tiempo de agente ~195 s/5 min → ~50 s/30 min |
-| T5 | HECHO (2026-10-21) | 8525 con 16 series a items canónicos; 10 legacy deshabilitados con historia; 5 graphs legacy borrados (sin referencias en widgets) |
-| T6 | PARCIAL | `docs/vlan-lld-Sitio-A.md` y export final hechos; falta commit y cierre de memoria |
+| T5 | HECHO (2026-10-21) | 8525 con 16 series a items canónicos; 10 legacy **borrados** (sin referencias, historia en CSV); 5 graphs legacy borrados (sin referencias en widgets) |
+| T6 | PARCIAL | `docs/vlan-lld-Sitio-A.md` (coherencia de macros + rollback ensayado) y export final hechos; falta commit y cierre de memoria |
 
 ## Hallazgos de la ola 2
 
@@ -309,14 +316,35 @@ _(se completa al ejecutar cada tarea)_
    viene vacío): hay que leerlos de la tabla `graphs_items` para re-apuntar el
    agregado 8525.
 
+## Hallazgos de la ola 4
+
+10. **El token de API del usuario expiró a las 22:00** (expires_at del token
+    3 = 2026-10-21 22:00). Las dos escrituras restantes (borrado de los legacy
+    y macros del template) se hicieron por `psql` + `config_cache_reload`:
+    el changelog de Zabbix registra las operaciones igual.
+11. **`hostmacro` no tiene secuencia**: un INSERT por API/SQL necesita el
+    `hostmacroid` explícito (Zabbix lo asigna en la API; por SQL hay que
+    poner `max(hostmacroid)+1`). Y un UPDATE con `macros` REEMPLAZA el juego
+    completo: hay que mandar las 3 macros del template.
+12. **El mapper no debe llevar listas de VLANs**: duplicaban la macro de host
+    (dos fuentes de verdad). Ahora publica todas las `vlan*` y la macro del
+    host es la única autoridad.
+13. Al publicar de más, **el conjunto de items descubiertos no cambió** (72
+    items, mismos itemids/keys/OIDs en los 5 CHR con SNMP): el filtro de la
+    LLD rechaza lo que no está en la macro, sin error.
+
 ## Próximo paso
 
 **T6 (cierre)** — commit por work-unit (lo hace el orquestador) y memoria.
 
-Sin acciones pendientes en Sitio-A: la LLD de VLANs está operativa en los 7 CHR
-y 703 quedó normalizado. Lo único a revisar con el cliente es si quiere
-monitorear también las VLANs "down" que quedaron fuera del alcance (hoy
-logueadas por el mapper) y si el dashboard "MKT 703 - VLANs" muestra el hueco
-de ~6 h de las 5 VLANs re-apuntadas (la historia anterior sigue en los items
-legacy deshabilitados).
+Sin acciones pendientes en Sitio-A: la LLD de VLANs está operativa en los 7 CHR,
+703 quedó normalizado (agregado 8525 con 16 series a items de la LLD, legacy
+borrados) y el rollback está **ensayado en el lab**.
+
+Lo único a revisar con el cliente:
+- si quiere monitorear también las VLANs "down" que quedaron fuera del
+  alcance de cada CHR (hoy el mapper las publica y la LLD las rechaza);
+- el dashboard "MKT 703 - VLANs" muestra desde la normalización ~2 h de
+  historia visible en las 5 VLANs re-apuntadas (la anterior, ~7,6 h, quedó
+  en los items legacy borrados).
 

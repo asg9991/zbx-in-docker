@@ -12,7 +12,14 @@
 # se declaran explicitamente (discovery_macros): con un master no-SNMP,
 # Zabbix deja de autogenerarlas y sin ellas la LLD no descubre nada.
 #
-# Whitelist real = macro POR HOST (cada CHR sobreescribe {$Sitio-A.VLAN.MATCHES}):
+# OLA 4 (2026-10-21): coherencia de macros.
+#   {$Sitio-A.VLAN.MATCHES} del TEMPLATE = ^$ (fail-safe: un host recien linkeado
+#     no descubre nada hasta que alguien le setee su propia lista).
+#   {$Sitio-A.VLAN.UNIVERSE} = union de las 36 VLANs de Sitio-A, DOCUMENTAL: no la
+#     usa ni el filtro de la LLD ni el mapper.
+#   La whitelist real es la macro POR HOST (cada CHR la sobreescribe).
+#
+# Whitelist real = macro POR CHR (cada CHR sobreescribe {$Sitio-A.VLAN.MATCHES}):
 #   501 10.0.0.7 (caido)   ^$
 #   502 10.0.0.9 (caido)   ^(vlan175|vlan190|vlan220|vlan225|vlan235)$
 #   601 10.0.0.10 (10848)    ^(vlan125|vlan130|vlan135|vlan150|vlan165|vlan170)$
@@ -151,8 +158,11 @@ zabbix_export:
               op: NOT_MATCHES_REGEX
       macros:
         - macro: '{$Sitio-A.VLAN.MATCHES}'
-          value: '^(vlan100|vlan105|vlan110|vlan111|vlan115|vlan120|vlan125|vlan130|vlan135|vlan140|vlan145|vlan150|vlan155|vlan160|vlan165|vlan170|vlan175|vlan180|vlan185|vlan190|vlan195|vlan205|vlan210|vlan215|vlan220|vlan225|vlan230|vlan235|vlan240|vlan245|vlan250|vlan301|vlan305|vlan310|vlan315|vlan320)$'
-          description: 'LLD whitelist: union of Sitio-A VLAN IDs (see file header comments for per-host idx).'
+          value: ^$
+          description: 'Default fail-safe: sin lista propia el host NO descubre ninguna VLAN. Cada CHR define la suya; la union de VLANs de Sitio-A vive en {$Sitio-A.VLAN.UNIVERSE}.'
         - macro: '{$Sitio-A.VLAN.NOT_MATCHES}'
           value: '^pppoe-.*'
           description: 'LLD exclude: pppoe churn (applied to both {#IFDESCR} and {#IFNAME}).'
+        - macro: '{$Sitio-A.VLAN.UNIVERSE}'
+          value: '^(vlan100|vlan105|vlan110|vlan111|vlan115|vlan120|vlan125|vlan130|vlan135|vlan140|vlan145|vlan150|vlan155|vlan160|vlan165|vlan170|vlan175|vlan180|vlan185|vlan190|vlan195|vlan205|vlan210|vlan215|vlan220|vlan225|vlan230|vlan235|vlan240|vlan245|vlan250|vlan301|vlan305|vlan310|vlan315|vlan320)$'
+          description: 'DOCUMENTAL: union de las VLANs de Sitio-A (cuales son VLANs de cliente). NO la usa ninguna automatizacion: el filtro real es la macro por host {$Sitio-A.VLAN.MATCHES}.'
