@@ -224,7 +224,7 @@ CHR recién linkeado heredaría la unión y descubriría VLANs que no son suyas.
 
 > Ojo con el mapeo: en la base de Sitio-A **10848 = SW-ejemplo-601 = 10.0.0.10** y
 > **10846 = SW-ejemplo-602 = 10.0.0.11**. Algunas notas del repo tienen 601/602
-> invertidos.
+> cruzados.
 
 #### El mapper NO lleva listas de VLANs
 
@@ -409,11 +409,11 @@ discovery`).
 
 ## Lado PPP: conteo de sesiones y LLD de dedicados (OLA 5a)
 
-> Diseño **pendiente de aplicar en Sitio-A (OLA 5b)**: en esta ola solo se
-> investigó y seimplementó el código del mapper en el lab. Nada se cambió en
-> la configuración de Sitio-A.
+> **Aplicado en Sitio-A el 2026-10-22 (OLA 5b).** El relevamiento de abajo es el
+> estado **antes** del cambio; el estado final está en "Estado final en Sitio-A
+> tras la OLA 5b". El diseño se validó en el lab y se aplicó por API.
 
-### Estado actual en Sitio-A (relevamiento read-only del 2026-10-22)
+### Antes de 5b: relevamiento read-only (2026-10-22)
 
 | Objeto | Dónde | itemid | Tipo | Detalle |
 |---|---|---|---|---|
@@ -422,7 +422,7 @@ discovery`).
 | `net.ppp.in[{#PPP_NAME}]` | prototipo, template 10870 | 131653 | 20 | OID `1.3.6.1.4.1.14988.1.1.2.1.1.8.{#SNMPINDEX}` |
 | `net.ppp.out[{#PPP_NAME}]` | prototipo, template 10870 | 131654 | 20 | OID `1.3.6.1.4.1.14988.1.1.2.1.1.9.{#SNMPINDEX}` |
 | `mikrotik.ppp.active.raw` | **local de cada CHR** (no hay template dueño) | 130281/130282/130283/130284/133656/133658/**134040** | 20 | `walk[1.3.6.1.4.1.14988.1.1.2.1.1.2]`, history 2-3 d |
-| `mikrotik.ppp.active.count` | **local de cada CHR** | 130286/130287/130288/130289/133657/133659/**134053** | 18 | master = el `raw` de su host, delay 0, value_type float, preprocessing **JavaScript** que cuenta las líneas `<pppoe-` |
+| `mikrotik.ppp.active.count` | **local de cada CHR** (renombrado a `.legacy` en el intento previo) | **134530-134536** | 18 | master = el `raw` de su host, delay 0, value_type float, preprocessing **JavaScript** que cuenta las líneas `<pppoe-` |
 
 Puntos clave:
 
@@ -468,7 +468,7 @@ Por eso el diseño del mapper no arregla el número (ya era correcto) sino
 completo, sin pasar por el historial truncado) y el mapa de dedicados se
 publica aparte.
 
-### Diseño del mapper extendido (implementado en el lab)
+### Diseño del mapper extendido
 
 | Qué | Key | Contenido | Tamaño |
 |---|---|---|---|
@@ -477,14 +477,14 @@ publica aparte.
 | **Mapa de PPP dedicados** | `net.ppp.map` (key nueva) | `[{"ppp_name":"<pppoe-suscriptor-1791>","index":24014}]` | **52-242 B** (¡nunca el mapa completo!) |
 
 - El **conteo** se publica bajo la key que **ya usa el item existente**:
-  en la OLA 5b ese item tiene que pasar de *dependent* (tipo 18) a *trapper*
-  (tipo 2) y perder el paso JavaScript (el valor llega ya calculado). La key
-  y el **nombre** ("PPP active users") no cambian → los widgets del dashboard
+  en la OLA 5b ese item **pasó** de *dependent* (tipo 18) a *trapper* (tipo 2)
+  y perdió el paso JavaScript (el valor llega ya calculado). La key y el
+  **nombre** ("PPP active users") no cambiaron → los widgets del dashboard
   que lo referencian **por nombre** siguen funcionando sin tocar el dashboard.
-- El **mapa de dedicados** va a una key nueva, que será el master de la LLD
-  de dedicados en la OLA 5b. El JSON tiene que ser **chico**: con 2.079
-  sesiones, publicar el mapa completo serían ~100 KB (no entra en los 64 KB
-  del item) → por eso solo van las dedicadas (1-5 por CHR).
+- El **mapa de dedicados** va a una key nueva (`net.ppp.map`), que es el
+  master de la LLD de dedicados desde la OLA 5b. El JSON tiene que ser
+  **chico**: con 2.079 sesiones, publicar el mapa completo serían ~100 KB (no
+  entra en los 64 KB del item) → por eso solo van las dedicadas (1-5 por CHR).
 - El **`{#SNMPINDEX}`** de los prototipos es el **índice de fila de la tabla
   PPP** (el sufijo del OID), que **no es correlativo**: en los datos reales va
   de 1.241 a 4.644 (703) y hasta 206.193 (602). El mapper lo publica tal
@@ -511,61 +511,149 @@ escribir en Sitio-A):
 | 702 | 2.348 | 0 | 2 B |
 | 703 | 2.078 | 1 (southernseeds, índice 2.520) | 51 B |
 
-### Estado real en Sitio-A tras la OLA 5b (2026-10-22)
+### Estado final en Sitio-A tras la OLA 5b (2026-10-22)
 
-**Aplicado y verificado:**
-- El mapper extendido está desplegado en `/opt/monitoring/vlan_mapper.py` con la
-  config regenerada (sin listas de VLANs; la whitelist de dedicados se lee por
-  psql del template 10870) y el cron `*/30` corriendo. Una corrida real tardó
-  **264 s** (5 CHR vivos + 2 caídos) y publicó las 3 cosas por CHR: mapa de
-  VLANs, conteo de sesiones y mapa de dedicados.
-- El item `net.vlan.map` (VLANs) **funciona** ✓ (trapper aceptado por el
-  server).
+**Template 10870 y copias**
 
-**Pendiente (bloqueado por falta de sesión de API):** el lado PPP (el conteo
-como trapper en el template 10870 y la LLD de dedicados con `net.ppp.map`).
-El motivo, medido:
+| Objeto | itemid | Estado final |
+|---|---|---|
+| `mikrotik.ppp.active.count` | **134538** (copias 134539-134545) | trapper (type 2), value_type 0, delay 0, history 31d, trends 365d, `trapper_hosts=127.0.0.1`, name **`PPP active users`** (sin cambios) |
+| `net.ppp.map` | **134546** (copias 134547-134553) | trapper (type 2), value_type 4, history 1h, trends 0 |
+| `net.ppp.walk` | 131645 | **deshabilitado** (status=1), conservado para rollback |
+| `net.ppp.discovery` | 131649 | master **134546**, `lld_macro_paths` `{#PPP_NAME}->$.ppp_name` y `{#SNMPINDEX}->$.index`, preprocessing solo `DISCARD_UNCHANGED_HEARTBEAT 1h` (sin `SNMP_WALK_TO_JSON`) |
+| Items locales raw+count | 130281-130284, 133656, 133658, 134040 / 134530-134536 | **borrados** (14 items) después de verificar 0 referencias externas |
 
-- El token de API provisto venció a las 22:00 y **el token admin existente
-  (`report_token`) quedó con la sesión terminada** (el reinicio del server la
-  invalida: `Session terminated, re-login, please.`), y `user.login` con el
-  token como password no funciona para ese usuario.
-- **Un item creado por SQL no entra en la cache de configuración del server**:
-  verificado en el lab (un item por SQL + reinicio → el trapper lo acepta ✓)
-  y en Sitio-A (items por SQL + `config_cache_reload` **y** reinicio → el trapper
-  los rechaza ✗, sin error en el log). Sólo la API registra el item en la
-  cache del proceso del server.
+La historia se movió **antes** de borrar los locales: **24.198 filas de
+`history` + 4.269 de `trends`**. Después de la corrida del mapper hay 24.206 /
+4.269 (los 8 valores nuevos de 601/602/701/702). Por host (hist/trends):
 
-Por eso el lado PPP quedó **restaurado a su estado previo** (items locales
-`mikrotik.ppp.active.raw` + `mikrotik.ppp.active.count` con el paso JavaScript,
-la regla apuntando al walk SNMP, el walk habilitado), con **la historia
-intacta** (24.198 filas de `history` + 4.269 de `trends`, restauradas desde
-`templates/backup/2026-10-22/`). El agregado del dashboard sigue viendo los
-mismos números.
+| CHR | history | trends |
+|---|---|---|
+| 501 | 3.249 | 859 |
+| 502 | 2.743 | 837 |
+| 601 | 4.194 | 873 |
+| 602 | 4.194 | 905 |
+| 701 | 4.194 | 337 |
+| 702 | 4.190 | 337 |
+| 703 | 1.442 | 121 |
 
-**Los 4 pasos exactos que faltan** (con una sesión de API válida):
+**Mapper desplegado y corridas reales**
 
-1. `item.create` en el template 10870: `mikrotik.ppp.active.count` (type 2,
-   name `PPP active users`, delay 0, value_type 0, history 31d, trends 365d,
-   trapper_hosts `127.0.0.1`) y `net.ppp.map` (type 2, value_type 4, history 1h).
-2. `discoveryRule.update` de 131649: `master_itemid` = el `net.ppp.map` nuevo,
-   `lld_macro_paths` = `{#PPP_NAME}→$.ppp_name` y `{#SNMPINDEX}→$.index`,
-   y quitar el paso `SNMP_WALK_TO_JSON`.
-3. `item.update` de 131645 (`net.ppp.walk`): `status: 0` para dejarlo
-   deshabilitado (queda para rollback).
-4. Transferir la historia de los items locales a los heredados
-   (`INSERT ... SELECT` por host) y borrar los items locales.
+- `/opt/monitoring/vlan_mapper.py` con la config que incluye
+  `ppp.session_oid=1.3.6.1.4.1.14988.1.1.2.1.1.2` y `snmp.timeout=60`;
+  backup de la config en `/opt/monitoring/vlan_mapper_config.json.bak.20261022`.
+- Cron `*/30`; la corrida de cierre (22:31-22:38) tardó **590,47 s**.
+- **703, corrida de las 22:38 — walk PARCIAL, no rama PPP ausente**: el agente
+  respondió lento y el walk se cortó antes de tiempo. El log de esa corrida
+  muestra **1.449 filas de ifTable** (cuando son ~2.190) y **0 sesiones PPP**.
+  El `snmpwalk` del OID de sesiones PPP sobre 703 **responde normal** (2.177
+  interfaces `<pppoe-`, tabla PPP presente): lo que faltó fue el walk completo,
+  no la rama PPP.
+- **El guard hizo lo correcto**: con 0 filas PPP el mapper **no publica** el
+  conteo (evita pisar el último valor bueno con un 0 falso) y se **auto-corrige
+  en la corrida siguiente**.
+- **703, corrida manual de las 23:04 — walk completo**: **2.186 filas de
+  ifTable**, **10 VLANs**, **2.183 sesiones PPP**, **1 dedicada**
+  (`<pppoe-suscriptor-4955>`@2520) y **las 3 publicaciones OK**. El item del
+  conteo de 703 (**134545**) tomó ese valor: **2.183 a las 23:04**, ya no está
+  pando.
+- Valores frescos por host a las 23:04: 601 (**10848**) **1.435**, 602
+  (**10846**) **1.391**, 701 (**10877**) **1.705**, 702 (**10878**) **2.451**,
+  703 (**10879**) **2.183**. 501/502 no respondieron: sus items de conteo
+  están en **0 desde el 20/10**.
 
+**Items de conteo (estado final)**
 
+7 items `mikrotik.ppp.active.count` **type 2 (trapper)**, `value_type=0`,
+`status=0`, nombre **`PPP active users`**; el del template 10870 es **134538**.
+Los `mikrotik.ppp.active.raw` locales quedaron en **0** (borrados ✓).
 
-1. Template 10870: nuevo item trapper `net.ppp.map` + `lld_macro_paths`
-   (`{#PPP_NAME}` → `$.ppp_name`, `{#SNMPINDEX}` → `$.index`) + quitar el
-   `SNMP_WALK_TO_JSON` de la regla.
-2. En los 7 CHR: `mikrotik.ppp.active.count` de tipo 18 → tipo 2 (trapper) y
-   sin el paso JavaScript; el `raw` queda sin uso (deshabilitar).
-3. Los widgets `USUARIOS ACTIVOS POR NODO` (67523) y `MAXIMO DE USUARIOS POR
-   DIA` (67524) **no hay que tocarlos**: referencian el item por nombre
-   ("PPP active users"), que no cambia.
+**LLD de dedicados**
+
+El conjunto descubierto **no cambió**: **32 items**, mismos itemids y keys que
+antes de la migración (501 2, 502 2, 601 10, 602 2, 701 2, 702 2, 703 0). 701
+publicó mapa vacío porque `buratovichhnos` no apareció en el walk de las 22:33;
+el item quedó marcado como perdido (`ts_delete`), sin crear ni borrar itemids.
+En el template 10870 la regla **131649** tiene master **134546** ✓, el count
+**134538** y el map **134546** son trapper ✓, y el walk **131645** está
+**deshabilitado (status=1)** para rollback ✓.
+
+**703 y la LLD de dedicados: hueco preexistente**
+
+El vínculo de 703 al template 10870 es **parcial**: heredó solo el count y el
+map, **sin la regla ni los prototipos**. Por eso su sesión dedicada
+(`southernseeds`@2520) **no está monitoreada**. No es un cambio de esta ola
+(703 ya estaba así antes de la migración), pero es una limitación conocida:
+para cerrarla hay que **completar el vínculo del template** (así hereda la regla
+y los prototipos). Cuidado: `host.update` con `templates` **reemplaza la lista
+completa** de templates del host, así que hay que mandar todos, no solo el
+10870.
+
+**Dashboard**
+
+12 páginas / 119 widgets / **0 referencias rotas** en el dashboard 1 ("Global
+view"). **No se cambió nada en el dashboard**: los widgets 67523 y 67524 ya
+estaban correctos.
+
+Fundamento — constantes del frontend 7.4 (verificadas en
+`/usr/share/zabbix/include/defines.inc.php` y
+`widgets/topitems/includes/CWidgetFieldColumnsList.php`):
+
+- `aggregate_function`: `AGGREGATE_NONE=0`, `MIN=1`, `MAX=2`, `AVG=3`,
+  `COUNT=4`, `SUM=5`, `FIRST=6`, `LAST=7`.
+- `display`: `DISPLAY_AS_IS=1`, `DISPLAY_BAR=2`, `DISPLAY_INDICATORS=3`,
+  `DISPLAY_SPARKLINE=6`.
+- `history`: `HISTORY_DATA_HISTORY=1`.
+
+| Widget | Configuración real | Semántica | Veredicto |
+|---|---|---|---|
+| **67524** "MAXIMO DE USUARIOS POR DIA" | `aggregate_function=2`, `display=3`, `history=1` | **MAX** del día + Indicators + historial | **correcto** |
+| **67523** "USUARIOS ACTIVOS POR NODO" | sin `aggregate_function` (= `NONE` → último valor), `display=2` | último valor + Bar | **correcto** |
+
+Los dos referencian el item por nombre (`PPP active users`), que se mantuvo. Los
+widgets de tráfico del dashboard son **67510/67511** y **no fijan agregación**;
+no existe un widget de tráfico "máximo a 30 días" en el dashboard.
+
+**Carga SNMP**
+
+El walk PPP viejo corría cada **3 min** (703 cada 5 min); el nuevo corre cada
+**30 min**. La frecuencia baja ~10x y el conteo/mapa ya no son items SNMP: son
+trapper. Duración medida de la corrida de cierre (ifDescr + PPP, por CHR):
+
+| CHR | Duración | % del ciclo de 30 min | PPP |
+|---|---|---|---|
+| 501 | 120 s (timeout) | 6,7 % | sin respuesta |
+| 502 | 120 s (timeout) | 6,7 % | sin respuesta |
+| 601 | 6 s | 0,33 % | 1.436 |
+| 602 | 5 s | 0,28 % | 1.392 |
+| 701 | 8 s | 0,44 % | 1.706 |
+| 702 | 15 s | 0,83 % | 2.451 |
+| 703 | 316 s | 17,6 % | walk parcial (el guard no publica; 23:04 = 2.183) |
+
+En 703 los 316 s de la corrida de las 22:38 son de un walk **parcial y lento**
+del ifDescr (el agente no llegó a completar la tabla); el guard dejó el conteo
+sin publicar. No fue una rama ausente: a las **23:04** el mismo walk completó
+**2.186 filas de ifTable** y publicó **2.183 sesiones**. El `%` de tiempo de
+agente del PPP queda por debajo del 1 % en los CHR sanos (cálculo con
+duraciones medidas, no una medición de CPU del router).
+
+**Rollback**
+
+Rollback mínimo de la LLD (por API, sobre el template 10870):
+
+1. `item.update {"itemid":"131645","status":0}` (rehabilitar el walk).
+2. `discoveryRule.update {"itemid":"131649","master_itemid":"131645",
+   "lld_macro_paths":[],"preprocessing":[{"type":29,...},{"type":20,...}]}`
+   (volver al master SNMP y al `SNMP_WALK_TO_JSON`).
+3. `item.update {"itemid":"134546","status":1}` (desactivar el map trapper).
+
+El count trapper **puede quedarse** (es mejor que el dependent+JavaScript y no
+depende del walk). Para un rollback completo al mecanismo viejo hay que
+restaurar los 14 items locales y su historia desde
+`templates/backup/2026-10-22/ola5b_ppp_rows_antes_2225.sql` +
+`ppp_active_count_history_antes_2225.csv` +
+`ppp_active_count_trends_antes_2225.csv`, y borrar/deshabilitar los items
+nuevos. Ese rollback completo no se ensayó en Sitio-A.
 
 ## Límites conocidos
 
@@ -583,8 +671,34 @@ mismos números.
   conjunto de VLANs no cambia, el cron publica el mismo JSON y no hay
   rediscover (que es lo correcto: no hay nada nuevo que descubrir).
 - El walk de la ifTable tarda **45-90 s** en un CHR cargado (~2.000 sesiones
-  PPPoE): el cron tarda ~5-7 min por corrida (5 CHR vivos + 2 caídos) y la
-  corrida se solapa con la siguiente si el router se demora.
+  PPPoE) y puede **cortarse antes de tiempo** si el agente está lento: la
+  corrida de cierre tardó **590 s** (5 CHR vivos + 2 caídos, con 703
+  degradado). El cron es cada 30 min; si un router se demora, la corrida se
+  solapa con la siguiente. 703 llegó a tardar 316 s en un walk parcial del
+  ifDescr.
+- **Un walk PPP corto o vacío no se publica**: si el walk de sesiones PPP
+  devuelve **0 filas** (walk parcial por lentitud transitoria del agente, o
+  agente sin respuesta) el mapper **no publica** el conteo ni el mapa de
+  dedicados. Así no pisa el último valor bueno con un 0 falso y se
+  **auto-corrige en la corrida siguiente** (verificado: 703 a las 22:38 no
+  publicó; a las 23:04 publicó 2.183).
+- **501 y 502 están caídos**: no hay conteo ni mapa frescos; sus items de
+  conteo están en **0 desde el 20/10**, el mapper los saltea con error y no
+  vacía sus valores.
+- El link de **703 al template 10870 es parcial** (solo count+map, sin walk,
+  regla ni prototipos): su sesión dedicada (`southernseeds`@2520) **no está
+  monitoreada**. Es un hueco **preexistente**, no un cambio de esta ola. Para
+  cerrarlo hay que **completar el vínculo del template**, con el cuidado de
+  que `host.update` con `templates` **reemplaza la lista completa** de
+  templates del host.
+- El export por API de Zabbix 7.4 **no incluye `lld_macro_path` ni el
+  preprocessing de la regla LLD**. El YAML exportado sirve como estado de
+  items/reglas; para un rollback fiel usar el dump SQL
+  (`ola5b_ppp_rows_antes_2225.sql` + los CSV de historia) y las consultas de
+  este documento.
+- El rollback completo al mecanismo viejo (restaurar los 14 items locales y
+  su historia) **no se ensayó en Sitio-A**; el rollback mínimo de la LLD sí está
+  documentado arriba.
 - Los 10 items legacy de 703 fueron **borrados** (T5): ya no hay items con
   OID fijo que se queden viejos si un ifIndex cambia. Su historia (~7,6 h)
   quedó respaldada en `templates/backup/2026-10-21/vlan_lld_703_legacy_history.csv`.
