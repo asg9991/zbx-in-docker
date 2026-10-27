@@ -655,6 +655,94 @@ restaurar los 14 items locales y su historia desde
 `ppp_active_count_trends_antes_2225.csv`, y borrar/deshabilitar los items
 nuevos. Ese rollback completo no se ensayó en Sitio-A.
 
+## Alta de SW-ejemplo-704 y migracion de VLANs (2026-10-26)
+
+**Que cambio**
+- Host `SW-ejemplo-704` (hostid 10884, 10.0.0.15), mismo patron que 703: templates
+  10841, 10869 y 10870 (PPP vinculado completo, a diferencia de 703), grupo
+  Switches, tag `administration=nodo7`. La community se copio de 703 (no se
+  documenta el valor).
+- Macros de 704: `{$Sitio-A.VLAN.MATCHES}` = `^(vlan120|vlan140|vlan145|vlan175|vlan190)$`
+  y `{$NET.IF.IFDESCR.MATCHES}` = `^(PUBLICA|USUARIOS|NAS)$`.
+- Mapper: 704 agregado a `hosts` en `/opt/monitoring/vlan_mapper_config.json`
+  (backup `.bak.20261026`). Corrida real con `--host SW-ejemplo-704`: mapa de VLANs
+  (6 publicadas, `vlan499` la filtra la macro), conteo PPP 1.320 y 1 dedicado.
+- Macros VLAN quitadas en los viejos: 701 sin `vlan120`; 702 sin `vlan140` y
+  `vlan145`; 703 sin `vlan175` y `vlan190`.
+- Deshabilitados 10 items `net.vlan.in/out` de esas VLANs en los viejos
+  (701: 2, 702: 4, 703: 4). Reversible con `status=0`.
+
+**Como se verifico la migracion**
+- 704 tiene trafico en las 5 VLANs (MB en 10 min).
+- 701/702/703: los contadores de esas VLANs quedaron planos (delta 0 en 10 min).
+  Las interfaces siguen existiendo en los routers viejos, pero ya no cursan
+  trafico. El criterio fue trafico, no presencia de datos: los items viejos
+  siguen devolviendo datos (contadores planos).
+
+**Learned**
+- `net.vlan.discovery` tiene master trapper (delay 0): corre solo cuando cambia
+  la lista que publica el mapper. Cambiar la macro **no** dispara la LLD, por
+  eso los 10 items viejos se deshabilitaron a mano. Si el cliente vuelve a poner
+  una de esas VLANs en un CHR viejo, hay que re-habilitar sus items y revisar la
+  macro de ese host.
+- Durante la transicion, las mismas VLANs (120/140/145/175/190) existieron a la
+  vez en 701/702/703 y 704. Desde SNMP no se puede confirmar si comparten
+  dominio L2; es algo a confirmar con el cliente.
+- `host.update` con `macros` reemplaza la lista completa: se envia la lista
+  entera, no solo el cambio.
+- `docker exec -i` dentro de `bash -s` por ssh consume el stdin del script: usar
+  `</dev/null` en cada llamada.
+
+### Seguimiento 2026-10-26: sesiones dedicadas que cambiaron de CHR
+
+- `<pppoe-suscriptor-4955>` se movio a **704** (`@997`). Sus items viejos en 502
+  (caido, deshabilitados) se dejan asi. El widget `67628` ("Usuario
+  <pppoe-suscriptor-4955>", pagina `17874`) pasa del graph `8449` (502) al graph
+  `8643` (704, creado por la prototipo de graph de la plantilla PPP).
+- `<pppoe-suscriptor-1427>` ya no existe en ningun router. En 701 aparece
+  `<pppoe-suscriptor-1428>`. La lista de dedicados es **exacta**, asi que el
+  mapper no la publicaba y la LLD no creaba items. Se agrego
+  `<pppoe-suscriptor-1428>` a la macro `{$PPP.DEDICATED.MATCHES}` del template
+  10870 (`hostmacroid` 8236, 191 -> 216 caracteres). Supuesto a confirmar: que el
+  `-1` sea el mismo cliente. El widget `67627` pasa del graph `8510` (items
+  viejos deshabilitados) al graph `8644` (701, items vivos).
+- El titulo de los widgets "Usuario <...>" es texto fijo: sigue diciendo el
+  nombre viejo aunque el graph ya apunte a la sesion nueva.
+- Learned: `usermacro.get` ignora `hostmacroid` como filtro (devuelve otra
+  macro); para verificar una macro conviene leer la base.
+
+### Dashboard: CHR 704 en NODOS y VLAN POR NODO (2026-10-26)
+
+- Graphs nuevos: `8645` "Interface PUBLICA(): Network traffic (MKT 704)" (items
+  del indice 22, mismo estilo que `8627` de 703) y `8646` "MKT 704 - VLANs" (las
+  5 VLANs en in/out, 10 series; el primer intento tomo el mapeo del graph de 703
+  y quedo con 4, se corrigio con `graph.update`).
+- Widgets nuevos: "NODO 7 - MKT 704" en NODOS (pagina `17866`, `x=0 y=34`, debajo
+  de 703) y "MKT 704 - VLANs" en VLAN POR NODO (pagina `17867`, `x=0 y=40`).
+- Procedimiento de `docs/dashboard-update.md`: backup (`dashboard.get` + `pg_dump`
+  de `dashboard*`/`widget*` en `~/backups/dashboard-704-20261026-165746`), payload
+  completo, validacion con un dashboard temporal que se borro, un solo
+  `dashboard.update`, verificacion por pagina. Resultado: 12 paginas, 119 -> 121
+  widgets, las demas paginas identicas.
+- Learned: `dashboard.get` en 7.4 no acepta `selectWidgets`; los widgets vienen
+  dentro de cada pagina con `selectPages`.
+- Ajuste del graph de VLANs de 704 (`8646`): enviados (color, linea) primero y
+  recibidos (gris) despues, igual que `8525` de 703 (`graph.update`).
+- CPU, disco y RAM de 704 (NODOS, debajo del uplink): graph `8668` "NODO 7 - MKT
+  704 CPU avg", gauges de disco (`134712`, `vfs.fs.pused[hrStorageSize.131072]`)
+  y RAM (`134606`, `vm.memory.util`). Para llegar ahi hizo falta:
+  - Para crear CPU y disco, se habilitaron un rato las reglas
+    `hrProcessorLoad.discovery` (`134613`) y `storage.discovery` (`134620`) solo
+    en 704. En la plantilla y en el resto de los CHR estan **deshabilitadas**;
+    703 conserva items viejos. El 2026-10-26 se volvieron a deshabilitar en 704
+    para que quede igual al resto. Los items ya creados no se borran al
+    deshabilitar la regla.
+  - Crear `system.cpu.avg` (item calculado, tipo 15) en 704 con la formula de 703
+    apuntada a 704. No es de la plantilla; 704 tiene 18 nucleos, igual que 703.
+  - Las descripciones de los gauges de 703 son texto fijo de un valor viejo
+    ("31.0 MB usados de 59.5 MB"); en 704 se usa `{ITEM.LASTVALUE}`.
+- Dashboard: NODOS 23 -> 26 widgets; VLAN POR NODO sin cambio de cantidad.
+
 ## Límites conocidos
 
 - El mapper publica **todas** las `vlan*` del router y no lleva listas: la
@@ -707,3 +795,28 @@ nuevos. Ese rollback completo no se ensayó en Sitio-A.
   visible** (la anterior, ~7,6 h, quedó en los items legacy borrados).
 - El diseño **no** aplica a Sitio-B ni a los demás clientes: allí la LLD por
   SNMP walk funciona y no hay por qué cambiar nada.
+- El **LLD de interfaces** (regla "Network interfaces discovery", items
+  `net.if.*`) sigue keyed por `{#SNMPINDEX}`. En 703 el CHR **reasigna el ifIndex**
+  al recrear las interfaces (50 -> 53 -> 66 -> 68 -> 93/96 -> 107/108): cada
+  cambio deja los items viejos en "lost" (`status=1`, se borran a los 6 dias) y
+  crea items nuevos. Medido el 2026-10-26: **87 altas desde el 2026-10-17** (39/18/10/20
+  por dia). 601 y 602 **no** churnean (indices estables, sus graphs 7042/7080
+  tienen datos frescos): el problema es propio de 703.
+- Consecuencia del churn: los graphs del dashboard quedan atados a la instancia
+  vieja y se ven **vacios**, aunque la metrica siga siendo correcta
+  (`ifHCInOctets`/`ifHCOutOctets` son contadores HC; el graph los pasa a bps).
+  No es un problema de medicion: es de identidad del item.
+- **Fix aplicado el 2026-10-26**: el widget "NODO 7 - MKT 703 - 40G" (`67517`,
+  pagina `17866`) apuntaba al graph `8521`, cuyas series eran los items del
+  indice 96 (deshabilitados a las 06:32). Se creo el graph **`8627`**
+  "Interface PUBLICA(): Network traffic (MKT 703)" con los items vivos del
+  indice 107 (`134574` recibido / `134573` enviado) y se reapunto el widget. En
+  7.4 **no existe** `widget.update`: se actualizo `widget_field.value_graphid`
+  (fila `295600`) y se corrio `config_cache_reload`. El graph nuevo muestra
+  desde las 07:02, cuando el LLD volvio a descubrir el indice actual.
+- **Decision (2026-10-26): se mantiene la discovery** de interfaces en 703, sin
+  fix durable (el cliente hizo cambios que recrean las interfaces). Consecuencia:
+  cada vez que el CHR recree una interfaz, el graph del dashboard queda atado al
+  indice viejo y hay que **reapuntar el widget** a mano (`UPDATE widget_field`
+  del `graphid.0` + `config_cache_reload`) o crear el graph con los items nuevos.
+  Es un limite operativo conocido, no un defecto de medicion.
