@@ -763,11 +763,27 @@ nuevos. Ese rollback completo no se ensayó en Sitio-A.
   `68116` -> `134727`).
 - Verificado: CPU 42.9 %, disco 52.1 %, RAM 12.5 % (coherentes con los items
   viejos). La corrida del cron de las 11:34 valida el piloto end-to-end.
-- **Extrapolacion al resto de los CHR**: replicar en cada host (items trapper
-  con los mismos keys, deshabilitar walks/calculados/dependientes,
-  re-apuntar widgets si los tiene, flag `"hw": true` en el config). El
-  `net.if.walk` (ifTable, cada 5 min) sigue siendo el walk pesado que queda:
-  si hay que reducir carga de verdad, ese es el siguiente.
+- **Extrapolacion al resto de los CHR (2026-10-27, aplicado)**: replicado en
+  los 7 hosts restantes y verificado con la corrida real del cron de las
+  12:04: 601/602/701/702/703 con las 3 metricas (+704 ya estaba); 501/502
+  caidos (el guard no publica; quedan listos para cuando vuelvan).
+  - Triggers: el agregado de CPU (por host) re-apuntado a
+    `avg(/HOST/system.hw.cpu.avg,10m)>85`; el de memoria estaba **linkeado al
+    template** (40441) -> deshabilitado en el template (apaga las 7 copias) y
+    creado reemplazo host-level `High memory utilization (trapper)`; los de
+    disco eran **descubiertos** por LLD (no editables) -> quedan deshabilitados
+    y se crearon `Disk space is low/critically low (trapper)` host-level.
+  - ~40 triggers per-core del template deshabilitados por host (ruido, quedaron
+    sin item); la auditoria de deshabilitados no encontro nada ajeno al tema.
+  - ~29 items por host deshabilitados (walks + calculados + dependientes);
+    graphs "NODO X CPU avg" y 10 gauges del dashboard re-apuntados.
+  - Rollback: `/opt/monitoring/hw-rollback-20261027.json` (expresiones viejas,
+    itemids, widgets).
+  - API 7.4 quirks nuevos: `selectFunctions` hay que pedirlo con `"extend"`
+    (con lista de campos el campo `function` viene con otra clave);
+    `trigger.create` no acepta `hostid` (se deduce del item de la expresion);
+    un trigger linkeado al template solo se cambia en el template; los
+    triggers descubiertos no aceptan `expression` update.
 
 ## Límites conocidos
 
