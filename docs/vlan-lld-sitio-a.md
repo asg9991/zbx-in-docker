@@ -867,3 +867,27 @@ nuevos. Ese rollback completo no se ensayó en Sitio-A.
   indice viejo y hay que **reapuntar el widget** a mano (`UPDATE widget_field`
   del `graphid.0` + `config_cache_reload`) o crear el graph con los items nuevos.
   Es un limite operativo conocido, no un defecto de medicion.
+
+
+## Limpieza ejemplo Fase 1 (2026-10-27)
+
+- Dedicados legacy: `dedicados.ppp.discovery` (LLD SNMP host-level, walk de
+  ifDescr cada 10 min en 501-602) y sus items `dedicado.if.*`/graphs
+  (8175-8183) **eliminados**. Los enlaces dedicados quedan en el mecanismo
+  mapper (`net.ppp.*`): los de 601 ya eran sesiones `<pppoe-suscriptor-0772>` etc.
+  cubiertas por el whitelist; se agregaron al whitelist los tres Enlaces de
+  601 por si el cliente cambia el nombre. Widget 67621 re-apuntado de 8179 a
+  8180 (graph mapper de Enlace-patrullarural en 602).
+- 204 items deshabilitados propios borrados (backup
+  `ejemplo-cleanup-backup-20261027.json`), 24 heredados `vm.memory.*` via
+  template (se borro el graph de memoria `7000` y los 3 items en 10841) y los
+  20 restos del churn de ifIndex en 703.
+- 5 reglas LLD sin uso (wireless/LTE/temperaturas) borradas en el template
+  10841: cascada a los 8 hosts. Quedan 5 LLD por host: `net.if`, `net.ppp`,
+  `net.vlan` activas + `hrProcessorLoad.discovery`/`storage.discovery`
+  deshabilitadas como rollback. Los walks SNMP (`system.cpu.walk`,
+  `vfs.fs.walk`, `net.vlan.walk`, `net.ppp.walk`) siguen deshabilitados como
+  rollback documentado.
+- Estado final: 8 hosts uniformes (48-70 items activos, 8-9 deshabilitados),
+  0 triggers con funciones rotas, 0 graphs huerfanos, mapper y cron hw-only
+  funcionando. Siguiente paso: plantilla unificada "Mikrotik CHR".
