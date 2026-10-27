@@ -891,3 +891,16 @@ nuevos. Ese rollback completo no se ensayó en Sitio-A.
 - Estado final: 8 hosts uniformes (48-70 items activos, 8-9 deshabilitados),
   0 triggers con funciones rotas, 0 graphs huerfanos, mapper y cron hw-only
   funcionando. Siguiente paso: plantilla unificada "Mikrotik CHR".
+
+
+### Seguimiento post-limpieza (2026-10-27 PM)
+
+- Triggers con falso positivo por diseño: "sin tráfico recibido 30m" y VLAN
+  "No traffic sent" usaban `min(rate,N)=0` (un solo intervalo sin tráfico
+  dispara). Corregidos a `max(rate,N)=0` (64 funciones: PPP 30m y VLAN 5m,
+  prototipos incluidos). Verificado: 0 problemas activos.
+- Graphs duplicados "Usuario <name>: Trafico" (manuales) eliminados; los
+  oficiales son los "PPP <name>: Traffic" descubiertos por la LLD.
+- Widgets 67621-67626 de USUARIOS DEDICADOS estaban sin graph (roto): se les
+  asignó el graph LLD de cada sesión (nuevo `8436` para Enlace-patrullarural
+  en 602, clonado de 8643).
