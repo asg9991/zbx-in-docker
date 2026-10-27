@@ -777,6 +777,11 @@ nuevos. Ese rollback completo no se ensayó en Sitio-A.
     sin item); la auditoria de deshabilitados no encontro nada ajeno al tema.
   - ~29 items por host deshabilitados (walks + calculados + dependientes);
     graphs "NODO X CPU avg" y 10 gauges del dashboard re-apuntados.
+  - **Cadencia de lectura (ajuste 2026-10-27 PM)**: el dato de CPU/disco/RAM
+    llega **cada 1 min** via un cron dedicado `--hw-only` (solo las tablas
+    chicas de hw, sin tocar la ifTable ni la tabla PPP; log
+    `vlan_mapper_hw.log`). El `--hw-only` no camina ifTable/PPP y su walk usa
+    timeout propio de 10 s (un CHR caido frena 40 s, no 4 min).
   - Rollback: `/opt/monitoring/hw-rollback-20261027.json` (expresiones viejas,
     itemids, widgets).
   - API 7.4 quirks nuevos: `selectFunctions` hay que pedirlo con `"extend"`
