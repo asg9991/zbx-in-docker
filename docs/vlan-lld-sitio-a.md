@@ -743,6 +743,32 @@ nuevos. Ese rollback completo no se ensayó en Sitio-A.
     ("31.0 MB usados de 59.5 MB"); en 704 se usa `{ITEM.LASTVALUE}`.
 - Dashboard: NODOS 23 -> 26 widgets; VLAN POR NODO sin cambio de cantidad.
 
+### CPU/disco/RAM por trapper: piloto en 704 (2026-10-27)
+
+- Motivo: `system.cpu.walk` (2 columnas) y `vfs.fs.walk` (3 columnas) corrian
+  **cada 1 min** por CHR con las discovery apagadas: carga paga sin beneficio.
+  Ademas RAM/disco/CPU son items **calculados** que dependen de esos walks
+  (la RAM usa `hrStorageUsed/Size.Memory`, el disco la fila `131072`), o sea
+  que no podia "quedarse con SNMP GET": la opcion era mapper o nada.
+- El mapper (seccion `hw`, activa por host con `"hw": true`) camina
+  `hrProcessorLoad` (1 columna) y 3 columnas de `hrStorage` y publica tres
+  escalares: `system.hw.cpu.avg` (media de nucleos, %), `system.hw.disk.pused`
+  (fila **131072**, "system disk") y `system.hw.ram.util` (fila **65536**,
+  "main memory"). Matcheo **por indice**, no por descr.
+- Guards estilo PPP: walk fallido o 0 filas -> no publica esa metrica.
+- En 704: items trapper nuevos `134725/134726/134727`; deshabilitados
+  `system.cpu.walk` (`134592`), `vfs.fs.walk` (`134603`), los calculados
+  `134715/134712/134606` y **25 dependientes** descubiertos por LLD;
+  widgets re-apuntados (graph `8668` -> `134725`; gauges `68115` -> `134726`,
+  `68116` -> `134727`).
+- Verificado: CPU 42.9 %, disco 52.1 %, RAM 12.5 % (coherentes con los items
+  viejos). La corrida del cron de las 11:34 valida el piloto end-to-end.
+- **Extrapolacion al resto de los CHR**: replicar en cada host (items trapper
+  con los mismos keys, deshabilitar walks/calculados/dependientes,
+  re-apuntar widgets si los tiene, flag `"hw": true` en el config). El
+  `net.if.walk` (ifTable, cada 5 min) sigue siendo el walk pesado que queda:
+  si hay que reducir carga de verdad, ese es el siguiente.
+
 ## Límites conocidos
 
 - El mapper publica **todas** las `vlan*` del router y no lleva listas: la
