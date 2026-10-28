@@ -904,3 +904,31 @@ nuevos. Ese rollback completo no se ensayó en Sitio-A.
 - Widgets 67621-67626 de USUARIOS DEDICADOS estaban sin graph (roto): se les
   asignó el graph LLD de cada sesión (nuevo `8436` para Enlace-patrullarural
   en 602, clonado de 8643).
+
+
+## Plantilla "Mikrotik CHR" (2026-10-28, Fase 2)
+
+- Nueva template **10885 "Mikrotik CHR"** que hereda las 3 viejas
+  (10841/10869/10870). Los 8 hosts quedan linkeados **solo** a ella; el
+  contenido se resuelve por herencia y los itemids se preservaron (adopcion
+  por key): los graphs y widgets del dashboard quedaron intactos.
+- Filtro de interfaces ahora vive en el TEMPLATE
+  (`{$NET.IF.IFDESCR.MATCHES}` = `^(PUBLICA|USUARIOS|NAS)$`) y no por host.
+- Items trapper `system.hw.*` + triggers (CPU >85% 10m, disco low/crit,
+  memoria) en la template. Alta de CHR nuevo = host + template "Mikrotik CHR"
+  + macro `{$Sitio-A.VLAN.MATCHES}` (+ whitelist de dedicados si aplica).
+- Incidente migracion: las macros host-level del filtro desaparecieron con el
+  swap -> la discovery corrio sin filtro en 601/602/701 creando ~11k items
+  pppoe y saturando pollers (704 dejo de leer unos minutos). Contenido con
+  filtro en template + `lifetime=0` temporal en `net.if.discovery` (la LLD
+  borro los items salvajes). Verificado: 6 CHRs leyendo, 8 hosts limpios
+  (netif 9-12, vlan 0-16).
+- Pendiente (Fase 2b, a decidir): la template 10885 tiene duplicadas sus
+  propias entidades con las heredadas (doble definicion interna: sus copias
+  propias son las que quedaron vivas en los hosts). Consolidar dentro de
+  10885 y retirar las 3 viejas cuando se confirme estabilidad.
+- Lecciones: host.update con `templates` reemplaza (el unlink es sin clear:
+  los itemids se preservan); el filtro de una LLD templada viene de macros
+  del template salvo override por host — sin override y con default `.*` la
+  discovery descubre TODAS las interfaces pppoe; `lifetime=0` temporal es el
+  detonante de limpieza de items perdidos.
