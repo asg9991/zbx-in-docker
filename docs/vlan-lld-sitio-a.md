@@ -932,3 +932,19 @@ nuevos. Ese rollback completo no se ensayó en Sitio-A.
   del template salvo override por host — sin override y con default `.*` la
   discovery descubre TODAS las interfaces pppoe; `lifetime=0` temporal es el
   detonante de limpieza de items perdidos.
+
+
+### Fase 2b: consolidacion (2026-10-28)
+
+- **Mikrotik CHR (10885) es ahora una template independiente**: se quito la
+  herencia de las 3 viejas y se borraron (10841, 10869, 10870). Backup de
+  definiciones: `old-templates-backup-20261028.json` en Sitio-A.
+- Verificado antes de tocar: los 8 hosts tenian sus 45 items templados
+  ligados a copias propias de 10885 (cero a los padres), o sea que romper la
+  herencia no borra nada de los hosts.
+- Ajuste post-herencia: `system.cpu.walk` y `vfs.fs.walk` quedaron
+  habilitados por el merge con los padres -> deshabilitados en la template
+  (rollback igual que los demas walks).
+- Estado final: 8 hosts -> solo "Mikrotik CHR"; 6 CHRs vivos leyendo
+  (interfaces + hw); 248 triggers activos, 0 problemas abiertos. Alta de CHR
+  nuevo = host + template "Mikrotik CHR" + `{$Sitio-A.VLAN.MATCHES}`.
