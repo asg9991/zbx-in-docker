@@ -820,12 +820,12 @@ nuevos. Ese rollback completo no se ensayó en Sitio-A.
 - **501 y 502 están caídos**: no hay conteo ni mapa frescos; sus items de
   conteo están en **0 desde el 20/10**, el mapper los saltea con error y no
   vacía sus valores.
-- El link de **703 al template 10870 es parcial** (solo count+map, sin walk,
-  regla ni prototipos): su sesión dedicada (`southernseeds`@2520) **no está
-  monitoreada**. Es un hueco **preexistente**, no un cambio de esta ola. Para
-  cerrarlo hay que **completar el vínculo del template**, con el cuidado de
-  que `host.update` con `templates` **reemplaza la lista completa** de
-  templates del host.
+- *(Histórico, resuelto en Fase 2 — 2026-10-28)* El link parcial de 703 al
+  template 10870 (solo count+map) quedó obsoleto: los 8 hosts están linkeados
+  **solo** a "Mikrotik CHR" (10885) y las templates viejas fueron borradas.
+  La whitelist de dedicados se lee del template 10885 (antes apuntaba a
+  10870, que al borrarse dejaba "0 dedicadas" y vaciaba la LLD — ver
+  `docs/graficos-Sitio-A.md`, mina 10).
 - El export por API de Zabbix 7.4 **no incluye `lld_macro_path` ni el
   preprocessing de la regla LLD**. El YAML exportado sirve como estado de
   items/reglas; para un rollback fiel usar el dump SQL
@@ -971,3 +971,24 @@ nuevos. Ese rollback completo no se ensayó en Sitio-A.
   walk-to-JSON rechazaba filas (macros IFALIAS ausentes en la template +
   formato del walk de 4 columnas). En lugar de seguir peleando ese camino se
   migro al patron mapper, que ya era el objetivo.
+
+### Fase 2d: cierre del dashboard (2026-10-28 PM)
+
+- "Change per second" en Zabbix 7.4 es preprocessing **type 10 con params
+  vacío** (no type 2): los prototipos `net.if.in/out` lo llevan antes del
+  multiplicador x8. Sin eso los gráficos mostraban el contador crudo (Tbps
+  absurdos).
+- Minas del cascade de templates, todas corregidas y documentadas en
+  `docs/graficos-Sitio-A.md`:
+  la whitelist PPP leía el template borrado 10870; borrar templates vació
+  ítems/gráficos descubiertos y borró `widget_field` por FK; los gráficos
+  combinados de VLANs y los de dedicados hubo que recrearlos y re-apuntar
+  los widgets (13074–13078, 13089–13096).
+- Estado verificado: dashboard 1 con **0** widgets graph rotos (81 widgets
+  graph), 6 uplinks y 6 VLANs y 8 dedicados con sus 2 series vivas.
+
+## Gráficos y widgets
+
+El modelo, los patrones de cada gráfico, la receta de 6 pasos y la lista de
+minas viven en **`docs/graficos-Sitio-A.md`**. Este doc cubre la recolección
+(mapper, LLD, macros); ese cubre la presentación (graph → widget).
