@@ -948,3 +948,26 @@ nuevos. Ese rollback completo no se ensayó en Sitio-A.
 - Estado final: 8 hosts -> solo "Mikrotik CHR"; 6 CHRs vivos leyendo
   (interfaces + hw); 248 triggers activos, 0 problemas abiertos. Alta de CHR
   nuevo = host + template "Mikrotik CHR" + `{$Sitio-A.VLAN.MATCHES}`.
+
+
+### Fase 2c: discovery de interfaces al mapper (2026-10-28 PM)
+
+- La discovery de interfaces ya NO usa el walk pesado: el mapper publica
+  `net.if.map` (JSON [{index, ifdescr}]) filtrado por la macro
+  `{$NET.IF.IFDESCR.MATCHES}` del host (fallback a la macro del template si
+  el host no tiene la suya). La LLD trapper `net.if.discovery` descubre con
+  `lld_macro_paths` ({#SNMPINDEX}, {#IFDESCR}) y los prototipos son GETs SNMP
+  de 1 min (ifHCInOctets x8 = bps, ifOperStatus, ifType).
+- En la template "Mikrotik CHR": item trapper `net.if.map`, regla con filtro
+  IFDESCR, prototipos (in/out/status/type), graph prototype "Interface
+  {#IFDESCR}(): Network traffic" y trigger prototype "Interface
+  {#IFDESCR}(): Link down".
+- El `net.if.walk` (el ULTIMO walk pesado) fue ELIMINADO de la template.
+- Verificado: 6 CHRs con 3 interfaces descubiertas, leyendo; 4 widgets de
+  uplink re-apuntados a los graphs nuevos (13068/13065/13071/13062); triggers
+  de link down recreados por prototipo; Enlace-patrullarural re-habilitado.
+- Causa raiz del incidente previo: el cascade de borrar las templates viejas
+  deshabilito los items descubiertos atados a prototipos viejos, y el LLD
+  walk-to-JSON rechazaba filas (macros IFALIAS ausentes en la template +
+  formato del walk de 4 columnas). En lugar de seguir peleando ese camino se
+  migro al patron mapper, que ya era el objetivo.
