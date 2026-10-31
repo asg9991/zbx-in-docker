@@ -250,13 +250,16 @@ Si no vacio => `UPDATE hosts SET name_upper=upper(name) WHERE name_upper='';`
 > BIND pasa a las privadas y se documenta el acceso (WireGuard/IPSec,
 > quién emite cuentas). Sin definición, rige opción A.
 
-> **TLS interino 2026-09-28 (revisar en Fase2):** el plan Free está en modo
-> **Flexible** (CF habla al origen por HTTP:80), así que el origen quedó con
-> `docker-compose.cf-flexible.yml` (temporal, solo en el host) + ejemplo
-> `nginx/examples/http-cf-flexible.conf.example` y puerto 80 publicado. En
-> Fase2: TLS en origen (Origin cert o Let's Encrypt), SSL a Full/Strict,
-> borrar el override y `up -d`. El 521 inicial era el puerto 80 cerrado,
-> no red ni MACs.
+> **TLS interino (actualizado 2026-10-31):** el plan Free sigue en modo
+> **Flexible**, así que Cloudflare habla al origen por HTTP:80 y el 80 debe
+> seguir publicado. El origen quedó con `docker-compose.cf-flexible.yml`
+> (solo en el host, fija el BIND a `.38`) montando el ejemplo estático
+> `nginx/examples/https-cf-origin.conf.example`: el 443 sirve el **Origin
+> certificate** de Cloudflare y ambos puertos (80 y 443) están restringidos
+> por `allow`/`deny` a los rangos oficiales de Cloudflare, así que un pedido
+> directo al origen devuelve 403 y el WAF no se puede saltear. En Fase2:
+> pasar SSL a Full/Strict, despublicar el 80, borrar el override y `up -d`.
+> El 521 inicial era el puerto 80 cerrado, no red ni MACs.
 
 > **Resultado ventana 2026-09-28:** corte completo en una sola ventana (privadas
 > + pública). El panel mueve la `.38` a nivel red (ARP gratuito no alcanza por
