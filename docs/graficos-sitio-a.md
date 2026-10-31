@@ -209,6 +209,34 @@ Resultado esperado: **0 filas**. Cualquier fila es un widget a reparar (paso 3).
 
 ---
 
+### 4.7 Sumar un nodo nuevo a un gráfico de suma (ítems calculados)
+
+Patrón usado por `LAN - TOTAL` (graph 8511): el gráfico **no** dibuja los ítems de cada
+nodo, dibuja dos **ítems calculados** en el router de borde que suman las interfaces.
+
+```
+net.if.in.lan_sum[eth_trunk_chr]   (itemid 134082, type 15, units bps)
+  last(//net.if.in[ifHCInOctets.96]) + ... + last(//net.if.in[ifHCInOctets.32])
+```
+
+- `//key` significa **el mismo host** del ítem calculado (el borde). No es "cualquier host":
+  si lo fuera, la suma sería ambigua porque varias equipos tienen `ifHCInOctets.33`.
+- Para agregar un nodo hay que sumar **la interfaz del borde hacia ese nodo**, no la del
+  nodo: `GigabitEthernet0/1/8(ejemplo704)` es `ifIndex .32`. Sumar además el PUBLICA del
+  704 duplicaría el tráfico.
+- `item.update` con `params` valida la expresión (usar API, no SQL, para no dejar una
+  fórmula inválida cacheada). Después, `config_cache_reload`.
+- Los calculados tienen `delay 3m`: el valor nuevo aparece en el siguiente ciclo.
+  Verificación: el valor calculado debe igualar la suma de los `last()` de las fuentes.
+
+**Checklist**
+
+1. Identificar la interfaz del borde hacia el nodo nuevo (`name ILIKE '%ejemplo<n>%'`).
+2. Confirmar que sus ítems in/out están `status=0` y tienen datos frescos.
+3. Backup de las 2 filas de `items` (+ nombre del graph y del widget).
+4. `item.update` (params y nombre) en los dos calculados → `graph.update` (título).
+5. `config_cache_reload`; esperar un ciclo de 3m y comparar valor vs suma de fuentes.
+
 ## 5. Minas conocidas (cada una costó horas)
 
 | # | Mina | Síntoma | Regla |
