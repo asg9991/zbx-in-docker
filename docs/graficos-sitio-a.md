@@ -271,7 +271,8 @@ net.if.in.lan_sum[eth_trunk_chr]   (itemid 134082, type 15, units bps)
 | 13 | Gráfico manual con el mismo nombre que uno descubierto | dos gráficos, widgets apuntando a cualquiera | manuales solo para nombres que la LLD no genera |
 | 14 | Tablero con más de **64 filas** | `is out of bounds` al crear/actualizar | el grid es 72x64 por página: bajar alturas, no reordenar |
 | 15 | `configuration.export` con `options.dashboards` | `unexpected parameter "dashboards"` (7.4) | el backup real es `dashboard.get` + `pg_dump` de `dashboard*`/`widget*` |
-| 16 | Guage sin `reference` en el GET | el clon no la trae y el `assert` falla | los gauges viejos no la llevan; no exigirla al clonar |
+| 16 | Gauge sin `reference` en el GET | el clon no la trae y el `assert` falla | los gauges viejos no la llevan; no exigirla al clonar |
+| 17 | Interfaz con ifIndex nuevo (PUBLICA 91 -> 112) | la LLD crea los items pero **no** el graph; queda el viejo huérfano | crear graph manual sobre los items vivos y re-apuntar el widget (caso 13178) |
 
 ## 6. Inventario actual (2026-10-28)
 

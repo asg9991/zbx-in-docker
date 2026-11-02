@@ -46,3 +46,14 @@ Pendiente fuera de alcance (decisión del usuario): bug del cron `--hw-only`
   deshabilitados). Requiere una pasada aparte para re-apuntar.
 - L6 (2026-11-02): pendiente diferido por el usuario: bug del cron `--hw-only`
   (crash en `filter_if_map`; hw sólo se actualiza cada 30 min y el log suma ~10 MB).
+- L7 (2026-11-02): resueltos los 3 widgets rotos de L5 (backup
+  `/home/zabbix/backups/dashboard-widgets-20261102-103822/`):
+  - 67522 (702 PUBLICA): el ifIndex cambió 91 -> 112. La LLD creó los items
+    (158310/158311) pero **no** recreó el graph; quedó huérfano el 13057.
+    Se creó el graph manual **13178** "Interface PUBLICA(): Network traffic"
+    sobre los items vivos y se re-apuntó el widget.
+  - 67628 (southernseeds): la sesión vive en 501; re-apuntado a **13163**.
+  - 67621 (patrullarural): no existe en ningún nodo (mapa PPP vacío en los 8);
+    widget **eliminado** de USUARIOS DEDICADOS (8 -> 7).
+  Verificación: query de salud del dashboard en **0 filas**; conteos del resto
+  de páginas intactos; graph 13178 con datos.
