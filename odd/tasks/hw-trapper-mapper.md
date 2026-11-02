@@ -29,6 +29,10 @@ como fase siguiente. Branch: `Sitio-A-hw-mapper`. Test runner: `python3 -m pytes
 - T2 (S5): Zabbix 704: items trapper 134725/26/27, deshabilitados walks (134592/134603) + calcs (134715/134712/134606) + 25 dependientes; widgets re-apuntados (8668->134725, 68115->134726, 68116->134727) — ✅
 - T3 (S1): deploy a Sitio-A (backups .bak.20261027 de config y mapper), piloto corriendo: cpu 42.9 / disco 52.1 / ram 12.5; validado: corrida del cron de las 11:34 publicó las 3 métricas — ✅
 - T4: docs + checklist de extrapolación al resto de los CHR (inline) — ✅ docs/vlan-lld-Sitio-A.md
+- T6 (S3, bugfix): `--hw-only` rompía con `TypeError: 'int' object is not iterable`
+  en `filter_if_map`: el bloque 3b (mapa de interfaces) corría sin el guard y
+  `rows` vale 0 en modo hw. Test de regresión RED→GREEN (46/46), deploy a Sitio-A
+  con backup y verificación del cron real — ✅ 2026-11-02
 - T5 (S1 extrapolación): 7 hosts restantes: trappers, triggers re-apuntados (aggregate/disco/memoria), per-core off, items off (~29/host), gauges y graphs re-apuntados, config hw=true x8, corrida cron 12:04 verificada — ✅ 501/502 caídos quedan listos
 
 ## Log
@@ -44,3 +48,15 @@ como fase siguiente. Branch: `Sitio-A-hw-mapper`. Test runner: `python3 -m pytes
 - L2 (2026-10-27): usuario confirmó no tocar el walk pesado de interfaces; aplicado a los 8 CHR. Rollback en Sitio-A: /opt/monitoring/hw-rollback-20261027.json.
 
 - L3 (2026-10-27): lectura de hw a 1 min: flag --hw-only + cron dedicado (tablas chicas, timeout 10 s). La lectura (GETs 1m) y el descubrimiento (walk 5m) quedaron claramente separados.
+- L4 (2026-11-02): bug del cron de 1 min. Causa: bloque 3b publicaba `net.if.map`
+  aun con `hw_only` (rows=0) => 7.020 tracebacks y log de 10 MB; el hw solo se
+  refrescaba cada 30 min por la corrida completa. Fix de 1 línea
+  (`if not hw_only and if_map_cfg.get("enabled"):`) + test de regresión.
+  Deploy: `/opt/monitoring/vlan_mapper.py` (backup
+  `vlan_mapper.py.bak-20261102-100916`). Verificado: corrida manual y cron de
+  las 10:10 publicaron cpu/disco/RAM de los 8 hosts, 0 tracebacks nuevos.
+  DRIFT: el archivo de Sitio-A tiene un parche no versionado (normaliza
+  `Enlace-patrullarural` -> `<pppoe-suscriptor-3334>` en el mapa de dedicados);
+  se respetó al desplegar, pero el repo NO lo tiene y el próximo scp lo
+  revertiría. Decisión pendiente: versionarlo (y ajustar el test de la línea 222)
+  o descartarlo.
