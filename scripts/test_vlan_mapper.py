@@ -219,7 +219,9 @@ class TestVlanMapper(unittest.TestCase):
         names = [entry["ppp_name"] for entry in dedicated]
         self.assertEqual(len(dedicated), 9)
         self.assertIn("<pppoe-suscriptor-1607>", names)
-        self.assertIn("Enlace-patrullarural", names)
+        self.assertIn("<pppoe-suscriptor-3334>", names)
+        self.assertNotIn("Enlace-patrullarural", names,
+                         "el nombre se normaliza al estilo <pppoe-...>")
         self.assertNotIn("<pppoe-suscriptor-0181>", names)
         for entry in dedicated:
             self.assertIn("index", entry)

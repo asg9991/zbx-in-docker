@@ -493,6 +493,11 @@ publica aparte.
   leída **por psql read-only** desde el host de Sitio-A
   (`docker exec zabbix-postgres psql -U zabbix -d zabbix -At -c "select value
   from hostmacro where hostid=10870 and macro='{$PPP.DEDICATED.MATCHES}'"`).
+- **Normalización del nombre**: la sesión de patrullarural se loguea como
+  `Enlace-patrullarural`, mientras el resto usa `<pppoe-...>`. El mapper
+  publica esa entrada como `<pppoe-suscriptor-3334>` (mapa de equivalencias en
+  `filter_dedicated`), así la LLD y los widgets usan un nombre consistente.
+  El parche nació directo en el host y se sincronizó al repo el 2026-11-02.
   **El usuario `zabbix` está en el grupo `docker`**, así que el psql no
   necesita contraseña → es viable. Si el psql no estuviera disponible, el
   mapper cae al `whitelist_fallback` de la config y, si tampoco hay, publica

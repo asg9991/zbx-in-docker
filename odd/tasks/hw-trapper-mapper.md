@@ -55,8 +55,7 @@ como fase siguiente. Branch: `Sitio-A-hw-mapper`. Test runner: `python3 -m pytes
   Deploy: `/opt/monitoring/vlan_mapper.py` (backup
   `vlan_mapper.py.bak-20261102-100916`). Verificado: corrida manual y cron de
   las 10:10 publicaron cpu/disco/RAM de los 8 hosts, 0 tracebacks nuevos.
-  DRIFT: el archivo de Sitio-A tiene un parche no versionado (normaliza
-  `Enlace-patrullarural` -> `<pppoe-suscriptor-3334>` en el mapa de dedicados);
-  se respetó al desplegar, pero el repo NO lo tiene y el próximo scp lo
-  revertiría. Decisión pendiente: versionarlo (y ajustar el test de la línea 222)
-  o descartarlo.
+  DRIFT RESUELTO (2026-11-02): el parche del host (normaliza
+  `Enlace-patrullarural` -> `<pppoe-suscriptor-3334>` en el mapa de dedicados)
+  se versionó en el repo con su test actualizado; prod y repo quedan
+  alineados.

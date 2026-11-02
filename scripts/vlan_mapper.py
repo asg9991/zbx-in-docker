@@ -375,6 +375,12 @@ def filter_dedicated(rows, whitelist_regex):
         if regex.match(name):
             dedicated.append({"ppp_name": name, "index": index})
     dedicated.sort(key=lambda entry: entry["index"])
+    # Normalizacion de nombre: patrullarural se loguea como "Enlace-...",
+    # el resto usa "<pppoe-...>". Se reporta con el estilo del resto
+    # (comportamiento que ya corre en produccion desde el 2026-10-31).
+    normalizar = {"Enlace-patrullarural": "<pppoe-suscriptor-3334>"}
+    for entry in dedicated:
+        entry["ppp_name"] = normalizar.get(entry["ppp_name"], entry["ppp_name"])
     return dedicated
 
 
