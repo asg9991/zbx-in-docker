@@ -46,14 +46,22 @@ Pendiente fuera de alcance (decisión del usuario): bug del cron `--hw-only`
   deshabilitados). Requiere una pasada aparte para re-apuntar.
 - L6 (2026-11-02): pendiente diferido por el usuario: bug del cron `--hw-only`
   (crash en `filter_if_map`; hw sólo se actualiza cada 30 min y el log suma ~10 MB).
-- L7 (2026-11-02): resueltos los 3 widgets rotos de L5 (backup
-  `/home/zabbix/backups/dashboard-widgets-20261102-103822/`):
+- L7 (2026-11-02): resueltos los 3 widgets rotos de L5 (backups
+  `/home/zabbix/backups/dashboard-widgets-20261102-103822/` y
+  `/home/zabbix/backups/dashboard-orphans-20261102-110148/`):
   - 67522 (702 PUBLICA): el ifIndex cambió 91 -> 112. La LLD creó los items
-    (158310/158311) pero **no** recreó el graph; quedó huérfano el 13057.
-    Se creó el graph manual **13178** "Interface PUBLICA(): Network traffic"
-    sobre los items vivos y se re-apuntó el widget.
+    (158310/158311) pero **no** el graph: el nombre `Interface PUBLICA(): Network traffic`
+    colisionaba con el graph huérfano del ifIndex viejo (13057). Se borraron los
+    huérfanos (13057/13058 + 7 más) y se forzó `net.if.map`; la LLD creó **13180**
+    (PUBLICA) y **13179** (USUARIOS) con `flags=4`. El widget se re-apuntó a 13180
+    por SQL (el `widget_field` había caído por FK) y se recargó la caché.
   - 67628 (southernseeds): la sesión vive en 501; re-apuntado a **13163**.
   - 67621 (patrullarural): no existe en ningún nodo (mapa PPP vacío en los 8);
     widget **eliminado** de USUARIOS DEDICADOS (8 -> 7).
   Verificación: query de salud del dashboard en **0 filas**; conteos del resto
-  de páginas intactos; graph 13178 con datos.
+  de páginas intactos; 13180 con 2 items vivos y `flags=4`.
+- L8 (2026-11-02): regla del usuario: **nada de interfaces ni graphs creados a
+  mano**; la LLD es dueña del descubrimiento. Si la LLD no crea el graph de una
+  interfaz, la causa esperable es la colisión de nombre con el graph huérfano
+  del ifIndex viejo: se borra el huérfano y se fuerza el mapa, nunca se crea un
+  graph manual (el manual además vuelve a bloquear a la LLD).
