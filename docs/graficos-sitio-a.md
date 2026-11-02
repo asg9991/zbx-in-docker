@@ -92,7 +92,9 @@ Graph `MKT <últimos 3 dígitos> - VLANs` — 900x200, `show_legend=1`, **manual
 1. **Salidas primero**, coloreadas, `drawtype=2`, `sortorder` 0..N-1:
    `F63100`, `00A65A`, `8A2BE2`, `2774DD`, `FF8C00`, `0000FF`, `00BFFF`, `DC143C`
 2. **Entradas después**, grises, `drawtype=0`, `sortorder` N..2N-1:
-   `999999`, `888888`, `A9A9A9`, `BBBBBB`, `D3D3D3`, `696969`
+   `999999`, `888888`, `A9A9A9`, `BBBBBB`, `D3D3D3`, `696969`.
+   Con más de 6 VLANs la lista de grises **se repite desde el principio**
+   (verificado en `MKT 702 - VLANs`, 8 pares = 16 series).
 
 Ambas `calc_fnc=2`. Widget `MKT <n> - VLANs`, 72x7 a 72x10.
 
@@ -164,6 +166,19 @@ SELECT (SELECT max(widget_fieldid)+1 FROM widget_field), <widgetid>, 'graphid.0'
 
 Si hay que crear el widget, o mover/reemplazar widgets: `dashboard.update` con payload completo
 (ritual obligatorio en `docs/dashboard-update.md`). **Nunca** payload parcial.
+
+### Paso 3b — forzar la LLD de VLANs tras cambiar la macro
+
+Cambiar `{$Sitio-A.VLAN.MATCHES}` **no** dispara la LLD y el mapper republica el
+mismo JSON cada 30 min (mismo valor = sin rediscover). Receta verificada:
+
+1. Publicar el mapa con el **mismo contenido en orden invertido** (string
+   distinto → el master cambia → corre la LLD con la macro nueva).
+2. Publicar el mapa real.
+3. `config_cache_reload` antes de publicar, para que el server lea la macro nueva.
+
+La LLD de VLANs crea/deshabilita los ítems según el filtro; verificar
+`net.vlan.in/out[ifHCInOctets.<idx>]` con `status=0`.
 
 ### Paso 4 — recargar caché
 
@@ -254,13 +269,16 @@ net.if.in.lan_sum[eth_trunk_chr]   (itemid 134082, type 15, units bps)
 | 11 | Ítem trapper creado por API | "item not monitored" | `config_cache_reload` |
 | 12 | `dashboard.update` parcial | borra páginas/widgets ausentes | payload completo, GET→backup→PUT |
 | 13 | Gráfico manual con el mismo nombre que uno descubierto | dos gráficos, widgets apuntando a cualquiera | manuales solo para nombres que la LLD no genera |
+| 14 | Tablero con más de **64 filas** | `is out of bounds` al crear/actualizar | el grid es 72x64 por página: bajar alturas, no reordenar |
+| 15 | `configuration.export` con `options.dashboards` | `unexpected parameter "dashboards"` (7.4) | el backup real es `dashboard.get` + `pg_dump` de `dashboard*`/`widget*` |
+| 16 | Guage sin `reference` en el GET | el clon no la trae y el `assert` falla | los gauges viejos no la llevan; no exigirla al clonar |
 
 ## 6. Inventario actual (2026-10-28)
 
 | Objeto | Patrón | Ejemplo |
 |---|---|---|
-| Uplinks NODOS | 13068, 13065, 13071, 13057, 13060, 13062 | widgets 67526, 67527, 67521, 67522, 67517, 67988 |
-| VLANs por nodo | `MKT <n> - VLANs` 13074–13078 | widgets 67545, 67546, 67548, 67547, 67543, 67989 |
+| Uplinks NODOS | 13068, 13065, 13071, 13057, 13060, 13062 (+13157 de 501, 13155 de 502) | widgets 67526, 67527, 67521, 67522, 67517, 67988, 68254, 68258 |
+| VLANs por nodo | `MKT <n> - VLANs` 13074–13078, 13176 (501), 13177 (502) | widgets 67545, 67546, 67548, 67547, 67543, 67989, 68262, 68263 |
 | Dedicados | `Usuario <pppoe-X>` 13089–13096 | widgets 67621–67628 |
 | CPU/RAM/disco | template 10885 + gauges | widgets 67531, 67533, 67535, 67537, 67518 |
 

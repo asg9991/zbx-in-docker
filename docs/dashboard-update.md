@@ -36,7 +36,10 @@ curl -s -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"dashboard.get","params":{"dashboardids":["1"],"selectPages":["extend"],"selectWidgets":["extend"]},"auth":"<token>","id":1}' \
   'https://<server>/api_jsonrpc.php' > "dashboard-1-$(date +%F).json"
 
-# 2. configuration.export backup of the same dashboard
+# 2. configuration.export backup of the same dashboard.
+#    OJO: en 7.4 `options.dashboards` NO existe ("unexpected parameter
+#    dashboards"); el export de dashboards no esta disponible por API.
+#    El backup valido es el JSON del paso 1 + el pg_dump del paso 3.
 curl -s -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"configuration.export","params":{"format":"xml","options":{"dashboards":["1"]}},"auth":"<token>","id":2}' \
   'https://<server>/api_jsonrpc.php' > "dashboard-1-export-$(date +%F).xml"
