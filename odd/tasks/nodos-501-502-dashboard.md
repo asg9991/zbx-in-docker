@@ -17,10 +17,10 @@ docs/dashboard-update.md (ritual completo). Token de API: nunca en archivos.
 
 ## Tasks
 
-- T1 (S1,S2): macros por `usermacro.update` (solo la macro objetivo) + forzar LLD. [inline]
-- T2 (S3): crear los 2 graphs manuales. [inline]
-- T3 (S4,S5,S7): alta de widgets en NODOS y VLAN POR NODO. [inline]
-- T4 (S6,S8): verificación final. [inline]
+- [x] T1 (S1,S2): macros por `usermacro.update` (hostmacroid 8242 / 8233) + LLD forzada (mapa invertido y real). Ítems: 501 = 8 activos, 502 = 6 activos + vlan235 deshabilitada. [inline]
+- [x] T2 (S3): graphs `MKT 501 - VLANs` = 13176 (16 series), `MKT 502 - VLANs` = 13177 (12 series). [inline]
+- [x] T3 (S4,S5,S7): NODOS 26→34 (widgets 68254-68261), VLAN POR NODO 6→8 (68262, 68263). 12 páginas, hermanas intactas por ID. [inline]
+- [x] T4 (S6,S8): 0 rotos nuevos; los 3 rotos que reporta la query son preexistentes (ver L5). [inline]
 
 Pendiente fuera de alcance (decisión del usuario): bug del cron `--hw-only`
 (`TypeError` en `filter_if_map`, hw sólo cada 30 min). No se toca en esta pasada.
@@ -30,3 +30,19 @@ Pendiente fuera de alcance (decisión del usuario): bug del cron `--hw-only`
 - L1 (2026-11-02, pedido del usuario, textual): "Es neceario agregar las graficas nuevamente de los mikrotik 501 y 502. Luego de un problema en los nodos 701/702/704 fue preciso migrar nuevamente a los 501/502 las vlans de servicio. Verifica antes de modificar algo. Hay que agregar los graficos de trafico, cpu/ram/mem en la pestaña NODOS del dashboard y tambien el trafico de vlans en la pestaña VLAN POR NODO. Verifica en la documentacion que estaria allanado el camino para la modificacion del dashboard. Si hay dudas frena y consultas."
 - L2: decisiones del usuario (2026-11-02): a) vlan235 fuera de 502; b) widgets VLAN de 701/702/704 quedan como están; c) el bug del `--hw-only` se deja para después de esta pasada.
 - L3: verificación previa: 501/502 arriba (available=1), template 10885. Tráfico SNMP medido: 501 = 120/140/145/175/180/190/240/245; 502 = 110/155/195/215/310/315 (+235 en 0). 701/702/704 en 0 Mbps en todas sus VLANs; 703 con tráfico.
+- L4 (2026-11-02): ejecución. Backup en `/home/zabbix/backups/dashboard-501-502-<ts>/`
+  (dashboard-1.json, pre-update.json, tables.sql). Macros: 501 con las 8 VLANs,
+  502 con las 6 (vlan235 fuera, ítem deshabilitado por la LLD). Tráfico verificado
+  de 2,9 a 48 Mbps por VLAN. Dashboard: un solo `dashboard.update` tras validar con
+  un dashboard temporal (428, borrado). Minas nuevas: grid 72x64 (hubo que usar
+  h8/h7 en VLAN POR NODO), `configuration.export` no acepta dashboards en 7.4,
+  los gauges no llevan `reference`.
+- L5 (2026-11-02): hallazgos FUERA de alcance, no tocados: 3 widgets quedaron rotos
+  por la migración (ítems deshabilitados el 1-2/11): 67522 (702 PUBLICA, graph
+  13057), 67621 (patrullarural, graph 13089, 602) y 67628 (southernseeds, graph
+  13096, 704). El 702 no tiene ningún graph PUBLICA con ítems vivos; southernseeds
+  ahora vive en 501 (ítems 158316/158318 habilitados); patrullarural no tiene ítem
+  vivo (el viejo `Enlace-patrullarural` y el `<pppoe-suscriptor-3334>` están
+  deshabilitados). Requiere una pasada aparte para re-apuntar.
+- L6 (2026-11-02): pendiente diferido por el usuario: bug del cron `--hw-only`
+  (crash en `filter_if_map`; hw sólo se actualiza cada 30 min y el log suma ~10 MB).
