@@ -248,6 +248,8 @@ sola lista**: su macro.
 | 701 | 10877 | 10.0.0.12 | 100/120/160/180/240/245 | 7 | 7 | 6 |
 | 702 | 10878 | 10.0.0.13 | 105/110/140/145/155/195/215/310/315/320 | 14 | 14 | 10 |
 | 703 | 10879 | 10.0.0.14 | 250/301/305/175/190/220/225/235 | 10 | 10 | 8 |
+| 401 | 10886 | 10.0.0.6 | 105/160/220/225/230/235/250/301/305/320 | 11 (vlan10 down) | 11 | 10 |
+| 402 | 10887 | 10.0.0.8 | `^$` | 2 (vlan10 y vlan499, down) | 2 | 0 |
 
 Las VLANs que el router tiene y el host no monitorea están **operativamente
 down** (`ifOperStatus=2`, medido por SNMP): son restos de migraciones (vlan190

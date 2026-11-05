@@ -278,10 +278,10 @@ net.if.in.lan_sum[eth_trunk_chr]   (itemid 134082, type 15, units bps)
 
 | Objeto | Patrón | Ejemplo |
 |---|---|---|
-| Uplinks NODOS | 13068, 13065, 13071, 13057, 13060, 13062 (+13157 de 501, 13155 de 502) | widgets 67526, 67527, 67521, 67522, 67517, 67988, 68254, 68258 |
-| VLANs por nodo | `MKT <n> - VLANs` 13074–13078, 13176 (501), 13177 (502) | widgets 67545, 67546, 67548, 67547, 67543, 67989, 68262, 68263 |
+| Uplinks NODOS | 13068, 13065, 13071, 13057, 13060, 13062 (+13157 de 501, 13155 de 502, 13206 de 401) | widgets 67526, 67527, 67521, 67522, 67517, 67988, 68254, 68258, 68398 |
+| VLANs por nodo | `MKT <n> - VLANs` 13074–13078, 13176 (501), 13177 (502), 13211 (401) | widgets 67545, 67546, 67548, 67547, 67543, 67989, 68262, 68263, 68402 |
 | Dedicados | `Usuario <pppoe-X>` 13089–13096 | widgets 67621–67628 |
-| CPU/RAM/disco | template 10885 + gauges | widgets 67531, 67533, 67535, 67537, 67518 |
+| CPU/RAM/disco | template 10885 + gauges | widgets 67531, 67533, 67535, 67537, 67518, 68399-68401 |
 
 <a id="backend-ids"></a>
 
