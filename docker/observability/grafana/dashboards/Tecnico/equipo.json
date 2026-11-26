@@ -365,7 +365,7 @@
         "uid": "zabbix"
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 16,
         "x": 0,
         "y": 9
@@ -475,12 +475,13 @@
       "options": {
         "legend": {
           "calcs": [
-            "lastNotNull",
-            "max"
+            "lastNotNull"
           ],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Last *",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
@@ -498,7 +499,7 @@
         "uid": "zabbix"
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 8,
         "x": 16,
         "y": 9
@@ -621,7 +622,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 17
+        "y": 19
       },
       "targets": [
         {

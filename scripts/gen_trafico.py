@@ -139,8 +139,9 @@ def panel_enlace(dev: dict, itf: dict, grupo: str, pid: int,
             "overrides": [],
         },
         "options": {
-            "legend": {"calcs": ["lastNotNull", "max"], "displayMode": "table",
-                       "placement": "bottom", "showLegend": True},
+            "legend": {"calcs": ["lastNotNull"], "displayMode": "list",
+                       "placement": "bottom", "showLegend": True,
+                       "sortBy": "Last *", "sortDesc": True},
             "tooltip": {"mode": "multi", "sort": "desc"},
         },
     }
@@ -172,7 +173,7 @@ def panel_barras(titulo: str, descripcion: str, targets: list, unidad: str,
             "orientation": "horizontal",
             "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
             "showUnfilled": True,
-            "namePlacement": "left",
+            "namePlacement": "top",
             "sizing": "auto",
             "minVizWidth": 8,
             "minVizHeight": 16,
@@ -264,7 +265,7 @@ def generar(inv: dict) -> dict:
             "ONUs registradas en cada puerto PON de la OLT.",
             [target(d["host"], f"/^ONUs online PON {esc(i['ifname'])}/", grupo,
                     f"P{n}") for n, (d, i) in enumerate(pons)],
-            "short", pid, {"h": 5, "w": 6, "x": x, "y": y}))
+            "short", pid, {"h": 6, "w": 6, "x": x, "y": y}))
         pid += 1; x += 6
 
     y += 5
@@ -279,7 +280,7 @@ def generar(inv: dict) -> dict:
         paneles.append(fila(titulo, pid, y)); pid += 1
         y += 1
         x = 0
-        alto = 6
+        alto = 8
         ancho = 8
         for dev, itf in enlaces:
             if x + ancho > 24:
@@ -303,7 +304,7 @@ def generar(inv: dict) -> dict:
             "Porcentaje de la capacidad de cada PON que usa la entrada.",
             [target(d["host"], f"/^Utilizacion {esc(i['ifname'])} \\(%\\)$/", grupo,
                     f"P{n}") for n, (d, i) in enumerate(pons)],
-            "percent", pid, {"h": 6, "w": 12, "x": 0, "y": y}, capacity=100))
+            "percent", pid, {"h": 8, "w": 12, "x": 0, "y": y}, capacity=100))
         pid += 1
         if radios:
             paneles.append({
@@ -312,7 +313,7 @@ def generar(inv: dict) -> dict:
                 "title": "Trafico por radio (Mbps)",
                 "description": "Throughput de cada radio WiFi, por AP y banda.",
                 "datasource": DS_ZBX,
-                "gridPos": {"h": 6, "w": 12, "x": 12, "y": y},
+                "gridPos": {"h": 8, "w": 12, "x": 12, "y": y},
                 "targets": [
                     target(d["host"],
                            f"/^Trafico radio {esc(i['band'])} \\(Mbps\\)$/", grupo,
@@ -335,12 +336,13 @@ def generar(inv: dict) -> dict:
                         {"color": "green", "value": None}]}},
                     "overrides": []},
                 "options": {
-                    "legend": {"calcs": ["lastNotNull"], "displayMode": "table",
-                               "placement": "bottom", "showLegend": True},
+                    "legend": {"calcs": ["lastNotNull"], "displayMode": "list",
+                               "placement": "bottom", "showLegend": True,
+                               "sortBy": "Last *", "sortDesc": True},
                     "tooltip": {"mode": "multi", "sort": "desc"}},
             })
             pid += 1
-        y += 6
+        y += 8
 
     return {
         "annotations": {"list": []},
