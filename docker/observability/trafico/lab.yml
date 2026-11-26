@@ -1,0 +1,167 @@
+# Inventario de la red simulada (Mbps).
+#
+# Fuente unica: lo consume `scripts/gen_trafico.py` para generar el dashboard
+# "Trafico de Red" y el simulador para emitir los items de cada interfaz.
+# En un sitio real este archivo describe lo que existe (equipo, boca,
+# capacidad contratada); en el lab ademas define el trafico base.
+#
+# - role: wan | uplink | lan | access | pon | wifi | trunk
+# - section: fila del dashboard donde se dibuja el panel del enlace
+# - capacity: Mbps contratados/anunciados (se usa para el % y los umbrales)
+# - saturation: ventana ciclica donde el enlace se satura (x factor)
+# - errors: la boca tambien emite errores por minuto
+# - band/clients: solo radios WiFi; onus: solo PON
+
+slug: lab
+title: Trafico de Red
+folder: Cliente
+uid: red-capacidad
+group: Lab/Simulados
+
+devices:
+
+  - host: fw-sim-08
+    label: Firewall
+    kind: firewall
+    interfaces:
+      - ifname: WAN-A
+        section: proveedores
+        role: wan
+        provider: Proveedor A
+        capacity: 200
+        baseline_in: 120
+        baseline_out: 70
+        saturation: {every: 900, duration: 180, factor: 1.8}
+      - ifname: WAN-B
+        section: proveedores
+        role: wan
+        provider: Proveedor B
+        capacity: 100
+        baseline_in: 40
+        baseline_out: 25
+        saturation: {every: 1200, duration: 240, factor: 2.2}
+      - ifname: LAN
+        section: nucleo
+        role: lan
+        capacity: 1000
+        baseline_in: 150
+        baseline_out: 120
+
+  - host: router-sim-02
+    label: Router
+    kind: router
+    interfaces:
+      - ifname: Gi0/0
+        section: proveedores
+        role: wan
+        provider: Proveedor A
+        capacity: 200
+        baseline_in: 110
+        baseline_out: 65
+        saturation: {every: 900, duration: 180, factor: 2.0}
+      - ifname: Gi0/1
+        section: nucleo
+        role: lan
+        capacity: 1000
+        baseline_in: 250
+        baseline_out: 180
+
+  - host: core-sim-05
+    label: Core
+    kind: switch
+    interfaces:
+      - ifname: Te1/1/1
+        section: nucleo
+        role: uplink
+        capacity: 10000
+        baseline_in: 820
+        baseline_out: 610
+        saturation: {every: 900, duration: 240, factor: 1.6}
+      - ifname: Te1/1/2
+        section: nucleo
+        role: uplink
+        capacity: 10000
+        baseline_in: 640
+        baseline_out: 500
+        saturation: {every: 900, duration: 240, factor: 1.6}
+      - ifname: Po1
+        section: nucleo
+        role: lan
+        capacity: 2000
+        baseline_in: 300
+        baseline_out: 240
+
+  - host: sw-sim-09
+    label: Switch de acceso
+    kind: switch
+    interfaces:
+      - {ifname: Gi1/0/1, section: acceso, role: access, capacity: 1000, baseline_in: 120, baseline_out: 40}
+      - {ifname: Gi1/0/2, section: acceso, role: access, capacity: 1000, baseline_in: 8,   baseline_out: 3}
+      - {ifname: Gi1/0/3, section: acceso, role: access, capacity: 1000, baseline_in: 350, baseline_out: 90,
+         saturation: {every: 600, duration: 120, factor: 2.6}}
+      - {ifname: Gi1/0/4, section: acceso, role: access, capacity: 100,  baseline_in: 20,  baseline_out: 8}
+      - {ifname: Gi1/0/5, section: acceso, role: access, capacity: 1000, baseline_in: 2,   baseline_out: 1}
+      - {ifname: Gi1/0/6, section: acceso, role: access, capacity: 1000, baseline_in: 60,  baseline_out: 25, errors: true}
+      - {ifname: Gi1/0/7, section: acceso, role: access, capacity: 100,  baseline_in: 5,   baseline_out: 2}
+      - {ifname: Gi1/0/8, section: acceso, role: access, capacity: 1000, baseline_in: 15,  baseline_out: 6}
+
+  - host: olt-sim-01
+    label: OLT
+    kind: olt
+    interfaces:
+      - ifname: Uplink
+        section: pon
+        role: uplink
+        capacity: 10000
+        baseline_in: 480
+        baseline_out: 180
+      - {ifname: "0/1/1", section: pon, role: pon, capacity: 1000, baseline_in: 90, baseline_out: 40, onus: 18}
+      - {ifname: "0/1/2", section: pon, role: pon, capacity: 1000, baseline_in: 120, baseline_out: 55, onus: 12}
+      - {ifname: "0/1/3", section: pon, role: pon, capacity: 1000, baseline_in: 70, baseline_out: 30, onus: 9}
+      - {ifname: "0/1/4", section: pon, role: pon, capacity: 1000, baseline_in: 45, baseline_out: 20, onus: 6, saturation: {every: 1200, duration: 300, factor: 1.9}}
+
+  - host: ap-sim-04
+    label: AP Planta baja
+    kind: ap
+    interfaces:
+      - {ifname: eth0, section: acceso, role: uplink, capacity: 1000, baseline_in: 90, baseline_out: 30}
+      - {ifname: "2.4GHz", section: wifi, role: wifi, band: "2.4GHz", capacity: 300, baseline_in: 60, baseline_out: 20, clients: 14}
+      - {ifname: "5GHz",   section: wifi, role: wifi, band: "5GHz",   capacity: 867, baseline_in: 180, baseline_out: 70, clients: 22}
+
+  - host: ap-sim-13
+    label: AP Planta alta
+    kind: ap
+    interfaces:
+      - {ifname: eth0, section: acceso, role: uplink, capacity: 1000, baseline_in: 55, baseline_out: 18}
+      - {ifname: "2.4GHz", section: wifi, role: wifi, band: "2.4GHz", capacity: 300, baseline_in: 35, baseline_out: 12, clients: 9}
+      - {ifname: "5GHz",   section: wifi, role: wifi, band: "5GHz",   capacity: 867, baseline_in: 95, baseline_out: 40, clients: 13}
+
+  - host: onu-sim-06
+    label: ONU 1
+    kind: onu
+    interfaces:
+      - {ifname: Eth0, section: acceso, role: access, capacity: 1000, baseline_in: 18, baseline_out: 6}
+
+  - host: onu-sim-07
+    label: ONU 2
+    kind: onu
+    interfaces:
+      - {ifname: Eth0, section: acceso, role: access, capacity: 1000, baseline_in: 12, baseline_out: 4}
+
+  - host: server-sim-03
+    label: Servidor 1
+    kind: server
+    interfaces:
+      - {ifname: eth0, section: servicios, role: access, capacity: 1000, baseline_in: 45, baseline_out: 30}
+
+  - host: srv-sim-10
+    label: Servidor 2
+    kind: server
+    interfaces:
+      - {ifname: eth0, section: servicios, role: access, capacity: 1000, baseline_in: 80, baseline_out: 60}
+
+  - host: pbx-sim-11
+    label: PBX
+    kind: pbx
+    interfaces:
+      - {ifname: Trunk-SIP, section: servicios, role: trunk, capacity: 100, baseline_in: 8, baseline_out: 8}

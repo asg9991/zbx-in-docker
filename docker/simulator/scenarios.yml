@@ -69,6 +69,20 @@ devices:
             duration: 30
             value: 0
 
+  # AP de la planta alta: enlace inestable, radios sanas (el trafico por
+  # banda vive en el inventario de red, no aca).
+  ap-sim-13:
+    metrics:
+      - key: lab.link.status
+        baseline: 1
+        incidents:
+          - every: 900
+            duration: 45
+            value: 0
+      - key: lab.mem.util
+        baseline: 38
+        jitter: 4
+
   # CASCADA (demo causa raiz): core que se congestiona y 2 ONUs detras
   # que degradan en la MISMA ventana (cada 15 min, 4 min). Misma every/duration
   # = ventanas sincronizadas por reloj: N alarmas, 1 causa.
@@ -173,6 +187,14 @@ devices:
       - key: lab.cpu.util
         baseline: 35
         jitter: 8
+      # Proyeccion de capacidad: dias que faltan para llenar el disco.
+      # Baja sola, como una prediccion que se acerca: sirve para explicar
+      # "a este ritmo, tanto tiempo" sin inventar el numero en el video.
+      - key: lab.disk.days.to.full
+        baseline: 21
+        ramp:
+          target: 2
+          minutes: 60
 
   # Central telefonica: CPU con picos y latencia hacia el proveedor.
   pbx-sim-11:
@@ -263,6 +285,7 @@ syslog:
     - {host: core-sim-05, class: switch, per_hour: 20}
     - {host: sw-sim-09,   class: switch, per_hour: 32}
     - {host: ap-sim-04,   class: ap,     per_hour: 48}
+    - {host: ap-sim-13,   class: ap,     per_hour: 30}
     - {host: ap-lab-13,   class: ap,     per_hour: 36}
     - {host: ap-lab-14,   class: ap,     per_hour: 28}
     - {host: olt-sim-01,  class: olt,    per_hour: 24}
@@ -275,17 +298,3 @@ syslog:
     - {host: ups-sim-12,  class: ups,    per_hour: 4}
     - {host: sw-lab-16,   class: switch, per_hour: 16}
     - {host: sw-lab-17,   class: switch, per_hour: 12}
-
-# ---------------------------------------------------------------------------
-# Trafico de interfaces (Mbps). El simulador lo traduce a lab.net.if.in/out.
-# Cada equipo tiene una ventana de saturacion (x3) para que se vea movimiento.
-# ---------------------------------------------------------------------------
-traffic:
-  devices:
-    - {host: fw-sim-08,     in_mbps: 45, out_mbps: 22, every: 900, duration: 180}
-    - {host: router-sim-02, in_mbps: 80, out_mbps: 35, every: 900, duration: 240}
-    - {host: olt-sim-01,    in_mbps: 120, out_mbps: 40, every: 1200, duration: 300}
-    - {host: core-sim-05,   in_mbps: 200, out_mbps: 150, every: 900, duration: 180}
-    - {host: sw-sim-09,     in_mbps: 30, out_mbps: 12, every: 600, duration: 120}
-    - {host: ap-sim-04,     in_mbps: 18, out_mbps: 6, every: 600, duration: 120}
-    - {host: pbx-sim-11,    in_mbps: 8, out_mbps: 8, every: 720, duration: 150}

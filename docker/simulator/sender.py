@@ -13,17 +13,20 @@ y los logs se eligen por peso. No hay correlacion garantizada metrica-log.
 Configuracion: docker/simulator/scenarios.yml (montado read-only).
 """
 
+import json
 import os
 import random
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime, timedelta, timezone
 
 import yaml
 
 SCENARIOS_FILE = os.getenv("LAB_SCENARIOS", "/etc/lab-sim/scenarios.yml")
+TRAFFIC_FILE = os.getenv("LAB_TRAFFIC", "/etc/lab-sim/trafico.yml")
 SERVER = os.getenv("ZABBIX_SERVER", "zabbix-server")
 PORT = os.getenv("ZABBIX_TRAPPER_PORT", "10051")
 SYSLOG_HOST = os.getenv("SYSLOG_HOST", "rsyslog")
@@ -43,6 +46,35 @@ def send(host: str, key: str, value) -> None:
     output = (result.stdout.strip().splitlines() or [result.stderr.strip()])[-1]
     stamp = time.strftime("%H:%M:%S")
     print(f"[{stamp}] {host} {key}={value} :: {output}", flush=True)
+
+
+def send_batch(items) -> None:
+    """Envia muchos valores en una sola invocacion de zabbix_sender.
+
+    Con una interfaz por boca el volumen crece (32 enlaces x 3-4 items): un
+    proceso por valor serian ~110 procesos cada 10 s. `-i` manda todo junto.
+    """
+    if not items:
+        return
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as fh:
+        for host, key, value in items:
+            fh.write(f"{host} {key} {value}\n")
+        path = fh.name
+    try:
+        result = subprocess.run(
+            ["zabbix_sender", "-z", SERVER, "-p", PORT, "-i", path],
+            capture_output=True, text=True)
+        if result.returncode != 0:
+            stamp = time.strftime("%H:%M:%S")
+            print(f"[{stamp}] sender ERROR: {result.stdout.strip()} "
+                  f"{result.stderr.strip()}", flush=True)
+    finally:
+        os.unlink(path)
+
+
+def descubrir(host: str, key: str, macros: str, valores) -> None:
+    """Manda la lista de recursos de un LLD: {data:[{<macro>: valor}, ...]}."""
+    send(host, key, json.dumps({"data": [{macros: v} for v in valores]}))
 
 
 def in_window(now: float, incident: dict) -> bool:
@@ -68,9 +100,12 @@ class Metric:
 
         if self.ramp:
             span = self.ramp["minutes"] * 60
-            rate = (float(self.ramp["target"]) - self.baseline) / span
-            value = min(float(self.ramp["target"]),
-                        max(value, self.baseline + (now - self.t0) * rate))
+            target = float(self.ramp["target"])
+            rate = (target - self.baseline) / span
+            # Vale para rampas que suben y que bajan (target < baseline): el valor
+            # queda acotado entre baseline y target, no siempre por arriba.
+            lo, hi = min(self.baseline, target), max(self.baseline, target)
+            value = min(hi, max(lo, self.baseline + (now - self.t0) * rate))
 
         for incident in self.incidents:
             if in_window(now, incident):
@@ -84,6 +119,63 @@ class Metric:
             value = 0
 
         return int(round(value)) if self.integer else round(value, 2)
+
+
+class Interface:
+    """Un enlace del inventario de red (una boca, radio o PON).
+
+    Emite in/out/utilizacion (y errores, en cero si la boca no los declara).
+    Los radios WiFi emiten clientes + throughput por banda; los PON agregan
+    ONUs online. El mismo inventario alimenta `gen_trafico.py`: panel y dato
+    no se pueden desincronizar.
+    """
+
+    def __init__(self, host: str, spec: dict, t0: float):
+        self.host = host
+        self.ifname = str(spec["ifname"])
+        self.role = spec.get("role", "access")
+        self.capacity = float(spec.get("capacity", 1000))
+        self.in_base = float(spec.get("baseline_in", 0))
+        self.out_base = float(spec.get("baseline_out", 0))
+        self.saturation = spec.get("saturation")
+        self.errors = bool(spec.get("errors"))
+        self.band = spec.get("band")
+        self.clients = spec.get("clients")
+        self.onus = spec.get("onus")
+        self.t0 = t0
+
+    def _direccion(self, base: float, now: float) -> float:
+        value = base * random.uniform(0.9, 1.1) if base else 0.0
+        if self.saturation and in_window(now, self.saturation):
+            value = base * float(self.saturation.get("factor", 2)) \
+                * random.uniform(0.95, 1.05)
+        return min(value, self.capacity * 0.98)
+
+    def values(self, now: float):
+        if self.role == "wifi":
+            clientes = int(round((self.clients or 0) * random.uniform(0.85, 1.15)))
+            return [
+                (f"lab.wifi.clients[{self.band}]", max(0, clientes)),
+                (f"lab.wifi.throughput[{self.band}]",
+                 round(self._direccion(self.in_base, now), 2)),
+            ]
+
+        entrada = self._direccion(self.in_base, now)
+        salida = self._direccion(self.out_base, now)
+        util = round(min(99.9, entrada / self.capacity * 100), 1) \
+            if self.capacity else 0.0
+        valores = [
+            (f"lab.net.if.in[{self.ifname}]", round(entrada, 2)),
+            (f"lab.net.if.out[{self.ifname}]", round(salida, 2)),
+            (f"lab.net.if.util[{self.ifname}]", util),
+        ]
+        burst = bool(self.saturation) and in_window(now, self.saturation)
+        if self.role == "pon" and self.onus is not None:
+            onus = int(self.onus) - (1 if burst else 0)
+            valores.append((f"lab.pon.onu.online[{self.ifname}]", max(0, onus)))
+        errores = random.randint(20, 80) if (self.errors and burst) else 0
+        valores.append((f"lab.net.if.errors[{self.ifname}]", errores))
+        return valores
 
 
 class SyslogSim:
@@ -175,27 +267,45 @@ def main() -> int:
         for spec in device.get("metrics", []):
             metrics.append(Metric(host, spec, t0))
 
-    # Trafico de interfaces: se sintetiza desde el bloque `traffic` para no
-    # repetir dos metricas por equipo en scenarios.yml.
-    for dev in config.get("traffic", {}).get("devices", []):
-        for key, base, mult in (("lab.net.if.in", dev.get("in_mbps", 10), 1.0),
-                                ("lab.net.if.out", dev.get("out_mbps", 5), 1.0)):
-            spec = {
-                "key": key,
-                "baseline": base,
-                "jitter": round(base * 0.15, 2),
-                "incidents": [{
-                    "every": dev.get("every", 900),
-                    "duration": dev.get("duration", 180),
-                    "value": round(base * 3, 2),
-                }],
-            }
-            metrics.append(Metric(dev["host"], spec, t0))
+    # Interfaces de red: el inventario es la misma fuente que usa el generador
+    # del dashboard (docker/observability/trafico/<slug>.yml).
+    try:
+        with open(TRAFFIC_FILE, encoding="utf-8") as handle:
+            inventario = yaml.safe_load(handle) or {}
+    except FileNotFoundError:
+        inventario = {}
+        print(f"AVISO: no encuentro {TRAFFIC_FILE}; sin trafico por interfaz",
+              flush=True)
+
+    interfaces = []
+    for dev in inventario.get("devices", []):
+        for spec in dev.get("interfaces", []):
+            interfaces.append(Interface(dev["host"], spec, t0))
+
+    def publicar_descubrimientos() -> None:
+        """Manda un LLD por host: interfaces, radios y PONs."""
+        por_host = {}
+        for it in interfaces:
+            d = por_host.setdefault(it.host, {"if": [], "wifi": [], "pon": []})
+            if it.role == "wifi":
+                d["wifi"].append(it.band)
+            else:
+                d["if"].append(it.ifname)
+            if it.role == "pon":
+                d["pon"].append(it.ifname)
+        for host, d in por_host.items():
+            if d["if"]:
+                descubrir(host, "lab.if.discovery", "{#IFNAME}", d["if"])
+            if d["wifi"]:
+                descubrir(host, "lab.wifi.discovery", "{#BANDA}", d["wifi"])
+            if d["pon"]:
+                descubrir(host, "lab.pon.discovery", "{#PON}", d["pon"])
 
     syslog_cfg = config.get("syslog", {})
     sim = SyslogSim(syslog_cfg)
 
     print(f"lab-simulator arriba: {len(metrics)} metricas, "
+          f"{len(interfaces)} interfaces, "
           f"{len(syslog_cfg.get('devices', []))} equipos con syslog, "
           f"intervalo {interval}s", flush=True)
 
@@ -205,10 +315,18 @@ def main() -> int:
         print("backfill-only: saliendo", flush=True)
         return 0
 
+    ultimo_descubrimiento = 0.0
     while True:
         started = time.time()
-        for metric in metrics:
-            send(metric.host, metric.key, metric.value_at(started))
+        # Cada 10 min: si la DB de Zabbix se reimporto, los prototipos vuelven
+        # a crear los items sin reiniciar el simulador.
+        if started - ultimo_descubrimiento > 600:
+            publicar_descubrimientos()
+            ultimo_descubrimiento = started
+        items = [(m.host, m.key, m.value_at(started)) for m in metrics]
+        for it in interfaces:
+            items.extend((it.host, k, v) for k, v in it.values(started))
+        send_batch(items)
         sim.tick(max(1.0, interval))
         elapsed = time.time() - started
         time.sleep(max(1.0, interval - elapsed))
