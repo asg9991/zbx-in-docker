@@ -11,7 +11,7 @@ de drill-down no llevan `nav` y no se listan.
 | Carpeta | UID | Título | Audiencia | Origen |
 | --- | --- | --- | --- | --- |
 | Cliente | `estado-servicio` | Estado de la Red | cliente | Local |
-| Cliente | `red-capacidad` | Tráfico de Red | cliente | Local |
+| Cliente | `red-capacidad` | Tráfico de Red | cliente | Generado (`gen_trafico.py`) |
 | Cliente | `capacidades` | Capacidades | cliente | Local |
 | Cliente | `servicios` | Estado de servicios | cliente | Generado (`gen_servicios.py`) |
 | Tecnico | `tecnico-observabilidad` | Tecnico - observabilidad y logs | tecnico | Local |

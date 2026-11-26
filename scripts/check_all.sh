@@ -18,6 +18,7 @@ if (cd docker && docker compose -f docker-compose.yml -f docker-compose.lab.yml 
 echo "== generadores sincronizados"
 python3 scripts/gen_queries.py --check >/dev/null 2>&1 && ok "consultas" || bad "consultas desincronizadas"
 python3 scripts/nav_links.py --check >/dev/null 2>&1 && ok "navegación" || bad "navegación inconsistente"
+python3 scripts/gen_trafico.py --check >/dev/null 2>&1 && ok "dashboard de tráfico" || bad "dashboard de tráfico desactualizado (gen_trafico.py)"
 
 echo "== contexto"
 python3 scripts/digest.py --check >/dev/null 2>&1 && ok "clases + servicios" || bad "contexto inválido"
