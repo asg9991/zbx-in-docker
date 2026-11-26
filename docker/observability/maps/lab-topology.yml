@@ -1,9 +1,9 @@
 # Topologia del mapa de red del laboratorio.
 #
 # `name` debe coincidir con el host en Zabbix; `hostid` es obligatorio porque
-# el filtro por nombre de host falla en Zabbix 7.4.
-# `level` es la columna (0 = izquierda). La posicion se calcula con `layout`,
-# asi que agregar un equipo no obliga a mover nada a mano.
+# el filtro por nombre de host falla en Zabbix 7.4. Se completa con --resolve.
+# `level` es la columna (0 = izquierda). `zones` dibuja bandas de fondo con
+# titulo: from/to son niveles.
 # `icon` es opcional: nombre de un icono de Grafana (img/icons/unicons/).
 
 slug: lab
@@ -12,29 +12,39 @@ title: Mapa de red
 group: Lab/Simulados
 
 layout:
-  node_w: 120        # ancho del nodo
-  node_h: 44         # alto de la caja de texto
-  icon_size: 40      # lado del icono (si el nodo tiene icon)
-  x_gap: 170         # separacion horizontal entre columnas
-  y_gap: 34          # separacion vertical entre nodos de la misma columna
-  origin_x: 20
-  origin_y: 60
-  line_color: "#8fa6c1"
-  line_size: 1.5
+  node_w: 180        # ancho de la tarjeta
+  node_h: 72         # alto: icono+nombre / estado / trafico
+  icon_size: 26
+  x_gap: 240         # separacion horizontal entre niveles
+  y_gap: 24
+  origin_x: 30
+  origin_y: 80
+  zone_pad: 22
+  zone_color: "#111a24"
+  line_color: "#3c5168"
+  line_size: 1.6
+
+zones:
+  - {title: "Internet / Proveedores", from: 0, to: 0, color: "#0e1822"}
+  - {title: "Borde",                  from: 1, to: 1, color: "#12202c"}
+  - {title: "Nucleo",                 from: 2, to: 2, color: "#152634"}
+  - {title: "Acceso",                 from: 3, to: 3, color: "#12202b"}
+  - {title: "Usuarios y servicios",   from: 4, to: 5, color: "#0f1a24"}
 
 nodes:
-  - {name: fw-sim-08,     label: Firewall,   hostid: "10665", level: 0, icon: shield}
-  - {name: router-sim-02, label: Router,     hostid: "10652", level: 1, icon: exchange}
-  - {name: core-sim-05,   label: Core,       hostid: "10660", level: 2, icon: sitemap}
-  - {name: sw-sim-09,     label: Switch,     hostid: "10666", level: 3, icon: exchange}
-  - {name: olt-sim-01,    label: OLT,        hostid: "10651", level: 3, icon: bolt}
-  - {name: ap-sim-04,     label: AP,         hostid: "10654", level: 3, icon: wifi}
-  - {name: server-sim-03, label: Servidor,   hostid: "10653", level: 4, icon: server}
-  - {name: srv-sim-10,    label: Servidor 2, hostid: "10667", level: 4, icon: server}
-  - {name: onu-sim-06,    label: ONU 1,      hostid: "10661", level: 4, icon: plug}
-  - {name: onu-sim-07,    label: ONU 2,      hostid: "10662", level: 4, icon: plug}
-  - {name: pbx-sim-11,    label: PBX,        hostid: "10668", level: 4, icon: monitor}
-  - {name: ups-sim-12,    label: UPS,        hostid: "10669", level: 5, icon: bolt}
+  - {name: fw-sim-08,     label: Firewall,     hostid: "10665", level: 0, icon: shield}
+  - {name: router-sim-02, label: Router,       hostid: "10652", level: 1, icon: exchange}
+  - {name: core-sim-05,   label: Core,         hostid: "10660", level: 2, icon: sitemap}
+  - {name: sw-sim-09,     label: Switch acceso, hostid: "10666", level: 3, icon: exchange}
+  - {name: olt-sim-01,    label: OLT,          hostid: "10651", level: 3, icon: bolt}
+  - {name: ap-sim-04,     label: AP planta baja, hostid: "10654", level: 3, icon: wifi}
+  - {name: ap-sim-13,     label: AP planta alta, level: 3, icon: wifi}
+  - {name: server-sim-03, label: Servidor 1,   hostid: "10653", level: 4, icon: server}
+  - {name: srv-sim-10,    label: Servidor 2,   hostid: "10667", level: 4, icon: server}
+  - {name: onu-sim-06,    label: ONU 1,        hostid: "10661", level: 4, icon: plug}
+  - {name: onu-sim-07,    label: ONU 2,        hostid: "10662", level: 4, icon: plug}
+  - {name: pbx-sim-11,    label: PBX,          hostid: "10668", level: 4, icon: monitor}
+  - {name: ups-sim-12,    label: UPS,          hostid: "10669", level: 5, icon: bolt}
 
 edges:
   - [fw-sim-08, router-sim-02]
@@ -42,6 +52,7 @@ edges:
   - [core-sim-05, sw-sim-09]
   - [core-sim-05, olt-sim-01]
   - [core-sim-05, ap-sim-04]
+  - [core-sim-05, ap-sim-13]
   - [core-sim-05, server-sim-03]
   - [core-sim-05, srv-sim-10]
   - [core-sim-05, pbx-sim-11]

@@ -2,10 +2,15 @@
 """Genera el dashboard de mapa de red (Canvas) desde un topology.yml.
 
 Cada nodo tiene su propia consulta (`estado_host`) con campos de color unicos
-(`c_<i>`), porque Canvas resuelve el campo por nombre recorriendo los frames.
-Asi cada elemento toma SU estado y no el del primero.
+(`c_<i>`), porque Canvas resuelve el campo por nombre recorriendo los frames:
+asi cada elemento toma SU estado y no el del primero. Ademas se consulta el
+trafico de entrada total (`t_<i>`) para mostrarlo en la tarjeta.
 
-Uso: python3 scripts/gen_map.py [topology.yml]
+Layout: columnas por `level` (0 = izquierda), bandas por zona y tarjetas con
+icono, nombre, estado y trafico. Cada nodo enlaza a su detalle (problemas,
+trafico y logs) y al panel de trafico completo.
+
+Uso: python3 scripts/gen_map.py [topology.yml] [--resolve]
 """
 
 import json
@@ -20,8 +25,6 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts/observability"))
 import queries  # noqa: E402
-
-SALIDA = ROOT / "docker/observability/grafana/dashboards/Tecnico/mapa-red.json"
 
 
 API_URL = os.getenv("ZBX_API_URL", "http://127.0.0.1/api_jsonrpc.php")
@@ -57,11 +60,19 @@ def resolver_hostids(nombres) -> dict:
     return {h["host"]: h["hostid"] for h in data["result"]}
 
 
-def generar(topo_path: Path, resolve: bool, otros) -> dict:
+def _texto(nombre: str, pos: dict, config: dict, **extra) -> dict:
+    el = {"type": "text", "name": nombre, "placement": pos, "config": config}
+    el.update(extra)
+    return el
+
+
+def generar(topo_path: Path, resolve: bool) -> dict:
     cfg = yaml.safe_load(topo_path.read_text())
     nodes = cfg["nodes"]
     edges = cfg.get("edges", [])
-    slug = re.sub(r"[^a-z0-9]+", "-", (cfg.get("slug") or cfg.get("name") or topo_path.stem).lower()).strip("-")
+    zones = cfg.get("zones", [])
+    slug = re.sub(r"[^a-z0-9]+", "-",
+                  (cfg.get("slug") or cfg.get("name") or topo_path.stem).lower()).strip("-")
     uid = f"mapa-{slug}"
 
     if resolve:
@@ -75,24 +86,26 @@ def generar(topo_path: Path, resolve: bool, otros) -> dict:
                         sys.exit(f"ERROR: host '{n['name']}' no existe en Zabbix")
 
     layout = cfg.get("layout", {})
-    node_w = int(layout.get("node_w", 140))
-    node_h = int(layout.get("node_h", 44))
-    icon_size = int(layout.get("icon_size", 40))
-    x_gap = int(layout.get("x_gap", 170))
-    y_gap = int(layout.get("y_gap", 34))
-    ox = int(layout.get("origin_x", 20))
-    oy = int(layout.get("origin_y", 60))
-    line_color = layout.get("line_color", "#8fa6c1")
+    node_w = int(layout.get("node_w", 176))
+    node_h = int(layout.get("node_h", 72))
+    icon_size = int(layout.get("icon_size", 26))
+    x_gap = int(layout.get("x_gap", 236))
+    y_gap = int(layout.get("y_gap", 24))
+    ox = int(layout.get("origin_x", 30))
+    oy = int(layout.get("origin_y", 72))
+    pad = int(layout.get("zone_pad", 22))
+    line_color = layout.get("line_color", "#3c5168")
     line_size = float(layout.get("line_size", 1.5))
+    zone_default = layout.get("zone_color", "#111a24")
 
     columnas = {}
     for n in nodes:
         columnas.setdefault(int(n.get("level", 0)), []).append(n)
     filas_max = max(len(v) for v in columnas.values())
+    alto_max = filas_max * (node_h + y_gap) - y_gap
     posiciones = {}
     for nivel, grupo in columnas.items():
         alto_col = len(grupo) * (node_h + y_gap) - y_gap
-        alto_max = filas_max * (node_h + y_gap) - y_gap
         y0 = oy + (alto_max - alto_col) // 2
         for idx, n in enumerate(grupo):
             posiciones[n["name"]] = (ox + nivel * x_gap, y0 + idx * (node_h + y_gap))
@@ -105,6 +118,35 @@ def generar(topo_path: Path, resolve: bool, otros) -> dict:
         salientes.setdefault(src, []).append(dst)
 
     elementos, targets = [], []
+
+    # --- zonas: banda de fondo + titulo ------------------------------------
+    for i, zona in enumerate(zones):
+        desde = int(zona.get("from", 0))
+        hasta = int(zona.get("to", desde))
+        x = ox + desde * x_gap - pad
+        ancho = (hasta - desde) * x_gap + node_w + 2 * pad
+        elementos.append(_texto(
+            f"zone_{i}",
+            {"left": x, "top": oy - 34, "width": ancho, "height": alto_max + 34},
+            {"text": {"mode": "fixed", "fixed": " "}, "size": 1,
+             "align": "center", "valign": "middle"},
+            background={"color": {"fixed": zona.get("color", zone_default)}}))
+        elementos.append(_texto(
+            f"ztitle_{i}",
+            {"left": x + 12, "top": oy - 32, "width": ancho - 24, "height": 20},
+            {"text": {"mode": "fixed", "fixed": zona.get("title", "")},
+             "size": 13, "align": "left", "valign": "middle",
+             "color": {"fixed": "#8aa0b8"}}))
+
+    elementos.append(_texto(
+        "leyenda", {"left": ox, "top": 8, "width": 1400, "height": 20},
+        {"text": {"mode": "fixed",
+                  "fixed": ("Verde = sin problemas · Rojo = con problemas activos · "
+                            "Clic en un equipo = problemas, trafico y logs")},
+         "size": 12, "align": "left", "valign": "middle",
+         "color": {"fixed": "#93a4b8"}}))
+
+    # --- nodos: tarjeta con icono, estado y trafico ------------------------
     for i, node in enumerate(nodes):
         nombre = node["name"]
         x, y = posiciones[nombre]
@@ -112,45 +154,62 @@ def generar(topo_path: Path, resolve: bool, otros) -> dict:
         if not hostid:
             sys.exit(f"ERROR: el nodo {nombre} no tiene hostid (usa --resolve)")
         targets.append(queries.estado_host(hostid, i))
+        targets.append(queries.trafico_host(hostid, i))
+        etiqueta = node.get("label", nombre)
+        enlaces = [
+            {"title": f"Problemas, trafico y logs de {nombre}",
+             "url": f"/d/equipo?var-host={nombre}&var-hostid={hostid}"},
+            {"title": "Panel de trafico completo",
+             "url": "/d/red-capacidad"},
+        ]
+        icono = f"img/icons/unicons/{node['icon']}.svg" if node.get("icon") else None
 
-        if node.get("icon"):
-            nodo_el = {
-                "type": "icon", "name": f"n_{nombre}",
-                "placement": {"left": x + (node_w - icon_size) // 2, "top": y,
-                              "width": icon_size, "height": icon_size},
-                "config": {"path": {"mode": "fixed",
-                                    "fixed": f"img/icons/unicons/{node['icon']}.svg"},
-                           "fill": {"field": f"c_{i}"}},
-                "links": [{"title": f"Problemas de {nombre}",
-                           "url": f"/d/equipo?var-host={nombre}&var-hostid={hostid}"}],
-            }
-            elementos.append(nodo_el)
+        tarjeta = _texto(
+            f"bg_{nombre}",
+            {"left": x, "top": y, "width": node_w, "height": node_h},
+            {"text": {"mode": "fixed", "fixed": " "}, "size": 1,
+             "align": "center", "valign": "middle"},
+            background={"color": {"fixed": "#16202c"}},
+            border={"color": {"fixed": "#2b3a4b"}, "width": 1},
+            links=enlaces)
+        elementos.append(tarjeta)
+
+        if icono:
             elementos.append({
-                "type": "text", "name": f"l_{nombre}",
-                "placement": {"left": x, "top": y + icon_size + 4,
-                              "width": node_w, "height": 20},
-                "config": {"text": {"mode": "fixed", "fixed": node.get("label", nombre)},
-                           "size": 12, "align": "center", "valign": "middle",
-                           "color": {"fixed": "#ffffff"}},
+                "type": "icon", "name": f"ic_{nombre}",
+                "placement": {"left": x + 10, "top": y + 12,
+                              "width": icon_size, "height": icon_size},
+                "config": {"path": {"mode": "fixed", "fixed": icono},
+                           "fill": {"field": f"c_{i}"}},
+                "links": enlaces,
             })
-        else:
-            nodo_el = {
-                "type": "text", "name": f"n_{nombre}",
-                "placement": {"left": x, "top": y, "width": node_w, "height": node_h},
-                "background": {"color": {"field": f"c_{i}"}},
-                "border": {"color": {"fixed": line_color}, "width": 1},
-                "config": {"text": {"mode": "fixed", "fixed": node.get("label", nombre)},
-                           "size": 13, "align": "center", "valign": "middle",
-                           "color": {"fixed": "#ffffff"}},
-                "links": [{"title": f"Problemas de {nombre}",
-                           "url": f"/d/equipo?var-host={nombre}&var-hostid={hostid}"}],
-            }
-            elementos.append(nodo_el)
+
+        elementos.append(_texto(
+            f"nm_{nombre}",
+            {"left": x + 10 + (icon_size + 8 if icono else 0), "top": y + 10,
+             "width": node_w - 20 - (icon_size + 8 if icono else 0), "height": 24},
+            {"text": {"mode": "fixed", "fixed": etiqueta}, "size": 14,
+             "align": "left", "valign": "middle", "color": {"fixed": "#e6edf3"}},
+            links=enlaces))
+        elementos.append(_texto(
+            f"st_{nombre}",
+            {"left": x + 10 + (icon_size + 8 if icono else 0), "top": y + 32,
+             "width": node_w - 20 - (icon_size + 8 if icono else 0), "height": 18},
+            {"text": {"mode": "field", "field": f"s_{i}"}, "size": 11,
+             "align": "left", "valign": "middle", "color": {"fixed": "#9fb3c8"}},
+            links=enlaces))
+        elementos.append(_texto(
+            f"tr_{nombre}",
+            {"left": x + 10, "top": y + node_h - 22, "width": node_w - 20,
+             "height": 18},
+            {"text": {"mode": "field", "field": f"t_{i}"}, "size": 11,
+             "align": "left", "valign": "middle", "color": {"fixed": "#7cc4ff"}},
+            links=enlaces))
 
         if nombre in salientes:
-            nodo_el["connections"] = [
+            tarjeta["connections"] = [
                 {"source": {"x": 1, "y": 0}, "target": {"x": -1, "y": 0},
-                 "targetName": f"n_{dst}", "path": "straight",
+                 "targetName": f"bg_{dst}", "path": "straight",
                  "color": {"fixed": line_color},
                  "size": {"fixed": line_size, "min": 1, "max": 3},
                  "lineStyle": {"fill": "solid"}}
@@ -159,12 +218,12 @@ def generar(topo_path: Path, resolve: bool, otros) -> dict:
 
     canvas = {
         "type": "canvas", "title": cfg.get("title", "Mapa de red"),
-        "description": ("Verde = sin problemas activos. Rojo = tiene problemas "
-                        "(detalle en la tabla de abajo). Cada equipo consulta "
-                        "su propio estado."),
+        "description": ("Verde = sin problemas activos. Rojo = tiene problemas. "
+                        "El trafico es la entrada total del equipo. Cada equipo "
+                        "consulta su propio estado y trafico."),
         "id": 1,
         "datasource": {"type": "yesoreyeram-infinity-datasource", "uid": "zabbix-api"},
-        "gridPos": {"h": 16, "w": 24, "x": 0, "y": 0},
+        "gridPos": {"h": 22, "w": 24, "x": 0, "y": 0},
         "targets": targets,
         "fieldConfig": {"defaults": {}, "overrides": [
             {"matcher": {"id": "byName", "options": f"c_{i}"},
@@ -183,7 +242,7 @@ def generar(topo_path: Path, resolve: bool, otros) -> dict:
     tab = {
         "type": "table", "title": "Problemas de los equipos del mapa", "id": 2,
         "datasource": {"type": "yesoreyeram-infinity-datasource", "uid": "zabbix-api"},
-        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 16},
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 22},
         "targets": [detalle],
         "options": {"cellHeight": "sm", "showHeader": True,
                     "footer": {"countRows": True, "fields": "", "reducer": ["count"], "show": True},
@@ -231,7 +290,7 @@ def generar(topo_path: Path, resolve: bool, otros) -> dict:
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(json.dumps(dash, indent=2, ensure_ascii=False) + "\n")
     return {"uid": uid, "title": dash["title"], "destino": destino,
-            "nodos": len(nodes), "aristas": len(edges)}
+            "nodos": len(nodes), "aristas": len(edges), "zonas": len(zones)}
 
 
 def main() -> int:
@@ -240,17 +299,10 @@ def main() -> int:
     archivos = [Path(a) for a in args] if args else sorted(
         (ROOT / "docker/observability/maps").glob("*.yml"))
 
-    # Primera pasada: nombres de todos los mapas (para enlazarlos entre si).
-    titulos = []
     for f in archivos:
-        cfg = yaml.safe_load(f.read_text())
-        slug = re.sub(r"[^a-z0-9]+", "-", (cfg.get("slug") or cfg.get("name") or f.stem).lower()).strip("-")
-        titulos.append((f"mapa-{slug}", cfg.get("title", f"Mapa {slug}")))
-
-    for f in archivos:
-        r = generar(f, resolve, titulos)
+        r = generar(f, resolve)
         print(f"{r['destino'].relative_to(ROOT)}: {r['nodos']} nodos, "
-              f"{r['aristas']} aristas -> {r['uid']}")
+              f"{r['aristas']} aristas, {r['zonas']} zonas -> {r['uid']}")
     return 0
 
 

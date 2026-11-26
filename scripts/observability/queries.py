@@ -209,3 +209,39 @@ def problemas_de(hostids) -> dict:
     }, "id": 1}
     t["url_options"]["data"] = json.dumps(body)
     return t
+
+
+def trafico_host(hostid: str, idx: int) -> dict:
+    """Entrada total actual de un equipo para la tarjeta del mapa.
+
+    Suma la ultima lectura de todas sus interfaces de entrada. El Canvas solo
+    muestra el texto: la suma se hace en JSONata, no en el navegador.
+    """
+    body = {"jsonrpc": "2.0", "method": "item.get", "params": {
+        "output": ["lastvalue"],
+        "hostids": [hostid],
+        "search": {"key_": "lab.net.if.in["},
+        "limit": 200,
+    }, "id": 1}
+    root = (
+        f'$map([1], function($x){{ {{"t_{idx}": $count(result) = 0 ? "-" : '
+        f'$string($round($sum($map(result, function($v){{$number($v.lastvalue)}})))) '
+        f'& " Mbps"}} }})'
+    )
+    return {
+        "refId": f"tr{idx}",
+        "datasource": {"type": "yesoreyeram-infinity-datasource", "uid": "zabbix-api"},
+        "type": "json",
+        "source": "url",
+        "format": "table",
+        "parser": "backend",
+        "root_selector": root,
+        "filters": [],
+        "url": "http://zabbix-web:8080/api_jsonrpc.php",
+        "url_options": {
+            "method": "POST",
+            "data": json.dumps(body),
+            "headers": [{"key": "Content-Type", "value": "application/json-rpc"}],
+        },
+        "columns": [{"selector": f"t_{idx}", "text": f"t_{idx}", "type": "string"}],
+    }
