@@ -64,8 +64,11 @@ cerrado el alta.
 
 ### 2.4 Cierre
 
-- Confirmar que aparece en `Red y capacidad` (grupo elegido) y en `Salud del
-  monitoreo` sin items sin datos.
+- Confirmar que aparece en `Tráfico de Red` y en `Salud del monitoreo` sin
+  items sin datos. Si el equipo tiene bocas de red, agregarlas al inventario
+  (`docker/observability/trafico/<slug>.yml`): el dashboard se genera de ahí.
+  Tras un alta, el plugin de Zabbix tarda hasta 1 h en ver los items nuevos
+  (cache); reiniciar Grafana lo fuerza.
 - Si es crítico, agregarlo al context pack del cliente (servicio → hosts).
 
 ---
@@ -73,7 +76,8 @@ cerrado el alta.
 ## 3. Host simulado (laboratorio)
 
 1. Agregar el nombre a `SIM_HOSTS` en `scripts/bootstrap_lab_sim.py`.
-2. Agregar sus métricas en `docker/simulator/scenarios.yml`
+2. Agregar sus métricas en `docker/simulator/scenarios.yml` y sus bocas en
+   `docker/observability/trafico/lab.yml` (o dejarlo sin tráfico).
    (`devices.<host>.metrics`) y, si manda logs, en `syslog.devices`.
 3. Correr el bootstrap y reiniciar el simulador:
 

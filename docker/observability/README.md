@@ -128,7 +128,8 @@ El token es de solo lectura (mismo usuario y rol) y no se versiona.
 | --- | --- | --- |
 | **Cliente** → *Estado del servicio* | Cliente y gerencia | Problemas graves, avisos y equipos caídos; tabla de problemas con antigüedad; eventos por gravedad (24 h) y últimos avisos. Sin selector de tiempo |
 | **Tecnico** → *Tecnico - observabilidad y logs* | Técnicos | Logs completos, métricas por host de Zabbix, catálogo de consultas para Explore |
-| **Cliente** → *Red y capacidad* | Cliente | Tráfico por equipo, CPU, memoria y disco con gauges |
+| **Cliente** → *Tráfico de Red* | Cliente | Un panel por enlace real: proveedores, núcleo, bocas del switch, PON, radios WiFi y servidores. In/out con umbrales sobre la capacidad contratada |
+| **Cliente** → *Capacidades* | Cliente | Gauges de CPU, memoria y disco por equipo |
 | **Tecnico** → *Problemas* | Técnicos | Tablas separadas por gravedad (Alta/Desastre y Media/Aviso) |
 | **Tecnico** → *Eventos de red* | Técnicos | Logs filtrados por severidad |
 | **Tecnico** → *Mapa de red* | Técnicos | Uno o más mapas generados desde `maps/*.yml`, con iconos y color por estado (ver `docs/mapas-red.md`) |
@@ -136,7 +137,7 @@ El token es de solo lectura (mismo usuario y rol) y no se versiona.
 | **Cliente** → *Estado de servicios* | Cliente | Un panel por servicio crítico: OK / Degradado / Crítico. Un problema sin clase conocida nunca deja el servicio en verde si su severidad es Alta o superior |
 | **Cliente** → *Capacidades* | Cliente | Gauges de disco, CPU y memoria por grupo de equipos |
 | **Tecnico** → *Mapa - núcleo y servidores* | Técnicos | Segundo mapa del mismo sitio (mismo generador) |
-| **Tecnico** → *Equipo* | Drill-down | Problemas y logs de un equipo (se llega desde el mapa) |
+| **Tecnico** → *Equipo* | Drill-down | Problemas, tráfico por interfaz y logs de un equipo (se llega desde el mapa) |
 
 El nivel de servicio no nombra componentes ni consultas: son tres semáforos,
 una lista de problemas en lenguaje llano y una tendencia. Lo avanzado está
@@ -180,6 +181,23 @@ python3 scripts/nav_links.py          # aplica
 python3 scripts/nav_links.py --check  # verifica
 ```
 
+## Inventario de red (tráfico por boca)
+
+`docker/observability/trafico/<slug>.yml` es la fuente única de los enlaces:
+nombre de la boca, capacidad, rol, tráfico base y ventana de saturación.
+
+- `scripts/gen_trafico.py` genera el dashboard (un panel por enlace). `--check`
+  está en `check_all.sh`.
+- El simulador (`docker/simulator/sender.py`) lee el mismo archivo y publica
+  los items por LLD: `lab.if.discovery`, `lab.wifi.discovery` y
+  `lab.pon.discovery` (ver `templates/template_lab_simulado.yaml`).
+- Agregar un equipo o una boca: editar el inventario, reimportar el template
+  (`scripts/bootstrap_lab_sim.py`), reiniciar el simulador y **reiniciar
+  Grafana** (o esperar 1 h): el plugin de Zabbix cachea el catálogo de items
+  (`cacheTTL: 1h`) y, si no, los items nuevos no aparecen en los paneles.
+- En un cliente real el inventario se completa con lo que existe; el simulador
+  no se usa.
+
 ## Set de dashboards por cliente
 
 Los dashboards son **archivos**: el repo del cliente incluye solo los que
@@ -189,7 +207,7 @@ aplican y ese es su set. No hay dashboards "ocultos por permisos".
   `nav` + `cliente`, `tecnico` o `mapa`.
 - Un cliente sin mapas: no incluye `maps/*.yml` ni los `mapa-*.json`.
 - Un cliente sin servicios de negocio definidos: no incluye `servicios.yml`.
-- Los generadores son por sitio (`gen_map.py`, `gen_servicios.py`); el resto de
-  los dashboards es genérico.
+- Los generadores son por sitio (`gen_map.py`, `gen_trafico.py`,
+  `gen_servicios.py`); el resto de los dashboards es genérico.
 
 Verificación: `bash scripts/check_all.sh` recorre los dashboards presentes.

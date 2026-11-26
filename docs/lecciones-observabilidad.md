@@ -242,3 +242,22 @@ menús para poder salir.
   menú único (no los agrega al lado: si no, quedan los viejos y la barra vuelve
   a llenarse). Idempotente, con `--check` para CI. El generador de mapas lo
   emite también.
+
+## Tráfico por boca y mapas (2026-11-26)
+
+- **El plugin de Zabbix cachea el catálogo de items 1 h** (`cacheTTL: 1h` en el
+  datasource). Después de un alta o de un LLD nuevo, los paneles no ven los
+  items hasta reiniciar Grafana o esperar. No es un problema de la query.
+- `group.filter: ""` no significa "todos": devuelve **cero series**. Para un
+  drill-down sin variable de grupo, usar `/.*/` y acotar por host.
+- `host.filter` / `item.filter` son regex **entre barras**: `/^core-sim-05$/`,
+  `/^Trafico entrada Te1\/1\/2 \(Mbps\)$/`. Las barras y paréntesis del nombre
+  del item se escapan.
+- Un item por boca se hace con **LLD trapper** (`lab.if.discovery`), no a mano:
+  el template queda chico y el inventario manda. `configuration.import` necesita
+  `discoveryRules` en `rules` o ignora las reglas y sus prototipos.
+- Canvas: un texto puede tomar su valor de un campo (`text.mode: field`) y los
+  data links van por elemento, sin override. Eso permite tarjetas con estado y
+  tráfico en vivo.
+- Los mapas suman el tráfico en JSONata (`$sum` sobre `item.get`) y no en el
+  navegador: el Canvas solo dibuja texto.

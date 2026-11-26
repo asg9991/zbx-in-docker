@@ -65,15 +65,22 @@ title: Mapa - Norte
 folder: Tecnico
 
 layout:
-  node_w: 120
-  node_h: 44
-  icon_size: 40
-  x_gap: 170
-  y_gap: 34
-  origin_x: 20
-  origin_y: 60
-  line_color: "#8fa6c1"
-  line_size: 1.5
+  node_w: 180        # ancho de la tarjeta
+  node_h: 72         # alto: icono+nombre / estado / trafico
+  icon_size: 26
+  x_gap: 240
+  y_gap: 24
+  origin_x: 30
+  origin_y: 80
+  zone_pad: 22
+  line_color: "#3c5168"
+  line_size: 1.6
+
+# Bandas de fondo con titulo. from/to son niveles (columnas).
+zones:
+  - {title: "Internet / Proveedores", from: 0, to: 0, color: "#0e1822"}
+  - {title: "Borde",                  from: 1, to: 1, color: "#12202c"}
+  - {title: "Nucleo",                 from: 2, to: 2, color: "#152634"}
 
 nodes:
   - {name: FW-NORTE, label: Firewall, level: 0, icon: shield}
@@ -90,23 +97,34 @@ edges:
 | Campo | Efecto |
 | --- | --- |
 | `level` | columna (0 = izquierda). El generador centra cada columna |
-| `icon` | icono de Grafana; si se omite, caja de texto |
+| `icon` | icono de Grafana; si se omite, la tarjeta queda sin icono |
+| `zones` | bandas de fondo con título; `from`/`to` son niveles |
 | `x_gap` / `y_gap` | separación horizontal / vertical |
-| `node_w` / `node_h` | tamaño de la caja (sin icono) |
+| `node_w` / `node_h` | tamaño de la tarjeta |
 | `icon_size` | lado del icono |
+| `zone_pad` | margen de la banda respecto de los nodos |
 | `origin_x` / `origin_y` | origen del dibujo |
 | `line_color` / `line_size` | estilo de las conexiones |
 
+La tarjeta muestra **nombre, estado** (`OK` / `N problemas`) y el **tráfico de
+entrada total** del equipo (suma de sus bocas). El color del icono es el estado:
+verde sin problemas, rojo con problemas activos. Un equipo sin interfaces de
+tráfico muestra `-`.
+
 ---
 
-## 2bis. Drill-down: del nodo al problema
+## 2bis. Drill-down: del nodo al problema y al tráfico
 
-Cada nodo del mapa abre **`/d/equipo?var-host=<host>&var-hostid=<hostid>`**, un
-dashboard por equipo con:
+Cada nodo ofrece **dos** enlaces:
 
-- contador de problemas activos,
-- tabla de problemas del equipo (Problema, Gravedad, Antigüedad),
-- logs de ese equipo (`{job="syslog", host="$host"}`).
+1. **`/d/equipo?var-host=<host>&var-hostid=<hostid>`** — el detalle del equipo:
+   contador y tabla de problemas, **tráfico por interfaz** (entrada/salida y
+   utilización) y logs de ese equipo (`{job="syslog", host="$host"}`).
+2. **`/d/red-capacidad`** — el panel de tráfico completo del sitio, con un panel
+   por enlace.
+
+Para equipos sin métricas de tráfico (UPS) el segundo enlace sirve igual: el
+primero ya lleva a sus problemas y logs.
 
 Infinity **interpola variables dentro del body** (`src/interpolate.ts`), por eso
 `problem.get` recibe `"hostids": ["${hostid}"]` y Grafana lo reemplaza con el
@@ -146,7 +164,9 @@ python3 scripts/gen_map.py --resolve docker/observability/maps/cliente-norte.yml
 ```
 
 Requiere `ZBX_API_TOKEN` (en `docker/.env` o en el entorno) y `ZBX_API_URL`
-(default `http://127.0.0.1/api_jsonrpc.php`, la API detrás de nginx).
+(default `http://127.0.0.1/api_jsonrpc.php`, la API detrás de nginx). `--resolve`
+solo completa los nodos que no tienen `hostid` en el archivo: agregar un equipo
+al mapa es agregar la línea y volver a correr el generador.
 
 ---
 

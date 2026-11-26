@@ -474,10 +474,13 @@ Regla: todo número que diga "revisar" tiene que llevar a donde se revisa.
 Los KPIs ahora muestran el **número** con color, no la palabra: "5" en rojo dice
 más que "Revisar".
 
-Dashboard nuevo **Cliente → Red y capacidad** (`/d/red-capacidad`): tráfico
-entrada/salida por equipo y gauges de disco, CPU y memoria. Tiene un selector
-de grupo de equipos (default `Lab/Simulados` en el lab; por sitio se fija al
-grupo del cliente).
+Dashboard **Cliente → Tráfico de Red** (`/d/red-capacidad`): un panel por enlace
+real, agrupado por proveedores, núcleo, acceso, servidores y PON/WiFi. Cada
+panel muestra entrada/salida con umbrales sobre la capacidad contratada; arriba
+van los KPIs de proveedores, clientes WiFi y ONUs. Se genera desde
+`docker/observability/trafico/<slug>.yml` (`scripts/gen_trafico.py`), que es el
+mismo inventario que alimenta al simulador. Las capacidades (CPU, memoria,
+disco) viven en el dashboard **Capacidades**.
 
 ---
 
@@ -564,7 +567,9 @@ dashboard por archivo con `uid = mapa-<slug>` y los enlaza entre sí. El insumo
 es un prompt con el orden por niveles (ver `docs/mapas-red.md`), y los `hostid`
 se resuelven contra la API con `--resolve`.
 
-Demo en el lab: `mapa-lab` (12 nodos) y `mapa-lab-core` (5 nodos).
+Demo en el lab: `mapa-lab` (13 nodos, 5 zonas) y `mapa-lab-core` (5 nodos).
+Cada tarjeta muestra estado y tráfico de entrada; el clic abre el detalle del
+equipo (problemas, tráfico y logs) o el panel de tráfico completo.
 
 ### Renombres y set por cliente (2026-11-23)
 
