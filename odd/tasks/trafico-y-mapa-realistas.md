@@ -9,7 +9,7 @@ Branch: `develop`. Delivery: `ask-on-risk`. Runner: `bash scripts/check_all.sh`
 
 ### S1 — Tráfico por equipo (palabras del usuario)
 > Mejorar la vista de "Trafico de red". Se ve todo junto, visualmente es algo
-> pobre. En los clientes que usan zabbix como Sitio-D y Sitio-A hay graficos de
+> pobre. En clientes que usan Zabbix hay graficos de
 > proveedores, olt, bocas de los routers y switches, aps, etc. Necesito que se
 > vean diferentes equipos y sus graficos
 
@@ -32,7 +32,7 @@ ofrece link a su detalle (tráfico + logs) y al dashboard de tráfico.
 radios 2.4/5 GHz. Aprobado por el usuario: "El tamaño propuesto esta perfecto".
 
 ### S4 — Repo genérico sin datos de cliente
-`Sitio-D` y `Sitio-A` se mencionan solo como referencia del usuario: no aparecen
+Los nombres de cliente se mencionan solo como referencia del usuario: no aparecen
 en ningún artefacto. Proveedores = "Proveedor A/B", sin IPs ni hostnames reales.
 
 ### S5 — Determinismo y no regresión
@@ -57,11 +57,11 @@ dashboard y el simulador. No hay dos listas de interfaces.
 
 ## Log
 
-### L1 — Pedido original (verbatim)
+### L1 — Pedido original (verbatim, nombres de cliente reemplazados)
 > Buenas de nuevo, Quiero mejorar el laboratorio local de zbx-in-docker, hacerlo
 > que se vea mas acorde a la realidad. Por ejemplo:
 > + Mejorar la vista de "Trafico de red". Se ve todo junto, visualmente es algo
-> pobre. En los clientes que usan zabbix como Sitio-D y Sitio-A hay graficos de
+> pobre. En clientes que usan Zabbix hay graficos de
 > proveedores, olt, bocas de los routers y switches, aps, etc. Necesito que se
 > vean diferentes equipos y sus graficos
 > + Investiga como mejorar el mapa tambien para que se vea mas impactante y no

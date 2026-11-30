@@ -60,7 +60,7 @@ logs, SNMP/LLD) y provisionar datasources y dashboards como código. Su
 ### Qué es un sitio
 
 Un **sitio** es una instalación de un cliente: un servidor, un stack y su
-propio repositorio privado (Sitio-A, Sitio-B, Sitio-C, …). Hay **un despliegue por
+propio repositorio privado (uno por cliente). Hay **un despliegue por
 sitio** y la etiqueta `site` de Loki identifica a ese despliegue, no a una
 zona dentro de un cliente. La agregación de varios clientes en un colector
 compartido **no está decidida** y queda fuera de esta etapa (§3).
@@ -272,6 +272,14 @@ Reglas:
   decisión propia.
 - Ampliar RAM o disco para habilitar el perfil completo es una decisión del
   cliente, no un supuesto.
+
+Implementación del presupuesto: cada servicio de observabilidad corre con un
+`mem_limit` propio (`GRAFANA_MEM_LIMIT`, `LOKI_MEM_LIMIT`, `ALLOY_MEM_LIMIT`,
+`RSYSLOG_MEM_LIMIT`, `RSYSLOG_RETENTION_MEM_LIMIT`) y Loki con `GOMEMLIMIT` por
+debajo del tope. Si un componente se excede, el OOM killer lo mata y reinicia;
+Zabbix, en el mismo servidor pero fuera de ese compose, no se ve afectado.
+Medido en el lab (idle): Grafana ~400 MB, Loki ~80 MB, Alloy ~95 MB, rsyslog ~2 MB.
+Detalle operativo en `docs/mantenimiento-observabilidad.md` §6.
 
 ### D9 — Dos niveles de presentación: cliente y técnico
 

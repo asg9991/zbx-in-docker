@@ -126,3 +126,43 @@ Reglas:
 
 La prueba de restauración se hace en el lab: borrar la DB de Grafana, levantar y
 confirmar que dashboards/datasources vuelven del repositorio.
+
+## 6. Límites de memoria por contenedor
+
+Cada servicio de observabilidad tiene un tope (`mem_limit`) porque comparte
+servidor con Zabbix: si un pico de logs se come la memoria, el kernel mata el
+contenedor **de observabilidad**, no a Zabbix.
+
+| Servicio | Variable | Default | Medido en lab (idle) |
+| --- | --- | --- | --- |
+| Grafana | `GRAFANA_MEM_LIMIT` | 768m | ~400 MB |
+| Loki | `LOKI_MEM_LIMIT` | 512m | ~80 MB |
+| Alloy | `ALLOY_MEM_LIMIT` | 256m | ~95 MB |
+| rsyslog | `RSYSLOG_MEM_LIMIT` | 128m | ~2 MB |
+| rsyslog-retention | `RSYSLOG_RETENTION_MEM_LIMIT` | 64m | ~2 MB |
+
+Loki lleva además `GOMEMLIMIT=400MiB`, **por debajo** de su `mem_limit`: el GC
+de Go se autolimita y evita que el OOM killer lo mate en medio de una
+compactación. Si se sube `LOKI_MEM_LIMIT`, subir `LOKI_GOMEMLIMIT` en la misma
+proporción (≈80 %).
+
+Qué pasa si se pasa del tope:
+
+1. El kernel mata el contenedor (`OOMKilled`).
+2. `restart: unless-stopped` lo levanta.
+3. Loki se recupera del WAL; rsyslog sigue escribiendo a disco; Grafana vuelve
+   a leer el mismo datasource.
+
+Cómo revisar:
+
+```bash
+docker inspect -f '{{.Name}} OOM={{.State.OOMKilled}}' \
+  zbx-loki zbx-grafana zbx-alloy zbx-rsyslog
+docker stats --no-stream --format '{{.Name}}\t{{.MemUsage}}'
+```
+
+Si aparece `OOM=true`, el tope está por debajo del uso real: subirlo en el
+`.env` del sitio y registrar el número. No se sube "por las dudas": el tope
+existe para proteger a Zabbix. `scripts/check_all.sh` falla si algún servicio
+queda sin `mem_limit`.
+

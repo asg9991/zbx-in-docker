@@ -74,7 +74,7 @@
           "mode": 0,
           "resultFormat": "time_series",
           "group": {
-            "filter": "$grupo"
+            "filter": "/.*/"
           },
           "host": {
             "filter": "/.*/"
@@ -190,7 +190,7 @@
           "mode": 0,
           "resultFormat": "time_series",
           "group": {
-            "filter": "$grupo"
+            "filter": "/.*/"
           },
           "host": {
             "filter": "/.*/"
@@ -306,7 +306,7 @@
           "mode": 0,
           "resultFormat": "time_series",
           "group": {
-            "filter": "$grupo"
+            "filter": "/.*/"
           },
           "host": {
             "filter": "/.*/"
@@ -405,29 +405,7 @@
     "capacidad"
   ],
   "templating": {
-    "list": [
-      {
-        "current": {
-          "selected": true,
-          "text": "Lab/Simulados",
-          "value": "Lab/Simulados"
-        },
-        "datasource": {
-          "type": "alexanderzobnin-zabbix-datasource",
-          "uid": "zabbix"
-        },
-        "hide": 0,
-        "includeAll": false,
-        "label": "Grupo de equipos",
-        "multi": false,
-        "name": "grupo",
-        "options": [],
-        "query": "*",
-        "refresh": 1,
-        "regex": "",
-        "type": "query"
-      }
-    ]
+    "list": []
   },
   "time": {
     "from": "now-24h",

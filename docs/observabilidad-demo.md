@@ -182,7 +182,7 @@ de aceptación; nada se marca hecho sin observarlo funcionando.
 
 | ID | Tarea | Aceptación |
 | --- | --- | --- |
-| D21 | Onboarding por sitio: habilitar syslog en equipos, firewall, perfil de recursos | Checklist ejecutado en un sitio |
+| D21 | Onboarding por sitio: habilitar syslog en equipos, firewall, perfil de recursos | **hecho (runbook)**: `alta-observabilidad-sitio.md`; falta ejecutarlo en un sitio |
 | D22 | Respaldo y restauración de Loki y Grafana | Restauración probada, no solo escrita |
 | D23 | Runbook de operación del stack | Qué hacer si cae Loki, Alloy, rsyslog o Grafana |
 | D24 | Criterio de aceptación 9 del ADR: corte de 15 minutos con tráfico continuo | Cero pérdida verificada |

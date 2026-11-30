@@ -221,7 +221,10 @@ def fila(titulo: str, pid: int, y: int) -> dict:
 
 
 def generar(inv: dict) -> dict:
-    grupo = inv.get("group", "Lab/Simulados")
+    # /.*/ = todos los grupos del Zabbix del sitio. Asi el dashboard no
+    # lleva el nombre de un grupo (dato de sitio) y funciona en lab y en
+    # cualquier cliente sin regenerar. El plugin no acepta grupo vacio.
+    grupo = "/.*/"
     devices = inv["devices"]
     paneles = []
     pid = 1

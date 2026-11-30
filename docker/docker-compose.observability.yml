@@ -24,6 +24,9 @@ services:
     image: rsyslog/rsyslog:2026-10
     container_name: zbx-rsyslog
     restart: unless-stopped
+    # Tope de memoria: si se pasa, el kernel mata el contenedor y
+    # restart lo levanta. Protege a Zabbix de un pico de logs.
+    mem_limit: ${RSYSLOG_MEM_LIMIT:-128m}
 
     environment:
       TZ: ${TZ}
@@ -67,6 +70,9 @@ services:
     image: alpine:3.22
     container_name: zbx-rsyslog-retention
     restart: unless-stopped
+    # Tope de memoria: si se pasa, el kernel mata el contenedor y
+    # restart lo levanta. Protege a Zabbix de un pico de logs.
+    mem_limit: ${RSYSLOG_RETENTION_MEM_LIMIT:-64m}
 
     # Sin red: solo toca el volumen del buffer.
     network_mode: "none"
@@ -98,6 +104,9 @@ services:
     image: grafana/loki:3.7.10
     container_name: zbx-loki
     restart: unless-stopped
+    # Tope de memoria: si se pasa, el kernel mata el contenedor y
+    # restart lo levanta. Protege a Zabbix de un pico de logs.
+    mem_limit: ${LOKI_MEM_LIMIT:-512m}
 
     command:
       - -config.file=/etc/loki/loki-config.yml
@@ -107,6 +116,9 @@ services:
       LOKI_RETENTION: ${LOKI_RETENTION:-168h}
       LOKI_INGESTION_RATE_MB: ${LOKI_INGESTION_RATE_MB:-4}
       LOKI_INGESTION_BURST_MB: ${LOKI_INGESTION_BURST_MB:-8}
+      # Debe quedar por debajo de LOKI_MEM_LIMIT: el GC de Go se
+      # autolimita con este valor y evita que el OOM killer lo mate.
+      GOMEMLIMIT: ${LOKI_GOMEMLIMIT:-400MiB}
       # Atraso maximo que Loki acepta al recuperarse (sintaxis de Loki).
       LOKI_MAX_BACKLOG: ${LOKI_MAX_BACKLOG:-192h}
 
@@ -135,6 +147,9 @@ services:
     image: grafana/alloy:v1.22.0
     container_name: zbx-alloy
     restart: unless-stopped
+    # Tope de memoria: si se pasa, el kernel mata el contenedor y
+    # restart lo levanta. Protege a Zabbix de un pico de logs.
+    mem_limit: ${ALLOY_MEM_LIMIT:-256m}
 
     command:
       - run
@@ -193,6 +208,9 @@ services:
 
     container_name: zbx-grafana
     restart: unless-stopped
+    # Tope de memoria: si se pasa, el kernel mata el contenedor y
+    # restart lo levanta. Protege a Zabbix de un pico de logs.
+    mem_limit: ${GRAFANA_MEM_LIMIT:-768m}
 
     environment:
       GF_SECURITY_ADMIN_USER: ${GF_ADMIN_USER:-admin}

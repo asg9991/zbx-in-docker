@@ -11,12 +11,13 @@
 # - saturation: ventana ciclica donde el enlace se satura (x factor)
 # - errors: la boca tambien emite errores por minuto
 # - band/clients: solo radios WiFi; onus: solo PON
+#
+# El filtro de grupo no va aca: el dashboard usa /.*/ (todos los grupos).
 
 slug: lab
 title: Trafico de Red
 folder: Cliente
 uid: red-capacidad
-group: Lab/Simulados
 
 devices:
 

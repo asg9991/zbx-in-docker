@@ -19,7 +19,7 @@ volver a investigarlas. Se actualiza a medida que aparecen.
 
 | Síntoma | Causa | Solución |
 | --- | --- | --- |
-| Query con "todos los hosts" devuelve vacío | No acepta grupo vacío ni `*` | `group: {filter: "<grupo exacto>"}` + `host: {filter: "/.*/"}` |
+| Query con "todos los hosts" devuelve vacío | No acepta grupo vacío ni `*` | `group: {filter: "/.*/"}` (regex = todos los grupos) + `host: {filter: "/.*/"}`. Un grupo concreto también sirve, pero mete un dato de sitio en el dashboard |
 | Columnas de problemas en inglés | El plugin no tiene i18n | Datasource `Zabbix API` (Infinity) + tabla propia |
 | "non-metrics queries are not supported" | `queryType` de problemas no pasa por `/api/ds/query` | Solo el panel del plugin las resuelve; para tablas usar la API |
 
@@ -261,3 +261,6 @@ menús para poder salir.
   tráfico en vivo.
 - Los mapas suman el tráfico en JSONata (`$sum` sobre `item.get`) y no en el
   navegador: el Canvas solo dibuja texto.
+| Dashboard de cliente "sin datos" tras copiar paneles | Los paneles usan `$grupo` y la variable no vino en la copia | Copiar la variable, o mejor: no usar variables en la vista cliente (ADR D9) y filtrar por grupo `"/.*/"` |
+| El plugin Zabbix no acepta grupo vacío ni `*` | `group.filter: ""` devuelve 0 series y `[]` da error 400 | Usar regex: `{"filter": "/.*/"}` = todos los grupos del sitio. Verificado con control negativo (`/^Zzz/` → 0 series). Así el dashboard no lleva nombre de grupo |
+| Un pico de logs deja sin memoria al servidor | Observabilidad y Zabbix comparten host y no había topes | `mem_limit` por servicio + `GOMEMLIMIT` en Loki por debajo del tope; el OOM mata al contenedor de observabilidad, no a Zabbix |

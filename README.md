@@ -126,6 +126,7 @@ La documentación técnica se encuentra en el directorio `docs`.
   Alloy y receptor syslog (ADR 0001)
 - **Plan de dashboards para clientes:** `observabilidad-demo.md` — análisis,
   catálogo de dashboards y tareas
+- **Alta de observabilidad en un sitio:** `alta-observabilidad-sitio.md` — perfil de recursos, firewall, syslog, verificación y medición de 48 h
 - **Alta de hosts y métricas:** `agregar-host.md` — procedimiento y verificaciones
 - **Bitácora técnica:** `lecciones-observabilidad.md` — síntoma, causa y solución por componente
 - **Mantenimiento:** `mantenimiento-observabilidad.md` — versiones, riesgos, backups y qué es Infinity

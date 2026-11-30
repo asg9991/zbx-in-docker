@@ -20,6 +20,49 @@ python3 scripts/gen_queries.py --check >/dev/null 2>&1 && ok "consultas" || bad 
 python3 scripts/nav_links.py --check >/dev/null 2>&1 && ok "navegación" || bad "navegación inconsistente"
 python3 scripts/gen_trafico.py --check >/dev/null 2>&1 && ok "dashboard de tráfico" || bad "dashboard de tráfico desactualizado (gen_trafico.py)"
 
+echo "== límites de memoria"
+if (cd docker && docker compose -f docker-compose.yml -f docker-compose.lab.yml \
+     -f docker-compose.observability.yml --profile lab --profile observability \
+     config --format json 2>/dev/null) | python3 -c '
+import json, sys
+svc = json.load(sys.stdin)["services"]
+faltan = [n for n in ("rsyslog", "rsyslog-retention", "loki", "alloy", "grafana")
+          if not svc.get(n, {}).get("mem_limit")]
+sys.exit(1 if faltan else 0)'; then
+  ok "todos los servicios de observabilidad tienen mem_limit"
+else
+  bad "algún servicio de observabilidad sin mem_limit (protege a Zabbix de un pico)"
+fi
+
+echo "== higiene de dashboards"
+# Los dashboards de cliente no llevan valores de sitio (ni variables): el grupo
+# se resuelve con /.*/ (todos los grupos del Zabbix del sitio). Así el genérico
+# sirve tal cual en lab y en cualquier cliente. Ver docs/alta-observabilidad-sitio.md
+# Falla cerrado: si el directorio no existe o no se puede leer, es FALLA.
+if python3 - <<'PY_HIG'
+import pathlib, re, sys
+d = pathlib.Path("docker/observability/grafana/dashboards/Cliente")
+if not d.is_dir():
+    sys.exit(2)
+prohibido = re.compile(r"\$grupo|Lab/Simulados|172\.28\.")
+for f in sorted(d.glob("*.json")):
+    if prohibido.search(f.read_text()):
+        print(f.name)
+        sys.exit(1)
+PY_HIG
+then
+  ok "sin valores de sitio en dashboards de cliente"
+else
+  bad "dashboards de cliente con valores de sitio o variables (usar group /.*/)"
+fi
+
+echo "== pruebas estáticas"
+if python3 -m unittest tests.test_observabilidad >/tmp/check_tests.txt 2>&1; then
+  ok "$(grep -oE 'Ran [0-9]+ tests?' /tmp/check_tests.txt) (tests/test_observabilidad.py)"
+else
+  bad "pruebas estáticas (ver python3 -m unittest tests.test_observabilidad -v)"
+fi
+
 echo "== contexto"
 python3 scripts/digest.py --check >/dev/null 2>&1 && ok "clases + servicios" || bad "contexto inválido"
 
