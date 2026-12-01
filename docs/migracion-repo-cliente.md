@@ -154,3 +154,48 @@ cd zbx-in-docker/docker && docker compose up -d
 - **La PII en el repo público viejo**: se elimina recién cuando se borra ese
   repo en GitHub.
 - **Rotación de credenciales**: no aplica (no se filtraron credenciales).
+
+## 7. Contrato de capas (lo que evita perder particularidades)
+
+El repo del cliente **no es independiente**: es el genérico + una capa. La
+regla está en `ops/docs/repos-clientes.md` y se sostiene sola:
+
+| Capa | Vive en | Cómo cambia |
+| --- | --- | --- |
+| Genérico (código, docs, plantillas, defaults) | repo público | merge desde `upstream/main` |
+| Particularidades del sitio | `client/` | commit propio del cliente |
+| Valores por sitio | `docker/.env` | no versionado |
+| Datos que cambian por equipo | inventarios de `docker/observability/*.yml` | `client/` o el repo del sitio |
+
+Regla única: **si el sitio necesita algo distinto en un archivo genérico, se
+parametriza en el genérico** (variable, `.env`, inventario o `client/`). Copiar
+la variante en el archivo genérico del cliente es lo que rompe el merge.
+
+### Gate de deriva (antes de cada merge)
+
+```bash
+git fetch upstream
+bash scripts/revisar_drift.sh        # usa upstream/main
+```
+
+- `ok: solo difiere client/` → merge limpio.
+- `FALLA: N archivos fuera de client/` → **no mergear todavía**: esa diferencia
+  es una parametrización faltante. Se corrige en el genérico, se mergea el
+  genérico y recién después se resuelve el sitio.
+
+El gate también informa cuántos commits está atrás el cliente, para decidir la
+ventana de actualización.
+
+### Después de sanitizar (cambio de SHAs)
+
+La reescritura cambia todos los hashes, así que la ascendencia con
+`upstream/main` se reconstruye con un merge real, una sola vez:
+
+```bash
+git fetch upstream
+git merge upstream/main --no-edit     # debe ser limpio: solo trae el genérico
+bash scripts/revisar_drift.sh
+```
+
+Si ese merge trae conflictos fuera de `client/`, no se resuelven a mano: es la
+misma señal de deriva del punto anterior.
