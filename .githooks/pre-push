@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Gate de seguridad antes de publicar. Se instala con scripts/instalar_hooks.sh.
+set -uo pipefail
+
+if [ -d client ]; then
+  bash scripts/revisar_drift.sh
+  rc=$?
+  [ "$rc" -eq 2 ] && { echo "pre-push: sin upstream configurado, no se verifica deriva"; exit 0; }
+  exit "$rc"
+fi
+
+python3 scripts/auditar_pii_repo.py

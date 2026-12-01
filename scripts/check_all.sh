@@ -10,6 +10,24 @@ fail=0
 ok()   { printf "  ok   %s\n" "$1"; }
 bad()  { printf "  FALLA %s\n" "$1"; fail=1; }
 
+echo "== higiene del checkout"
+if [ -d client ]; then
+  # Checkout de cliente: lo único que puede diferir del genérico es client/.
+  bash scripts/revisar_drift.sh >/tmp/check_drift.txt 2>&1
+  case $? in
+    0) ok "$(grep -m1 'commits detrás' /tmp/check_drift.txt | sed 's/^ *//')" ;;
+    1) bad "deriva fuera de client/ (ver scripts/revisar_drift.sh)" ;;
+    2) ok "sin upstream configurado: deriva no verificada" ;;
+  esac
+else
+  # Repo público: el historial no debe contener datos de cliente.
+  if python3 scripts/auditar_pii_repo.py >/tmp/check_pii.txt 2>&1; then
+    ok "sin datos de cliente en el historial"
+  else
+    bad "datos de cliente en el historial (ver scripts/auditar_pii_repo.py)"
+  fi
+fi
+
 echo "== compose"
 if (cd docker && docker compose -f docker-compose.yml -f docker-compose.lab.yml \
      -f docker-compose.observability.yml --profile lab --profile observability \
