@@ -355,6 +355,41 @@ class TestVlanMapper(unittest.TestCase):
         self.assertIsNone(ppp["dedicated"], "sin walk de colas no hay mapa")
         self.assertEqual(len(vlans), 9, "el lado VLAN no se toca")
 
+    def test_zero_sessions_publishes_empty_dedicated_map(self):
+        """Nodo sin sesiones PPP ni colas: mapa vacio para que la LLD limpie.
+
+        Si el nodo no termina PPPoE igual tiene que publicar el master de la
+        LLD de dedicados; si no, la LLD no corre y el lifetime no borra los
+        objetos de sesiones que ya no existen.
+        """
+        published = []
+
+        def spy(zabbix_config, host, key, payload):
+            published.append((key, payload))
+            return True, "sent: 1"
+
+        ifdescr = 'iso.3.6.1.2.1.2.2.1.2.107 "PUBLICA"\n'
+
+        def walker(ip, community, oid, **kwargs):
+            assert oid == "1.3.6.1.2.1.2.2.1.2", oid
+            return ifdescr
+
+        def empty_ppp_walker(ip, community, oid, **kwargs):
+            return ""
+
+        original = vlan_mapper.publish
+        vlan_mapper.publish = spy
+        try:
+            code = vlan_mapper.run(self.config, walker=walker,
+                                   ppp_walker=empty_ppp_walker)
+        finally:
+            vlan_mapper.publish = original
+        self.assertEqual(code, 0)
+        self.assertEqual([key for key, _payload in published],
+                         ["mikrotik.ppp.active.count", "net.ppp.map"])
+        self.assertEqual(published[1][1], "[]",
+                         "sin sesiones el mapa de dedicados queda vacio")
+
     def test_key_for_each_purpose(self):
         zabbix = self.config["zabbix"]
         self.assertEqual(vlan_mapper.key_for(zabbix, "vlan_map"), "net.vlan.map")
