@@ -81,6 +81,13 @@ else
   bad "pruebas estáticas (ver python3 -m unittest tests.test_observabilidad -v)"
 fi
 
+echo "== mapper de VLANs"
+if python3 scripts/test_vlan_mapper.py >/tmp/check_mapper.txt 2>&1; then
+  ok "$(grep -oE 'Ran [0-9]+ tests?' /tmp/check_mapper.txt) (test_vlan_mapper.py)"
+else
+  bad "mapper (ver python3 scripts/test_vlan_mapper.py)"
+fi
+
 echo "== contexto"
 python3 scripts/digest.py --check >/dev/null 2>&1 && ok "clases + servicios" || bad "contexto inválido"
 
