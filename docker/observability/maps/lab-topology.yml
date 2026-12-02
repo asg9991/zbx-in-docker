@@ -8,7 +8,7 @@
 
 slug: lab
 name: lab
-title: Mapa de red
+title: General
 group: Lab/Simulados
 
 layout:
@@ -38,7 +38,7 @@ nodes:
   - {name: sw-sim-09,     label: Switch acceso, hostid: "10666", level: 3, icon: exchange}
   - {name: olt-sim-01,    label: OLT,          hostid: "10651", level: 3, icon: bolt}
   - {name: ap-sim-04,     label: AP planta baja, hostid: "10654", level: 3, icon: wifi}
-  - {name: ap-sim-13,     label: AP planta alta, level: 3, icon: wifi}
+  - {name: ap-sim-13,     label: AP planta alta, hostid: "10670", level: 3, icon: wifi}
   - {name: server-sim-03, label: Servidor 1,   hostid: "10653", level: 4, icon: server}
   - {name: srv-sim-10,    label: Servidor 2,   hostid: "10667", level: 4, icon: server}
   - {name: onu-sim-06,    label: ONU 1,        hostid: "10661", level: 4, icon: plug}

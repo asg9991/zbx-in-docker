@@ -50,7 +50,7 @@
   "panels": [
     {
       "type": "canvas",
-      "title": "Mapa - núcleo y servidores",
+      "title": "Servidores",
       "description": "Verde = sin problemas activos. Rojo = tiene problemas. El trafico es la entrada total del equipo. Cada equipo consulta su propio estado y trafico.",
       "id": 1,
       "datasource": {
@@ -264,140 +264,6 @@
               "type": "string"
             }
           ]
-        },
-        {
-          "refId": "q3",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "zabbix-api"
-          },
-          "type": "json",
-          "source": "url",
-          "format": "table",
-          "parser": "backend",
-          "root_selector": "$map([1], function($x){ {\"c_3\": $count(result) > 0 ? 1 : 0, \"s_3\": $count(result) > 0 ? $string($count(result)) & \" problemas\" : \"OK\"} })",
-          "filters": [],
-          "url": "http://zabbix-web:8080/api_jsonrpc.php",
-          "url_options": {
-            "method": "POST",
-            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10668\"], \"recent\": false, \"limit\": 100}, \"id\": 1}",
-            "headers": [
-              {
-                "key": "Content-Type",
-                "value": "application/json-rpc"
-              }
-            ]
-          },
-          "columns": [
-            {
-              "selector": "c_3",
-              "text": "c_3",
-              "type": "number"
-            },
-            {
-              "selector": "s_3",
-              "text": "s_3",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "refId": "tr3",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "zabbix-api"
-          },
-          "type": "json",
-          "source": "url",
-          "format": "table",
-          "parser": "backend",
-          "root_selector": "$map([1], function($x){ {\"t_3\": $count(result) = 0 ? \"-\" : $string($round($sum($map(result, function($v){$number($v.lastvalue)})))) & \" Mbps\"} })",
-          "filters": [],
-          "url": "http://zabbix-web:8080/api_jsonrpc.php",
-          "url_options": {
-            "method": "POST",
-            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"item.get\", \"params\": {\"output\": [\"lastvalue\"], \"hostids\": [\"10668\"], \"search\": {\"key_\": \"lab.net.if.in[\"}, \"limit\": 200}, \"id\": 1}",
-            "headers": [
-              {
-                "key": "Content-Type",
-                "value": "application/json-rpc"
-              }
-            ]
-          },
-          "columns": [
-            {
-              "selector": "t_3",
-              "text": "t_3",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "refId": "q4",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "zabbix-api"
-          },
-          "type": "json",
-          "source": "url",
-          "format": "table",
-          "parser": "backend",
-          "root_selector": "$map([1], function($x){ {\"c_4\": $count(result) > 0 ? 1 : 0, \"s_4\": $count(result) > 0 ? $string($count(result)) & \" problemas\" : \"OK\"} })",
-          "filters": [],
-          "url": "http://zabbix-web:8080/api_jsonrpc.php",
-          "url_options": {
-            "method": "POST",
-            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10669\"], \"recent\": false, \"limit\": 100}, \"id\": 1}",
-            "headers": [
-              {
-                "key": "Content-Type",
-                "value": "application/json-rpc"
-              }
-            ]
-          },
-          "columns": [
-            {
-              "selector": "c_4",
-              "text": "c_4",
-              "type": "number"
-            },
-            {
-              "selector": "s_4",
-              "text": "s_4",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "refId": "tr4",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "zabbix-api"
-          },
-          "type": "json",
-          "source": "url",
-          "format": "table",
-          "parser": "backend",
-          "root_selector": "$map([1], function($x){ {\"t_4\": $count(result) = 0 ? \"-\" : $string($round($sum($map(result, function($v){$number($v.lastvalue)})))) & \" Mbps\"} })",
-          "filters": [],
-          "url": "http://zabbix-web:8080/api_jsonrpc.php",
-          "url_options": {
-            "method": "POST",
-            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"item.get\", \"params\": {\"output\": [\"lastvalue\"], \"hostids\": [\"10669\"], \"search\": {\"key_\": \"lab.net.if.in[\"}, \"limit\": 200}, \"id\": 1}",
-            "headers": [
-              {
-                "key": "Content-Type",
-                "value": "application/json-rpc"
-              }
-            ]
-          },
-          "columns": [
-            {
-              "selector": "t_4",
-              "text": "t_4",
-              "type": "string"
-            }
-          ]
         }
       ],
       "fieldConfig": {
@@ -492,66 +358,6 @@
                 }
               }
             ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "c_3"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "thresholds"
-                }
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "green",
-                      "value": null
-                    },
-                    {
-                      "color": "red",
-                      "value": 1
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "c_4"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "thresholds"
-                }
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "green",
-                      "value": null
-                    },
-                    {
-                      "color": "red",
-                      "value": 1
-                    }
-                  ]
-                }
-              }
-            ]
           }
         ]
       },
@@ -571,7 +377,7 @@
                 "left": 8,
                 "top": 46,
                 "width": 224,
-                "height": 330
+                "height": 218
               },
               "config": {
                 "text": {
@@ -614,10 +420,10 @@
               "type": "text",
               "name": "zone_1",
               "placement": {
-                "left": 248,
+                "left": 268,
                 "top": 46,
                 "width": 224,
-                "height": 330
+                "height": 218
               },
               "config": {
                 "text": {
@@ -638,7 +444,7 @@
               "type": "text",
               "name": "ztitle_1",
               "placement": {
-                "left": 260,
+                "left": 280,
                 "top": 48,
                 "width": 200,
                 "height": 20
@@ -646,53 +452,7 @@
               "config": {
                 "text": {
                   "mode": "fixed",
-                  "fixed": "Servicios"
-                },
-                "size": 13,
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#8aa0b8"
-                }
-              }
-            },
-            {
-              "type": "text",
-              "name": "zone_2",
-              "placement": {
-                "left": 488,
-                "top": 46,
-                "width": 224,
-                "height": 330
-              },
-              "config": {
-                "text": {
-                  "mode": "fixed",
-                  "fixed": " "
-                },
-                "size": 1,
-                "align": "center",
-                "valign": "middle"
-              },
-              "background": {
-                "color": {
-                  "fixed": "#0f1a24"
-                }
-              }
-            },
-            {
-              "type": "text",
-              "name": "ztitle_2",
-              "placement": {
-                "left": 500,
-                "top": 48,
-                "width": 200,
-                "height": 20
-              },
-              "config": {
-                "text": {
-                  "mode": "fixed",
-                  "fixed": "Energia"
+                  "fixed": "Servidores"
                 },
                 "size": 13,
                 "align": "left",
@@ -729,7 +489,7 @@
               "name": "bg_core-sim-05",
               "placement": {
                 "left": 30,
-                "top": 192,
+                "top": 136,
                 "width": 180,
                 "height": 72
               },
@@ -809,29 +569,6 @@
                   "lineStyle": {
                     "fill": "solid"
                   }
-                },
-                {
-                  "source": {
-                    "x": 1,
-                    "y": 0
-                  },
-                  "target": {
-                    "x": -1,
-                    "y": 0
-                  },
-                  "targetName": "bg_pbx-sim-11",
-                  "path": "straight",
-                  "color": {
-                    "fixed": "#3c5168"
-                  },
-                  "size": {
-                    "fixed": 1.6,
-                    "min": 1,
-                    "max": 3
-                  },
-                  "lineStyle": {
-                    "fill": "solid"
-                  }
                 }
               ]
             },
@@ -840,7 +577,7 @@
               "name": "ic_core-sim-05",
               "placement": {
                 "left": 40,
-                "top": 204,
+                "top": 148,
                 "width": 26,
                 "height": 26
               },
@@ -869,7 +606,7 @@
               "name": "nm_core-sim-05",
               "placement": {
                 "left": 74,
-                "top": 202,
+                "top": 146,
                 "width": 126,
                 "height": 24
               },
@@ -901,7 +638,7 @@
               "name": "st_core-sim-05",
               "placement": {
                 "left": 74,
-                "top": 224,
+                "top": 168,
                 "width": 126,
                 "height": 18
               },
@@ -933,7 +670,7 @@
               "name": "tr_core-sim-05",
               "placement": {
                 "left": 40,
-                "top": 242,
+                "top": 186,
                 "width": 160,
                 "height": 18
               },
@@ -964,7 +701,7 @@
               "type": "text",
               "name": "bg_server-sim-03",
               "placement": {
-                "left": 270,
+                "left": 290,
                 "top": 80,
                 "width": 180,
                 "height": 72
@@ -998,38 +735,13 @@
                   "title": "Panel de trafico completo",
                   "url": "/d/red-capacidad"
                 }
-              ],
-              "connections": [
-                {
-                  "source": {
-                    "x": 1,
-                    "y": 0
-                  },
-                  "target": {
-                    "x": -1,
-                    "y": 0
-                  },
-                  "targetName": "bg_ups-sim-12",
-                  "path": "straight",
-                  "color": {
-                    "fixed": "#3c5168"
-                  },
-                  "size": {
-                    "fixed": 1.6,
-                    "min": 1,
-                    "max": 3
-                  },
-                  "lineStyle": {
-                    "fill": "solid"
-                  }
-                }
               ]
             },
             {
               "type": "icon",
               "name": "ic_server-sim-03",
               "placement": {
-                "left": 280,
+                "left": 300,
                 "top": 92,
                 "width": 26,
                 "height": 26
@@ -1058,7 +770,7 @@
               "type": "text",
               "name": "nm_server-sim-03",
               "placement": {
-                "left": 314,
+                "left": 334,
                 "top": 90,
                 "width": 126,
                 "height": 24
@@ -1090,7 +802,7 @@
               "type": "text",
               "name": "st_server-sim-03",
               "placement": {
-                "left": 314,
+                "left": 334,
                 "top": 112,
                 "width": 126,
                 "height": 18
@@ -1122,7 +834,7 @@
               "type": "text",
               "name": "tr_server-sim-03",
               "placement": {
-                "left": 280,
+                "left": 300,
                 "top": 130,
                 "width": 160,
                 "height": 18
@@ -1154,7 +866,7 @@
               "type": "text",
               "name": "bg_srv-sim-10",
               "placement": {
-                "left": 270,
+                "left": 290,
                 "top": 192,
                 "width": 180,
                 "height": 72
@@ -1194,7 +906,7 @@
               "type": "icon",
               "name": "ic_srv-sim-10",
               "placement": {
-                "left": 280,
+                "left": 300,
                 "top": 204,
                 "width": 26,
                 "height": 26
@@ -1223,7 +935,7 @@
               "type": "text",
               "name": "nm_srv-sim-10",
               "placement": {
-                "left": 314,
+                "left": 334,
                 "top": 202,
                 "width": 126,
                 "height": 24
@@ -1255,7 +967,7 @@
               "type": "text",
               "name": "st_srv-sim-10",
               "placement": {
-                "left": 314,
+                "left": 334,
                 "top": 224,
                 "width": 126,
                 "height": 18
@@ -1287,7 +999,7 @@
               "type": "text",
               "name": "tr_srv-sim-10",
               "placement": {
-                "left": 280,
+                "left": 300,
                 "top": 242,
                 "width": 160,
                 "height": 18
@@ -1308,336 +1020,6 @@
                 {
                   "title": "Problemas, trafico y logs de srv-sim-10",
                   "url": "/d/equipo?var-host=srv-sim-10&var-hostid=10667"
-                },
-                {
-                  "title": "Panel de trafico completo",
-                  "url": "/d/red-capacidad"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "name": "bg_pbx-sim-11",
-              "placement": {
-                "left": 270,
-                "top": 304,
-                "width": 180,
-                "height": 72
-              },
-              "config": {
-                "text": {
-                  "mode": "fixed",
-                  "fixed": " "
-                },
-                "size": 1,
-                "align": "center",
-                "valign": "middle"
-              },
-              "background": {
-                "color": {
-                  "fixed": "#16202c"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "#2b3a4b"
-                },
-                "width": 1
-              },
-              "links": [
-                {
-                  "title": "Problemas, trafico y logs de pbx-sim-11",
-                  "url": "/d/equipo?var-host=pbx-sim-11&var-hostid=10668"
-                },
-                {
-                  "title": "Panel de trafico completo",
-                  "url": "/d/red-capacidad"
-                }
-              ]
-            },
-            {
-              "type": "icon",
-              "name": "ic_pbx-sim-11",
-              "placement": {
-                "left": 280,
-                "top": 316,
-                "width": 26,
-                "height": 26
-              },
-              "config": {
-                "path": {
-                  "mode": "fixed",
-                  "fixed": "img/icons/unicons/monitor.svg"
-                },
-                "fill": {
-                  "field": "c_3"
-                }
-              },
-              "links": [
-                {
-                  "title": "Problemas, trafico y logs de pbx-sim-11",
-                  "url": "/d/equipo?var-host=pbx-sim-11&var-hostid=10668"
-                },
-                {
-                  "title": "Panel de trafico completo",
-                  "url": "/d/red-capacidad"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "name": "nm_pbx-sim-11",
-              "placement": {
-                "left": 314,
-                "top": 314,
-                "width": 126,
-                "height": 24
-              },
-              "config": {
-                "text": {
-                  "mode": "fixed",
-                  "fixed": "PBX"
-                },
-                "size": 14,
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#e6edf3"
-                }
-              },
-              "links": [
-                {
-                  "title": "Problemas, trafico y logs de pbx-sim-11",
-                  "url": "/d/equipo?var-host=pbx-sim-11&var-hostid=10668"
-                },
-                {
-                  "title": "Panel de trafico completo",
-                  "url": "/d/red-capacidad"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "name": "st_pbx-sim-11",
-              "placement": {
-                "left": 314,
-                "top": 336,
-                "width": 126,
-                "height": 18
-              },
-              "config": {
-                "text": {
-                  "mode": "field",
-                  "field": "s_3"
-                },
-                "size": 11,
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#9fb3c8"
-                }
-              },
-              "links": [
-                {
-                  "title": "Problemas, trafico y logs de pbx-sim-11",
-                  "url": "/d/equipo?var-host=pbx-sim-11&var-hostid=10668"
-                },
-                {
-                  "title": "Panel de trafico completo",
-                  "url": "/d/red-capacidad"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "name": "tr_pbx-sim-11",
-              "placement": {
-                "left": 280,
-                "top": 354,
-                "width": 160,
-                "height": 18
-              },
-              "config": {
-                "text": {
-                  "mode": "field",
-                  "field": "t_3"
-                },
-                "size": 11,
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#7cc4ff"
-                }
-              },
-              "links": [
-                {
-                  "title": "Problemas, trafico y logs de pbx-sim-11",
-                  "url": "/d/equipo?var-host=pbx-sim-11&var-hostid=10668"
-                },
-                {
-                  "title": "Panel de trafico completo",
-                  "url": "/d/red-capacidad"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "name": "bg_ups-sim-12",
-              "placement": {
-                "left": 510,
-                "top": 192,
-                "width": 180,
-                "height": 72
-              },
-              "config": {
-                "text": {
-                  "mode": "fixed",
-                  "fixed": " "
-                },
-                "size": 1,
-                "align": "center",
-                "valign": "middle"
-              },
-              "background": {
-                "color": {
-                  "fixed": "#16202c"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "#2b3a4b"
-                },
-                "width": 1
-              },
-              "links": [
-                {
-                  "title": "Problemas, trafico y logs de ups-sim-12",
-                  "url": "/d/equipo?var-host=ups-sim-12&var-hostid=10669"
-                },
-                {
-                  "title": "Panel de trafico completo",
-                  "url": "/d/red-capacidad"
-                }
-              ]
-            },
-            {
-              "type": "icon",
-              "name": "ic_ups-sim-12",
-              "placement": {
-                "left": 520,
-                "top": 204,
-                "width": 26,
-                "height": 26
-              },
-              "config": {
-                "path": {
-                  "mode": "fixed",
-                  "fixed": "img/icons/unicons/bolt.svg"
-                },
-                "fill": {
-                  "field": "c_4"
-                }
-              },
-              "links": [
-                {
-                  "title": "Problemas, trafico y logs de ups-sim-12",
-                  "url": "/d/equipo?var-host=ups-sim-12&var-hostid=10669"
-                },
-                {
-                  "title": "Panel de trafico completo",
-                  "url": "/d/red-capacidad"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "name": "nm_ups-sim-12",
-              "placement": {
-                "left": 554,
-                "top": 202,
-                "width": 126,
-                "height": 24
-              },
-              "config": {
-                "text": {
-                  "mode": "fixed",
-                  "fixed": "UPS"
-                },
-                "size": 14,
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#e6edf3"
-                }
-              },
-              "links": [
-                {
-                  "title": "Problemas, trafico y logs de ups-sim-12",
-                  "url": "/d/equipo?var-host=ups-sim-12&var-hostid=10669"
-                },
-                {
-                  "title": "Panel de trafico completo",
-                  "url": "/d/red-capacidad"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "name": "st_ups-sim-12",
-              "placement": {
-                "left": 554,
-                "top": 224,
-                "width": 126,
-                "height": 18
-              },
-              "config": {
-                "text": {
-                  "mode": "field",
-                  "field": "s_4"
-                },
-                "size": 11,
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#9fb3c8"
-                }
-              },
-              "links": [
-                {
-                  "title": "Problemas, trafico y logs de ups-sim-12",
-                  "url": "/d/equipo?var-host=ups-sim-12&var-hostid=10669"
-                },
-                {
-                  "title": "Panel de trafico completo",
-                  "url": "/d/red-capacidad"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "name": "tr_ups-sim-12",
-              "placement": {
-                "left": 520,
-                "top": 242,
-                "width": 160,
-                "height": 18
-              },
-              "config": {
-                "text": {
-                  "mode": "field",
-                  "field": "t_4"
-                },
-                "size": 11,
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#7cc4ff"
-                }
-              },
-              "links": [
-                {
-                  "title": "Problemas, trafico y logs de ups-sim-12",
-                  "url": "/d/equipo?var-host=ups-sim-12&var-hostid=10669"
                 },
                 {
                   "title": "Panel de trafico completo",
@@ -1682,7 +1064,7 @@
           "url": "http://zabbix-web:8080/api_jsonrpc.php",
           "url_options": {
             "method": "POST",
-            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\", \"clock\"], \"hostids\": [\"10660\", \"10653\", \"10667\", \"10668\", \"10669\"], \"recent\": false, \"limit\": 200}, \"id\": 1}",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\", \"clock\"], \"hostids\": [\"10660\", \"10653\", \"10667\"], \"recent\": false, \"limit\": 200}, \"id\": 1}",
             "headers": [
               {
                 "key": "Content-Type",
@@ -1865,8 +1247,8 @@
     "hidden": false
   },
   "timezone": "browser",
-  "title": "Mapa - núcleo y servidores",
-  "uid": "mapa-lab-core",
+  "title": "Servidores",
+  "uid": "mapa-servidores",
   "version": 1,
   "weekStart": ""
 }

@@ -50,7 +50,7 @@
   "panels": [
     {
       "type": "canvas",
-      "title": "Mapa de red",
+      "title": "General",
       "description": "Verde = sin problemas activos. Rojo = tiene problemas. El trafico es la entrada total del equipo. Cada equipo consulta su propio estado y trafico.",
       "id": 1,
       "datasource": {
@@ -4243,7 +4243,7 @@
     "hidden": false
   },
   "timezone": "browser",
-  "title": "Mapa de red",
+  "title": "General",
   "uid": "mapa-lab",
   "version": 1,
   "weekStart": ""
