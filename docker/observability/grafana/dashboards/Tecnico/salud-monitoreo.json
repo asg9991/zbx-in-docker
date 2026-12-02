@@ -178,7 +178,7 @@
           "links": [
             {
               "title": "Ver detalle por equipo",
-              "url": "/d/salud-monitoreo?viewPanel=4",
+              "url": "/d/salud-monitoreo?viewPanel=20",
               "targetBlank": false
             }
           ]
@@ -299,7 +299,7 @@
           "links": [
             {
               "title": "Ver detalle por equipo",
-              "url": "/d/salud-monitoreo?viewPanel=5",
+              "url": "/d/salud-monitoreo?viewPanel=21",
               "targetBlank": false
             }
           ]
@@ -429,18 +429,296 @@
       }
     },
     {
+      "type": "bargauge",
+      "title": "Eventos de red de las ultimas 24 h",
+      "id": 4,
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(count_over_time({job=\"syslog\", severity=~\"err|crit|alert|emerg\"}[24h]))",
+          "queryType": "instant"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(count_over_time({job=\"syslog\", severity=\"warning\"}[24h]))",
+          "queryType": "instant"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(count_over_time({job=\"syslog\", severity=~\"info|notice\"}[24h]))",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Errores"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Ver detalle",
+                    "url": "/d/salud-monitoreo?viewPanel=10",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Avisos"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Ver detalle",
+                    "url": "/d/salud-monitoreo?viewPanel=11",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Informativos"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Ver detalle",
+                    "url": "/d/salud-monitoreo?viewPanel=12",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "displayMode": "basic",
+        "maxVizHeight": 300,
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "namePlacement": "left",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "text"
+      }
+    },
+    {
+      "type": "logs",
+      "title": "Errores",
+      "id": 10,
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{job=\"syslog\", severity=~\"err|crit|alert|emerg\"}",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "sortOrder": "Descending"
+      }
+    },
+    {
+      "type": "logs",
+      "title": "Avisos",
+      "id": 11,
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{job=\"syslog\", severity=\"warning\"}",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "sortOrder": "Descending"
+      }
+    },
+    {
+      "type": "logs",
+      "title": "Informativos",
+      "id": 12,
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{job=\"syslog\", severity=~\"info|notice\"}",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "sortOrder": "Descending"
+      }
+    },
+    {
       "type": "table",
       "title": "Items sin datos: detalle",
-      "id": 4,
+      "id": 20,
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "zabbix-api"
       },
       "gridPos": {
-        "h": 11,
+        "h": 9,
         "w": 24,
         "x": 0,
-        "y": 4
+        "y": 28
       },
       "targets": [
         {
@@ -556,7 +834,7 @@
     {
       "type": "table",
       "title": "Equipos sin respuesta: detalle",
-      "id": 5,
+      "id": 21,
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "zabbix-api"
@@ -565,7 +843,7 @@
         "h": 7,
         "w": 12,
         "x": 0,
-        "y": 15
+        "y": 37
       },
       "targets": [
         {
@@ -644,7 +922,7 @@
     {
       "type": "timeseries",
       "title": "Cola de Zabbix (ultimas 24 h)",
-      "id": 6,
+      "id": 22,
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
@@ -653,7 +931,7 @@
         "h": 7,
         "w": 12,
         "x": 12,
-        "y": 15
+        "y": 37
       },
       "fieldConfig": {
         "defaults": {
@@ -793,8 +1071,9 @@
     "hidden": false
   },
   "timezone": "browser",
-  "title": "Salud del monitoreo",
+  "title": "Eventos y salud",
   "uid": "salud-monitoreo",
   "version": 1,
-  "weekStart": ""
+  "weekStart": "",
+  "description": "Que esta pasando en la red y si el monitoreo lo esta viendo: eventos de las ultimas 24 h, logs por severidad, items sin datos, equipos sin respuesta y cola de Zabbix."
 }
