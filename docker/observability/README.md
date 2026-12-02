@@ -126,23 +126,21 @@ El token es de solo lectura (mismo usuario y rol) y no se versiona.
 
 | Carpeta | Para quién | Contenido |
 | --- | --- | --- |
-| **Cliente** → *Estado del servicio* | Cliente y gerencia | Problemas graves, avisos y equipos caídos; tabla de problemas con antigüedad; eventos por gravedad (24 h) y últimos avisos. Sin selector de tiempo |
-| **Tecnico** → *Tecnico - observabilidad y logs* | Técnicos | Logs completos, métricas por host de Zabbix, catálogo de consultas para Explore |
+| **Cliente** → *Estado de la Red* | Cliente y gerencia | Semáforos por servicio crítico (OK / Degradado / Crítico) y salud de la red: problemas graves, avisos y equipos caídos; tabla de problemas con antigüedad; eventos por gravedad (24 h) y últimos avisos. Sin selector de tiempo |
 | **Cliente** → *Tráfico de Red* | Cliente | Un panel por enlace real: proveedores, núcleo, bocas del switch, PON, radios WiFi y servidores. In/out con umbrales sobre la capacidad contratada |
 | **Cliente** → *Capacidades* | Cliente | Gauges de CPU, memoria y disco por equipo |
+| **Tecnico** → *Logs* | Técnicos | Logs completos, métricas por host de Zabbix, catálogo de consultas para Explore |
 | **Tecnico** → *Problemas* | Técnicos | Tablas separadas por gravedad (Alta/Desastre y Media/Aviso) |
-| **Tecnico** → *Eventos de red* | Técnicos | Logs filtrados por severidad |
-| **Tecnico** → *Mapa de red* | Técnicos | Uno o más mapas generados desde `maps/*.yml`, con iconos y color por estado (ver `docs/mapas-red.md`) |
-| **Tecnico** → *Salud del monitoreo* | Técnicos | Items sin datos, equipos sin respuesta, cola de Zabbix |
-| **Cliente** → *Estado de servicios* | Cliente | Un panel por servicio crítico: OK / Degradado / Crítico. Un problema sin clase conocida nunca deja el servicio en verde si su severidad es Alta o superior |
-| **Cliente** → *Capacidades* | Cliente | Gauges de disco, CPU y memoria por grupo de equipos |
-| **Tecnico** → *Mapa - núcleo y servidores* | Técnicos | Segundo mapa del mismo sitio (mismo generador) |
+| **Tecnico** → *Eventos y salud* | Técnicos | Qué está pasando (eventos por severidad y logs) y si el monitoreo lo está viendo (items sin datos, equipos sin respuesta, cola de Zabbix) |
+| **Tecnico** → *General* | Técnicos | Mapa completo del sitio generado desde `maps/*.yml`, con iconos y color por estado (ver `docs/mapas-red.md`) |
+| **Tecnico** → *Access Point* | Técnicos | Recorte del acceso WiFi: switch de acceso y sus APs |
+| **Tecnico** → *Servidores* | Técnicos | Recorte del núcleo y los servidores que atiende |
 | **Tecnico** → *Equipo* | Drill-down | Problemas, tráfico por interfaz y logs de un equipo (se llega desde el mapa) |
 
-El nivel de servicio no nombra componentes ni consultas: son tres semáforos,
-una lista de problemas en lenguaje llano y una tendencia. Lo avanzado está
-detrás de una fila colapsada **Para tecnicos (avanzado)** con el enlace a
-Explore y las consultas listas.
+El dashboard de cliente no nombra componentes ni consultas: son los semáforos
+de negocio, una lista de problemas en lenguaje llano y los eventos recientes.
+Lo avanzado vive en la carpeta **Tecnico** (*Eventos y salud*, *Problemas*,
+*Logs*).
 
 ### Acceso por sitio
 
@@ -206,7 +204,8 @@ aplican y ese es su set. No hay dashboards "ocultos por permisos".
 - La **carpeta** define dónde se provisiona; la **etiqueta** define el menú:
   `nav` + `cliente`, `tecnico` o `mapa`.
 - Un cliente sin mapas: no incluye `maps/*.yml` ni los `mapa-*.json`.
-- Un cliente sin servicios de negocio definidos: no incluye `servicios.yml`.
+- Un cliente sin servicios de negocio definidos: no incluye `servicios.yml`
+  (su *Estado de la Red* muestra solo la salud de la red).
 - Los generadores son por sitio (`gen_map.py`, `gen_trafico.py`,
   `gen_servicios.py`); el resto de los dashboards es genérico.
 

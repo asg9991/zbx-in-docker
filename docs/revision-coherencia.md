@@ -48,7 +48,7 @@ contexto, clasificador, 10 dashboards). Estado actual: **TODO OK**.
 | 4 | La descripción de `Estado del servicio` mencionaba "tendencia de 7 días" (ya no existe) | **corregido** |
 | 5 | Función `estado_servicio` en `queries.py` era código muerto | **eliminado** |
 | 6 | D11–D16 figuran como pendientes pero varias están parcialmente hechas | **estados corregidos** |
-| 7 | **Dos dashboards de cliente se solapan**: `estado-servicio` y `servicios` | **decisión abierta** (§5.1) |
+| 7 | **Dos dashboards de cliente se solapan**: `estado-servicio` y `servicios` | **resuelto (2026-12-02)**: unificados en `estado-servicio` |
 
 ---
 
@@ -58,7 +58,7 @@ contexto, clasificador, 10 dashboards). Estado actual: **TODO OK**.
 | --- | --- |
 | Sin test de backup/restauración de Grafana/Loki (D22) | es el único punto donde un error se descubre tarde |
 | Sin alerta de disco libre del host | el riesgo #4 del documento de riesgos sigue abierto |
-| `servicios.yml` de clientes sin completar | sin eso, el dashboard de servicios muestra datos del lab |
+| `servicios.yml` de clientes sin completar | sin eso, *Estado de la Red* muestra datos del lab |
 | Generadores sin tests unitarios | se validan corriéndolos; `check_all.sh` es la red de seguridad |
 | Sin CI | `check_all.sh` está listo para enchufar |
 
@@ -66,16 +66,18 @@ contexto, clasificador, 10 dashboards). Estado actual: **TODO OK**.
 
 ## 5. Decisiones abiertas (necesitan tu criterio)
 
-### 5.1 ¿Qué ve el cliente primero?
+### 5.1 ¿Qué ve el cliente primero? — resuelto (2026-12-02)
 
-Hoy hay dos vistas de cliente:
+Se unificaron las dos vistas de cliente en **Estado de la Red**
+(`estado-servicio`): arriba los semáforos por servicio de negocio
+(OK/Degradado/Crítico) y abajo la salud de la red (problemas, avisos, equipos
+caídos, tabla, eventos 24 h y logs). Así el cliente entra por una sola pantalla
+que responde "¿cómo está todo?" sin elegir entre dos dashboards.
 
-- **Estado del servicio**: semáforos de problemas + tabla + logs.
-- **Estado de servicios**: un panel por servicio de negocio (OK/Degradado/Crítico).
-
-Mi recomendación: **`servicios` como entrada** (habla el idioma del cliente) y
-`estado-servicio` como segundo nivel. Pero no lo cambio sin tu OK porque cambia
-el home de la organización.
+En el mismo pase se unificaron los técnicos **Eventos de red** y **Salud del
+monitoreo** en **Eventos y salud** (`salud-monitoreo`), y se renombraron
+**Tecnico - observabilidad y logs** → **Logs** y los mapas a **General**,
+**Access Point** y **Servidores**.
 
 ### 5.2 Alcance del "context pack"
 

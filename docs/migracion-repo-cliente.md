@@ -125,7 +125,7 @@ Verificar en el sitio (5 minutos):
 ```bash
 docker ps --format '{{.Names}}\t{{.Status}}' | grep zbx-
 bash scripts/check_all.sh        # TODO OK
-# dashboard del cliente: Estado de servicios, Estado de la Red, Tráfico
+# dashboard del cliente: Estado de la Red, Tráfico de Red
 python3 scripts/digest.py --check
 ```
 

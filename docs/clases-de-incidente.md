@@ -58,8 +58,8 @@ El archivo real vive en el **repo privado del cliente**.
 python3 scripts/gen_servicios.py docker/observability/clases/servicios-lab.yml --resolve
 ```
 
-Crea el dashboard **Cliente → Estado de servicios** (uid `servicios`): un panel
-por servicio con tres estados.
+Crea el dashboard **Cliente → Estado de la Red** (uid `estado-servicio`): un
+panel por servicio con tres estados, arriba, y la salud de la red debajo.
 
 ### Reglas por clase de incidente
 

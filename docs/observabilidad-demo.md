@@ -153,7 +153,7 @@ de aceptación; nada se marca hecho sin observarlo funcionando.
 | --- | --- | --- |
 | D8 | **Auditoría read-only de los sitios actuales**: top 20 problemas por nombre, eventos de 30 días por severidad, hosts con más eventos, items `not-supported`, triggers deshabilitados, antigüedad de problemas abiertos | Informe por sitio, sin IPs ni nombres de cliente, con los datos que alimentan D9–D14 |
 | D9 | Catálogo de clases de incidente y su log esperado | **hecho**: `clases.yaml` con 13 clases, LogQL validado contra Loki |
-| D10 | Servicios críticos del sitio | **hecho con reglas por clase**: `reglas_por_clase` en `clases.yaml`, override por servicio, `gen_servicios.py` genera `servicios` (OK/Degradado/Crítico). Falta completar el YAML de cada cliente |
+| D10 | Servicios críticos del sitio | **hecho con reglas por clase**: `reglas_por_clase` en `clases.yaml`, override por servicio, `gen_servicios.py` genera `estado-servicio` (semáforos + salud de la red). Falta completar el YAML de cada cliente |
 
 > D8 requiere autorización explícita de consulta remota ("andá con ssh para
 > consulta"), según `ops/docs/ssh-readonly.md`.
@@ -167,7 +167,7 @@ de aceptación; nada se marca hecho sin observarlo funcionando.
 | D13 | **Salud del monitoreo** *(prioridad 1 por auditoría)*: items sin datos, hosts sin agente, última actualización | Un monitoreo roto se detecta el mismo día |
 | D14 | **Capacidad**: disco/mem/CPU con proyección a 30 días | **parcial**: dashboard `Capacidades` con gauges; falta la proyección |
 | D15 | **Seguridad y accesos**: logins, denies, cambios | **parcial**: la clase `seguridad` y sus consultas existen; falta el dashboard |
-| D16 | **Depuración de logs**: filtros por equipo/hora + consultas guardadas + correlación evento↔log | **casi**: `eventos` + drill-down `equipo` + digest cubren el flujo; faltan consultas guardadas en Explore |
+| D16 | **Depuración de logs**: filtros por equipo/hora + consultas guardadas + correlación evento↔log | **casi**: `eventos` dentro de *Eventos y salud* + drill-down `equipo` + digest cubren el flujo; faltan consultas guardadas en Explore |
 
 ### Fase 3 — Producto demo
 
@@ -228,7 +228,7 @@ Pendiente de verificación visual: D5 (buckets diarios) y D3b.
 
 ### Estado D13 (hecho)
 
-Dashboard **Tecnico → Salud del monitoreo** (`/d/salud-monitoreo`), construido
+Dashboard **Tecnico → Eventos y salud** (`/d/salud-monitoreo`), construido
 con el datasource Infinity que dejó D3b y el datasource Zabbix:
 
 | Panel | Fuente | Verificado |
@@ -489,7 +489,7 @@ disco) viven en el dashboard **Capacidades**.
 | Reportado | Causa | Corrección |
 | --- | --- | --- |
 | Los tres KPIs en verde con 4, 3 y 1 | El último step de thresholds era verde: todo valor lo superaba | Steps con rojo desde 1 (graves/caídos) y naranja desde 1, rojo desde 6 (avisos) |
-| Click en Problemas/Avisos → Page not found | El link apuntaba a `/zabbix.php`, que bajo el subpath `/grafana` resuelve mal | Links internos: `/d/estado-servicio?viewPanel=4` y `/d/salud-monitoreo?viewPanel=5` |
+| Click en Problemas/Avisos → Page not found | El link apuntaba a `/zabbix.php`, que bajo el subpath `/grafana` resuelve mal | Links internos: `/d/estado-servicio?viewPanel=20` y `/d/salud-monitoreo?viewPanel=21` |
 | Barra de eventos sin relleno visible | Gradiente continuo pisando el color fijo por serie | `color.mode: fixed` por serie (rojo/naranja/azul) |
 
 Las lecciones técnicas quedaron en `docs/lecciones-observabilidad.md`
@@ -567,7 +567,8 @@ dashboard por archivo con `uid = mapa-<slug>` y los enlaza entre sí. El insumo
 es un prompt con el orden por niveles (ver `docs/mapas-red.md`), y los `hostid`
 se resuelven contra la API con `--resolve`.
 
-Demo en el lab: `mapa-lab` (13 nodos, 5 zonas) y `mapa-lab-core` (5 nodos).
+Demo en el lab: `mapa-lab` (General, 13 nodos), `mapa-access-point`
+(Access Point, 3 nodos) y `mapa-servidores` (Servidores, 3 nodos).
 Cada tarjeta muestra estado y tráfico de entrada; el clic abre el detalle del
 equipo (problemas, tráfico y logs) o el panel de tráfico completo.
 
@@ -578,3 +579,18 @@ equipo (problemas, tráfico y logs) o el panel de tráfico completo.
 - Nuevo **Capacidades**: gauges de disco, CPU y memoria.
 - Cada cliente usa el set de dashboards que su repo incluya (ver README de
   observabilidad).
+
+### Simplificación de dashboards y mapas (2026-12-02)
+
+- **Cliente**: `Estado de la Red` absorbe `Estado de servicios`. Una sola
+  pantalla: semáforos por servicio (OK/Degradado/Crítico) y salud de la red
+  (problemas graves, avisos, equipos caídos, tabla, eventos 24 h y logs).
+  Lo genera `gen_servicios.py`; los paneles fijos viven en
+  `docker/observability/grafana/panels/red-salud.json`.
+- **Técnico**: `Eventos de red` + `Salud del monitoreo` → **Eventos y salud**
+  (uid `salud-monitoreo`): eventos 24 h, logs por severidad, items sin datos,
+  equipos sin respuesta y cola.
+- `Tecnico - observabilidad y logs` → **Logs**.
+- Mapas: `Mapa de red` → **General**; se eliminó `Mapa - núcleo y servidores`
+  y se crearon **Access Point** (switch y APs) y **Servidores** (core y
+  servidores).

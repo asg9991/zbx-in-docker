@@ -10,17 +10,19 @@ de drill-down no llevan `nav` y no se listan.
 
 | Carpeta | UID | Título | Audiencia | Origen |
 | --- | --- | --- | --- | --- |
-| Cliente | `estado-servicio` | Estado de la Red | cliente | Local |
+| Cliente | `estado-servicio` | Estado de la Red | cliente | Generado (`gen_servicios.py`) |
 | Cliente | `red-capacidad` | Tráfico de Red | cliente | Generado (`gen_trafico.py`) |
 | Cliente | `capacidades` | Capacidades | cliente | Local |
-| Cliente | `servicios` | Estado de servicios | cliente | Generado (`gen_servicios.py`) |
-| Tecnico | `tecnico-observabilidad` | Tecnico - observabilidad y logs | tecnico | Local |
+| Tecnico | `tecnico-observabilidad` | Logs | tecnico | Local |
 | Tecnico | `problemas` | Problemas | tecnico | Local |
-| Tecnico | `eventos` | Eventos de red | tecnico | Local |
-| Tecnico | `salud-monitoreo` | Salud del monitoreo | tecnico | Local |
-| Tecnico | `mapa-lab` | Mapa de red | mapa | Generado (`gen_map.py`) |
-| Tecnico | `mapa-lab-core` | Mapa - núcleo y servidores | mapa | Generado (`gen_map.py`) |
+| Tecnico | `salud-monitoreo` | Eventos y salud | tecnico | Local |
+| Tecnico | `mapa-lab` | General | mapa | Generado (`gen_map.py`) |
+| Tecnico | `mapa-access-point` | Access Point | mapa | Generado (`gen_map.py`) |
+| Tecnico | `mapa-servidores` | Servidores | mapa | Generado (`gen_map.py`) |
 | Tecnico | `equipo` | Equipo (drill-down) | — (no listado) | Local |
+
+`Estado de la Red` se genera combinando los semáforos de `servicios.yml` con
+los paneles fijos de `../panels/red-salud.json`.
 
 Reglas:
 

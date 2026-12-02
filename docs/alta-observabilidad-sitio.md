@@ -171,7 +171,7 @@ En un sitio **no** se usa `docker-compose.lab.yml` (ese es del laboratorio).
 | Qué | Cómo |
 | --- | --- |
 | Coherencia general | `bash scripts/check_all.sh` → `TODO OK` |
-| Dashboards con datos | abrir `Estado de servicios`, `Estado de la Red`, `Tráfico de Red` |
+| Dashboards con datos | abrir `Estado de la Red` (semáforos + salud) y `Tráfico de Red` |
 | Logs llegando | `python3 scripts/preguntar.py "buscar <texto conocido>"` |
 | Digest | `python3 scripts/digest.py` |
 | Sin OOM | `docker inspect -f '{{.State.OOMKilled}}' zbx-loki zbx-grafana` → `false` |
