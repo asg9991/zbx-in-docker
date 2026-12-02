@@ -199,3 +199,19 @@ bash scripts/revisar_drift.sh
 
 Si ese merge trae conflictos fuera de `client/`, no se resuelven a mano: es la
 misma señal de deriva del punto anterior.
+
+## Extensiones del sitio en nginx
+
+La plantilla genérica incluye `/etc/nginx/snippets/site/*.conf` dentro del
+server HTTPS. El directorio se monta desde `${DATA_DIR}/nginx-site`, vacío por
+defecto: un sitio agrega locations propias sin editar el archivo genérico.
+
+```nginx
+# ${DATA_DIR}/nginx-site/mi-servicio.conf
+location /mi-servicio/ {
+    proxy_pass http://mi-contenedor:8080/;
+}
+```
+
+El archivo vive en `client/` del repo del cliente y se copia a `DATA_DIR` en el
+deploy; nunca se parchea `docker/nginx/default.conf.template`.
