@@ -57,6 +57,10 @@ server {
     add_header X-Frame-Options SAMEORIGIN always;
     add_header X-Content-Type-Options nosniff always;
 
+    # Extensiones del sitio: locations adicionales sin tocar este archivo.
+    # El directorio se monta desde DATA_DIR/nginx-site (vacío por defecto).
+    include /etc/nginx/snippets/site/*.conf;
+
     location / {
         set $upstream http://zabbix-web:8080;
         proxy_pass $upstream;

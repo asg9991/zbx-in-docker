@@ -197,6 +197,8 @@ services:
       - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ${DATA_DIR:-/opt/monitoring/data}/certs:${CERT_DIR:-/etc/nginx/certs}:ro
       - ${DATA_DIR:-/opt/monitoring/data}/certbot-webroot:${ACME_WEBROOT:-/var/www/certbot}:rw
+      # Locations propias del sitio, sin editar la plantilla genérica.
+      - ${DATA_DIR:-/opt/monitoring/data}/nginx-site:/etc/nginx/snippets/site:ro
 
     networks:
       - frontend
