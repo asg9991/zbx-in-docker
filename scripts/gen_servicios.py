@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""Genera el dashboard "Estado de servicios" desde servicios.yml.
+"""Genera el dashboard "Estado de la Red" desde servicios.yml.
 
-Un panel por servicio con el estado derivado de los problemas de sus hosts:
-0 = sin problemas, 1 = degradado (severidad >= Media), 2 = critico (>= Alta).
+Arriba, un semaforo por servicio (estado derivado de los problemas de sus
+hosts: 0 = sin problemas, 1 = degradado, 2 = critico). Abajo, la salud de la
+red: problemas graves, avisos, equipos caidos, que esta pasando ahora, eventos
+de las ultimas 24 h y ultimos avisos de los equipos.
+
+Los paneles de salud son fijos y viven en
+`docker/observability/grafana/panels/red-salud.json`; este script los coloca
+debajo de los semaforos.
 
 Uso: python3 scripts/gen_servicios.py [servicios.yml] [--resolve]
 """
@@ -22,7 +28,8 @@ import queries  # noqa: E402
 
 API_URL = os.getenv("ZBX_API_URL", "http://127.0.0.1/api_jsonrpc.php")
 CLASES = ROOT / "docker/observability/clases/clases.yaml"
-SALIDA = ROOT / "docker/observability/grafana/dashboards/Cliente/servicios.json"
+SALIDA = ROOT / "docker/observability/grafana/dashboards/Cliente/estado-servicio.json"
+PANELES_RED = ROOT / "docker/observability/grafana/panels/red-salud.json"
 
 NAV = [
     {"type": "dashboards", "title": "Estado General", "tags": ["nav", "cliente"],
@@ -185,28 +192,11 @@ def main() -> int:
                                "properties": [{"id": "custom.hidden", "value": True}]}]},
         })
 
-    detalle = queries.problemas_de([h for s in servicios for h in s["hostids"]])
-    paneles.append({
-        "type": "table", "title": "Problemas de los servicios críticos", "id": 90,
-        "datasource": {"type": "yesoreyeram-infinity-datasource", "uid": "zabbix-api"},
-        "gridPos": {"h": 9, "w": 24, "x": 0, "y": (len(servicios) + 2) // 3 * 4},
-        "targets": [detalle],
-        "options": {"cellHeight": "sm", "showHeader": True,
-                    "footer": {"countRows": True, "fields": "", "reducer": ["count"], "show": True},
-                    "sortBy": [{"desc": True, "displayName": "Gravedad"}]},
-        "fieldConfig": {"defaults": {
-            "custom": {"align": "auto", "cellOptions": {"type": "auto"}, "inspect": False},
-            "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": None}]}},
-            "overrides": [
-                {"matcher": {"id": "byName", "options": "Gravedad"}, "properties": [
-                    {"id": "mappings", "value": [
-                        {"type": "value", "options": {"2": {"text": "Aviso", "color": "semi-dark-yellow", "index": 0}}},
-                        {"type": "value", "options": {"3": {"text": "Media", "color": "semi-dark-orange", "index": 1}}},
-                        {"type": "value", "options": {"4": {"text": "Alta", "color": "semi-dark-red", "index": 2}}},
-                        {"type": "value", "options": {"5": {"text": "Desastre", "color": "dark-red", "index": 3}}}]},
-                    {"id": "custom.cellOptions", "value": {"type": "color-background"}},
-                    {"id": "custom.width", "value": 140}]}]},
-    })
+    # Salud de la red debajo de los semaforos: paneles fijos del fragmento.
+    y_red = (len(servicios) + 2) // 3 * 4
+    for panel in json.loads(PANELES_RED.read_text()):
+        panel["gridPos"]["y"] += y_red
+        paneles.append(panel)
 
     dash = {
         "annotations": {"list": []}, "editable": False, "fiscalYearStartMonth": 0,
@@ -214,11 +204,12 @@ def main() -> int:
         "refresh": "1m", "schemaVersion": 39, "tags": ["nav", "cliente", "servicios"],
         "templating": {"list": []}, "time": {"from": "now-24h", "to": "now"},
         "timepicker": {"hidden": True}, "timezone": "browser",
-        "title": "Estado de servicios", "uid": "servicios", "version": 1, "weekStart": "",
+        "title": "Estado de la Red", "uid": "estado-servicio", "version": 1, "weekStart": "",
     }
     SALIDA.parent.mkdir(parents=True, exist_ok=True)
     SALIDA.write_text(json.dumps(dash, indent=2, ensure_ascii=False) + "\n")
-    print(f"{SALIDA.relative_to(ROOT)}: {len(servicios)} servicios -> uid servicios")
+    print(f"{SALIDA.relative_to(ROOT)}: {len(servicios)} servicios + salud de red "
+          f"-> uid estado-servicio")
     return 0
 
 

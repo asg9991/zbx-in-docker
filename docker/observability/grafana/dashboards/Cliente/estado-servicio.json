@@ -50,7 +50,7 @@
   "panels": [
     {
       "type": "stat",
-      "title": "Problemas graves",
+      "title": "Internet",
       "id": 1,
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -61,6 +61,651 @@
         "w": 8,
         "x": 0,
         "y": 0
+      },
+      "targets": [
+        {
+          "refId": "s0",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"e_0\": ($count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"link caido\") or $contains($lowercase(name), \"link down\") or $contains($lowercase(name), \"interface down\") or $contains($lowercase(name), \"unavailable\") or $contains($lowercase(name), \"enlace caido\") or $contains($lowercase(name), \"enlace caído\") or $contains($lowercase(name), \"sin respuesta a ping\") or $contains($lowercase(name), \"lower speed\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ont-\") or $contains($lowercase(name), \"ont \") or $contains($lowercase(name), \"pon-\") or $contains($lowercase(name), \"pon \") or $contains($lowercase(name), \"dyinggasp\") or $contains($lowercase(name), \"perdida de senal\") or $contains($lowercase(name), \"pérdida de señal\") or $contains($lowercase(name), \"sin senal\") or $contains($lowercase(name), \"sin señal\") or $contains($lowercase(name), \"los:\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"no traffic\") or $contains($lowercase(name), \"sin trafico\") or $contains($lowercase(name), \"sin tráfico\") or $contains($lowercase(name), \"no data sent\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"tasa de errores\") or $contains($lowercase(name), \"wlan\") or $contains($lowercase(name), \"clientes\") or $contains($lowercase(name), \"deauth\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"disco\") or $contains($lowercase(name), \"disk\") or $contains($lowercase(name), \"filesystem\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"memoria\") or $contains($lowercase(name), \"memory\") or $contains($lowercase(name), \"swap\") or $contains($lowercase(name), \"oom\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"ospf\") or $contains($lowercase(name), \"bgp\") or $contains($lowercase(name), \"neighbor\") or $contains($lowercase(name), \"adyacencia\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"servicio detenido\") or $contains($lowercase(name), \"service\") or $contains($lowercase(name), \"not running\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"ups\") or $contains($lowercase(name), \"bateria\") or $contains($lowercase(name), \"energia\") or $contains($lowercase(name), \"poe\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"login\") or $contains($lowercase(name), \"deny\") or $contains($lowercase(name), \"ips\") or $contains($lowercase(name), \"auth\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"cpu\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"latencia\") or $contains($lowercase(name), \"ping response time\") or $contains($lowercase(name), \"perdida\") or $contains($lowercase(name), \"packet loss\") or $contains($lowercase(name), \"loss\"))]) > 0) or $count(result[$number(severity) >= 4]) > $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"link caido\") or $contains($lowercase(name), \"link down\") or $contains($lowercase(name), \"interface down\") or $contains($lowercase(name), \"unavailable\") or $contains($lowercase(name), \"enlace caido\") or $contains($lowercase(name), \"enlace caído\") or $contains($lowercase(name), \"sin respuesta a ping\") or $contains($lowercase(name), \"lower speed\") or $contains($lowercase(name), \"ont-\") or $contains($lowercase(name), \"ont \") or $contains($lowercase(name), \"pon-\") or $contains($lowercase(name), \"pon \") or $contains($lowercase(name), \"dyinggasp\") or $contains($lowercase(name), \"perdida de senal\") or $contains($lowercase(name), \"pérdida de señal\") or $contains($lowercase(name), \"sin senal\") or $contains($lowercase(name), \"sin señal\") or $contains($lowercase(name), \"los:\") or $contains($lowercase(name), \"no traffic\") or $contains($lowercase(name), \"sin trafico\") or $contains($lowercase(name), \"sin tráfico\") or $contains($lowercase(name), \"no data sent\") or $contains($lowercase(name), \"tasa de errores\") or $contains($lowercase(name), \"wlan\") or $contains($lowercase(name), \"clientes\") or $contains($lowercase(name), \"deauth\") or $contains($lowercase(name), \"disco\") or $contains($lowercase(name), \"disk\") or $contains($lowercase(name), \"filesystem\") or $contains($lowercase(name), \"memoria\") or $contains($lowercase(name), \"memory\") or $contains($lowercase(name), \"swap\") or $contains($lowercase(name), \"oom\") or $contains($lowercase(name), \"ospf\") or $contains($lowercase(name), \"bgp\") or $contains($lowercase(name), \"neighbor\") or $contains($lowercase(name), \"adyacencia\") or $contains($lowercase(name), \"servicio detenido\") or $contains($lowercase(name), \"service\") or $contains($lowercase(name), \"not running\") or $contains($lowercase(name), \"ups\") or $contains($lowercase(name), \"bateria\") or $contains($lowercase(name), \"energia\") or $contains($lowercase(name), \"poe\") or $contains($lowercase(name), \"login\") or $contains($lowercase(name), \"deny\") or $contains($lowercase(name), \"ips\") or $contains($lowercase(name), \"auth\") or $contains($lowercase(name), \"cpu\") or $contains($lowercase(name), \"latencia\") or $contains($lowercase(name), \"ping response time\") or $contains($lowercase(name), \"perdida\") or $contains($lowercase(name), \"packet loss\") or $contains($lowercase(name), \"loss\"))]) ? 2 : ($count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"link caido\") or $contains($lowercase(name), \"link down\") or $contains($lowercase(name), \"interface down\") or $contains($lowercase(name), \"unavailable\") or $contains($lowercase(name), \"enlace caido\") or $contains($lowercase(name), \"enlace caído\") or $contains($lowercase(name), \"sin respuesta a ping\") or $contains($lowercase(name), \"lower speed\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ont-\") or $contains($lowercase(name), \"ont \") or $contains($lowercase(name), \"pon-\") or $contains($lowercase(name), \"pon \") or $contains($lowercase(name), \"dyinggasp\") or $contains($lowercase(name), \"perdida de senal\") or $contains($lowercase(name), \"pérdida de señal\") or $contains($lowercase(name), \"sin senal\") or $contains($lowercase(name), \"sin señal\") or $contains($lowercase(name), \"los:\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"no traffic\") or $contains($lowercase(name), \"sin trafico\") or $contains($lowercase(name), \"sin tráfico\") or $contains($lowercase(name), \"no data sent\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"tasa de errores\") or $contains($lowercase(name), \"wlan\") or $contains($lowercase(name), \"clientes\") or $contains($lowercase(name), \"deauth\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"disco\") or $contains($lowercase(name), \"disk\") or $contains($lowercase(name), \"filesystem\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"memoria\") or $contains($lowercase(name), \"memory\") or $contains($lowercase(name), \"swap\") or $contains($lowercase(name), \"oom\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ospf\") or $contains($lowercase(name), \"bgp\") or $contains($lowercase(name), \"neighbor\") or $contains($lowercase(name), \"adyacencia\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"servicio detenido\") or $contains($lowercase(name), \"service\") or $contains($lowercase(name), \"not running\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ups\") or $contains($lowercase(name), \"bateria\") or $contains($lowercase(name), \"energia\") or $contains($lowercase(name), \"poe\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"login\") or $contains($lowercase(name), \"deny\") or $contains($lowercase(name), \"ips\") or $contains($lowercase(name), \"auth\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"cpu\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"latencia\") or $contains($lowercase(name), \"ping response time\") or $contains($lowercase(name), \"perdida\") or $contains($lowercase(name), \"packet loss\") or $contains($lowercase(name), \"loss\"))]) > 0 ? 1 : 0), \"n_0\": $string($count(result)) & \" problemas\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10665\", \"10652\"], \"recent\": false, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "e_0",
+              "text": "e_0",
+              "type": "number"
+            },
+            {
+              "selector": "n_0",
+              "text": "n_0",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "e_0",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Sin datos",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "semi-dark-green",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Degradado",
+                  "color": "semi-dark-orange",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "value",
+              "options": {
+                "2": {
+                  "text": "Crítico",
+                  "color": "semi-dark-red",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n_0"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Red de acceso",
+      "id": 2,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "zabbix-api"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "s1",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"e_1\": ($count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"link caido\") or $contains($lowercase(name), \"link down\") or $contains($lowercase(name), \"interface down\") or $contains($lowercase(name), \"unavailable\") or $contains($lowercase(name), \"enlace caido\") or $contains($lowercase(name), \"enlace caído\") or $contains($lowercase(name), \"sin respuesta a ping\") or $contains($lowercase(name), \"lower speed\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ont-\") or $contains($lowercase(name), \"ont \") or $contains($lowercase(name), \"pon-\") or $contains($lowercase(name), \"pon \") or $contains($lowercase(name), \"dyinggasp\") or $contains($lowercase(name), \"perdida de senal\") or $contains($lowercase(name), \"pérdida de señal\") or $contains($lowercase(name), \"sin senal\") or $contains($lowercase(name), \"sin señal\") or $contains($lowercase(name), \"los:\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"no traffic\") or $contains($lowercase(name), \"sin trafico\") or $contains($lowercase(name), \"sin tráfico\") or $contains($lowercase(name), \"no data sent\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"tasa de errores\") or $contains($lowercase(name), \"wlan\") or $contains($lowercase(name), \"clientes\") or $contains($lowercase(name), \"deauth\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"disco\") or $contains($lowercase(name), \"disk\") or $contains($lowercase(name), \"filesystem\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"memoria\") or $contains($lowercase(name), \"memory\") or $contains($lowercase(name), \"swap\") or $contains($lowercase(name), \"oom\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"ospf\") or $contains($lowercase(name), \"bgp\") or $contains($lowercase(name), \"neighbor\") or $contains($lowercase(name), \"adyacencia\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"servicio detenido\") or $contains($lowercase(name), \"service\") or $contains($lowercase(name), \"not running\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"ups\") or $contains($lowercase(name), \"bateria\") or $contains($lowercase(name), \"energia\") or $contains($lowercase(name), \"poe\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"login\") or $contains($lowercase(name), \"deny\") or $contains($lowercase(name), \"ips\") or $contains($lowercase(name), \"auth\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"cpu\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"latencia\") or $contains($lowercase(name), \"ping response time\") or $contains($lowercase(name), \"perdida\") or $contains($lowercase(name), \"packet loss\") or $contains($lowercase(name), \"loss\"))]) > 0) or $count(result[$number(severity) >= 4]) > $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"link caido\") or $contains($lowercase(name), \"link down\") or $contains($lowercase(name), \"interface down\") or $contains($lowercase(name), \"unavailable\") or $contains($lowercase(name), \"enlace caido\") or $contains($lowercase(name), \"enlace caído\") or $contains($lowercase(name), \"sin respuesta a ping\") or $contains($lowercase(name), \"lower speed\") or $contains($lowercase(name), \"ont-\") or $contains($lowercase(name), \"ont \") or $contains($lowercase(name), \"pon-\") or $contains($lowercase(name), \"pon \") or $contains($lowercase(name), \"dyinggasp\") or $contains($lowercase(name), \"perdida de senal\") or $contains($lowercase(name), \"pérdida de señal\") or $contains($lowercase(name), \"sin senal\") or $contains($lowercase(name), \"sin señal\") or $contains($lowercase(name), \"los:\") or $contains($lowercase(name), \"no traffic\") or $contains($lowercase(name), \"sin trafico\") or $contains($lowercase(name), \"sin tráfico\") or $contains($lowercase(name), \"no data sent\") or $contains($lowercase(name), \"tasa de errores\") or $contains($lowercase(name), \"wlan\") or $contains($lowercase(name), \"clientes\") or $contains($lowercase(name), \"deauth\") or $contains($lowercase(name), \"disco\") or $contains($lowercase(name), \"disk\") or $contains($lowercase(name), \"filesystem\") or $contains($lowercase(name), \"memoria\") or $contains($lowercase(name), \"memory\") or $contains($lowercase(name), \"swap\") or $contains($lowercase(name), \"oom\") or $contains($lowercase(name), \"ospf\") or $contains($lowercase(name), \"bgp\") or $contains($lowercase(name), \"neighbor\") or $contains($lowercase(name), \"adyacencia\") or $contains($lowercase(name), \"servicio detenido\") or $contains($lowercase(name), \"service\") or $contains($lowercase(name), \"not running\") or $contains($lowercase(name), \"ups\") or $contains($lowercase(name), \"bateria\") or $contains($lowercase(name), \"energia\") or $contains($lowercase(name), \"poe\") or $contains($lowercase(name), \"login\") or $contains($lowercase(name), \"deny\") or $contains($lowercase(name), \"ips\") or $contains($lowercase(name), \"auth\") or $contains($lowercase(name), \"cpu\") or $contains($lowercase(name), \"latencia\") or $contains($lowercase(name), \"ping response time\") or $contains($lowercase(name), \"perdida\") or $contains($lowercase(name), \"packet loss\") or $contains($lowercase(name), \"loss\"))]) ? 2 : ($count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"link caido\") or $contains($lowercase(name), \"link down\") or $contains($lowercase(name), \"interface down\") or $contains($lowercase(name), \"unavailable\") or $contains($lowercase(name), \"enlace caido\") or $contains($lowercase(name), \"enlace caído\") or $contains($lowercase(name), \"sin respuesta a ping\") or $contains($lowercase(name), \"lower speed\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ont-\") or $contains($lowercase(name), \"ont \") or $contains($lowercase(name), \"pon-\") or $contains($lowercase(name), \"pon \") or $contains($lowercase(name), \"dyinggasp\") or $contains($lowercase(name), \"perdida de senal\") or $contains($lowercase(name), \"pérdida de señal\") or $contains($lowercase(name), \"sin senal\") or $contains($lowercase(name), \"sin señal\") or $contains($lowercase(name), \"los:\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"no traffic\") or $contains($lowercase(name), \"sin trafico\") or $contains($lowercase(name), \"sin tráfico\") or $contains($lowercase(name), \"no data sent\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"tasa de errores\") or $contains($lowercase(name), \"wlan\") or $contains($lowercase(name), \"clientes\") or $contains($lowercase(name), \"deauth\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"disco\") or $contains($lowercase(name), \"disk\") or $contains($lowercase(name), \"filesystem\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"memoria\") or $contains($lowercase(name), \"memory\") or $contains($lowercase(name), \"swap\") or $contains($lowercase(name), \"oom\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ospf\") or $contains($lowercase(name), \"bgp\") or $contains($lowercase(name), \"neighbor\") or $contains($lowercase(name), \"adyacencia\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"servicio detenido\") or $contains($lowercase(name), \"service\") or $contains($lowercase(name), \"not running\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ups\") or $contains($lowercase(name), \"bateria\") or $contains($lowercase(name), \"energia\") or $contains($lowercase(name), \"poe\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"login\") or $contains($lowercase(name), \"deny\") or $contains($lowercase(name), \"ips\") or $contains($lowercase(name), \"auth\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"cpu\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"latencia\") or $contains($lowercase(name), \"ping response time\") or $contains($lowercase(name), \"perdida\") or $contains($lowercase(name), \"packet loss\") or $contains($lowercase(name), \"loss\"))]) > 0 ? 1 : 0), \"n_1\": $string($count(result)) & \" problemas\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10660\", \"10666\", \"10651\", \"10654\"], \"recent\": false, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "e_1",
+              "text": "e_1",
+              "type": "number"
+            },
+            {
+              "selector": "n_1",
+              "text": "n_1",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "e_1",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Sin datos",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "semi-dark-green",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Degradado",
+                  "color": "semi-dark-orange",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "value",
+              "options": {
+                "2": {
+                  "text": "Crítico",
+                  "color": "semi-dark-red",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n_1"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Servidores",
+      "id": 3,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "zabbix-api"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "s2",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"e_2\": ($count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"link caido\") or $contains($lowercase(name), \"link down\") or $contains($lowercase(name), \"interface down\") or $contains($lowercase(name), \"unavailable\") or $contains($lowercase(name), \"enlace caido\") or $contains($lowercase(name), \"enlace caído\") or $contains($lowercase(name), \"sin respuesta a ping\") or $contains($lowercase(name), \"lower speed\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ont-\") or $contains($lowercase(name), \"ont \") or $contains($lowercase(name), \"pon-\") or $contains($lowercase(name), \"pon \") or $contains($lowercase(name), \"dyinggasp\") or $contains($lowercase(name), \"perdida de senal\") or $contains($lowercase(name), \"pérdida de señal\") or $contains($lowercase(name), \"sin senal\") or $contains($lowercase(name), \"sin señal\") or $contains($lowercase(name), \"los:\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"no traffic\") or $contains($lowercase(name), \"sin trafico\") or $contains($lowercase(name), \"sin tráfico\") or $contains($lowercase(name), \"no data sent\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"tasa de errores\") or $contains($lowercase(name), \"wlan\") or $contains($lowercase(name), \"clientes\") or $contains($lowercase(name), \"deauth\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"disco\") or $contains($lowercase(name), \"disk\") or $contains($lowercase(name), \"filesystem\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"memoria\") or $contains($lowercase(name), \"memory\") or $contains($lowercase(name), \"swap\") or $contains($lowercase(name), \"oom\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"ospf\") or $contains($lowercase(name), \"bgp\") or $contains($lowercase(name), \"neighbor\") or $contains($lowercase(name), \"adyacencia\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"servicio detenido\") or $contains($lowercase(name), \"service\") or $contains($lowercase(name), \"not running\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"ups\") or $contains($lowercase(name), \"bateria\") or $contains($lowercase(name), \"energia\") or $contains($lowercase(name), \"poe\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"login\") or $contains($lowercase(name), \"deny\") or $contains($lowercase(name), \"ips\") or $contains($lowercase(name), \"auth\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"cpu\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"latencia\") or $contains($lowercase(name), \"ping response time\") or $contains($lowercase(name), \"perdida\") or $contains($lowercase(name), \"packet loss\") or $contains($lowercase(name), \"loss\"))]) > 0) or $count(result[$number(severity) >= 4]) > $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"link caido\") or $contains($lowercase(name), \"link down\") or $contains($lowercase(name), \"interface down\") or $contains($lowercase(name), \"unavailable\") or $contains($lowercase(name), \"enlace caido\") or $contains($lowercase(name), \"enlace caído\") or $contains($lowercase(name), \"sin respuesta a ping\") or $contains($lowercase(name), \"lower speed\") or $contains($lowercase(name), \"ont-\") or $contains($lowercase(name), \"ont \") or $contains($lowercase(name), \"pon-\") or $contains($lowercase(name), \"pon \") or $contains($lowercase(name), \"dyinggasp\") or $contains($lowercase(name), \"perdida de senal\") or $contains($lowercase(name), \"pérdida de señal\") or $contains($lowercase(name), \"sin senal\") or $contains($lowercase(name), \"sin señal\") or $contains($lowercase(name), \"los:\") or $contains($lowercase(name), \"no traffic\") or $contains($lowercase(name), \"sin trafico\") or $contains($lowercase(name), \"sin tráfico\") or $contains($lowercase(name), \"no data sent\") or $contains($lowercase(name), \"tasa de errores\") or $contains($lowercase(name), \"wlan\") or $contains($lowercase(name), \"clientes\") or $contains($lowercase(name), \"deauth\") or $contains($lowercase(name), \"disco\") or $contains($lowercase(name), \"disk\") or $contains($lowercase(name), \"filesystem\") or $contains($lowercase(name), \"memoria\") or $contains($lowercase(name), \"memory\") or $contains($lowercase(name), \"swap\") or $contains($lowercase(name), \"oom\") or $contains($lowercase(name), \"ospf\") or $contains($lowercase(name), \"bgp\") or $contains($lowercase(name), \"neighbor\") or $contains($lowercase(name), \"adyacencia\") or $contains($lowercase(name), \"servicio detenido\") or $contains($lowercase(name), \"service\") or $contains($lowercase(name), \"not running\") or $contains($lowercase(name), \"ups\") or $contains($lowercase(name), \"bateria\") or $contains($lowercase(name), \"energia\") or $contains($lowercase(name), \"poe\") or $contains($lowercase(name), \"login\") or $contains($lowercase(name), \"deny\") or $contains($lowercase(name), \"ips\") or $contains($lowercase(name), \"auth\") or $contains($lowercase(name), \"cpu\") or $contains($lowercase(name), \"latencia\") or $contains($lowercase(name), \"ping response time\") or $contains($lowercase(name), \"perdida\") or $contains($lowercase(name), \"packet loss\") or $contains($lowercase(name), \"loss\"))]) ? 2 : ($count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"link caido\") or $contains($lowercase(name), \"link down\") or $contains($lowercase(name), \"interface down\") or $contains($lowercase(name), \"unavailable\") or $contains($lowercase(name), \"enlace caido\") or $contains($lowercase(name), \"enlace caído\") or $contains($lowercase(name), \"sin respuesta a ping\") or $contains($lowercase(name), \"lower speed\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ont-\") or $contains($lowercase(name), \"ont \") or $contains($lowercase(name), \"pon-\") or $contains($lowercase(name), \"pon \") or $contains($lowercase(name), \"dyinggasp\") or $contains($lowercase(name), \"perdida de senal\") or $contains($lowercase(name), \"pérdida de señal\") or $contains($lowercase(name), \"sin senal\") or $contains($lowercase(name), \"sin señal\") or $contains($lowercase(name), \"los:\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"no traffic\") or $contains($lowercase(name), \"sin trafico\") or $contains($lowercase(name), \"sin tráfico\") or $contains($lowercase(name), \"no data sent\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"tasa de errores\") or $contains($lowercase(name), \"wlan\") or $contains($lowercase(name), \"clientes\") or $contains($lowercase(name), \"deauth\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"disco\") or $contains($lowercase(name), \"disk\") or $contains($lowercase(name), \"filesystem\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"memoria\") or $contains($lowercase(name), \"memory\") or $contains($lowercase(name), \"swap\") or $contains($lowercase(name), \"oom\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ospf\") or $contains($lowercase(name), \"bgp\") or $contains($lowercase(name), \"neighbor\") or $contains($lowercase(name), \"adyacencia\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"servicio detenido\") or $contains($lowercase(name), \"service\") or $contains($lowercase(name), \"not running\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ups\") or $contains($lowercase(name), \"bateria\") or $contains($lowercase(name), \"energia\") or $contains($lowercase(name), \"poe\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"login\") or $contains($lowercase(name), \"deny\") or $contains($lowercase(name), \"ips\") or $contains($lowercase(name), \"auth\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"cpu\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"latencia\") or $contains($lowercase(name), \"ping response time\") or $contains($lowercase(name), \"perdida\") or $contains($lowercase(name), \"packet loss\") or $contains($lowercase(name), \"loss\"))]) > 0 ? 1 : 0), \"n_2\": $string($count(result)) & \" problemas\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10653\", \"10667\"], \"recent\": false, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "e_2",
+              "text": "e_2",
+              "type": "number"
+            },
+            {
+              "selector": "n_2",
+              "text": "n_2",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "e_2",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Sin datos",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "semi-dark-green",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Degradado",
+                  "color": "semi-dark-orange",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "value",
+              "options": {
+                "2": {
+                  "text": "Crítico",
+                  "color": "semi-dark-red",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n_2"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Telefonía",
+      "id": 4,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "zabbix-api"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "s3",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"e_3\": ($count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"link caido\") or $contains($lowercase(name), \"link down\") or $contains($lowercase(name), \"interface down\") or $contains($lowercase(name), \"unavailable\") or $contains($lowercase(name), \"enlace caido\") or $contains($lowercase(name), \"enlace caído\") or $contains($lowercase(name), \"sin respuesta a ping\") or $contains($lowercase(name), \"lower speed\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ont-\") or $contains($lowercase(name), \"ont \") or $contains($lowercase(name), \"pon-\") or $contains($lowercase(name), \"pon \") or $contains($lowercase(name), \"dyinggasp\") or $contains($lowercase(name), \"perdida de senal\") or $contains($lowercase(name), \"pérdida de señal\") or $contains($lowercase(name), \"sin senal\") or $contains($lowercase(name), \"sin señal\") or $contains($lowercase(name), \"los:\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"no traffic\") or $contains($lowercase(name), \"sin trafico\") or $contains($lowercase(name), \"sin tráfico\") or $contains($lowercase(name), \"no data sent\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"tasa de errores\") or $contains($lowercase(name), \"wlan\") or $contains($lowercase(name), \"clientes\") or $contains($lowercase(name), \"deauth\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"disco\") or $contains($lowercase(name), \"disk\") or $contains($lowercase(name), \"filesystem\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"memoria\") or $contains($lowercase(name), \"memory\") or $contains($lowercase(name), \"swap\") or $contains($lowercase(name), \"oom\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"ospf\") or $contains($lowercase(name), \"bgp\") or $contains($lowercase(name), \"neighbor\") or $contains($lowercase(name), \"adyacencia\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"servicio detenido\") or $contains($lowercase(name), \"service\") or $contains($lowercase(name), \"not running\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"ups\") or $contains($lowercase(name), \"bateria\") or $contains($lowercase(name), \"energia\") or $contains($lowercase(name), \"poe\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"login\") or $contains($lowercase(name), \"deny\") or $contains($lowercase(name), \"ips\") or $contains($lowercase(name), \"auth\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"cpu\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"latencia\") or $contains($lowercase(name), \"ping response time\") or $contains($lowercase(name), \"perdida\") or $contains($lowercase(name), \"packet loss\") or $contains($lowercase(name), \"loss\"))]) > 0) or $count(result[$number(severity) >= 4]) > $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"link caido\") or $contains($lowercase(name), \"link down\") or $contains($lowercase(name), \"interface down\") or $contains($lowercase(name), \"unavailable\") or $contains($lowercase(name), \"enlace caido\") or $contains($lowercase(name), \"enlace caído\") or $contains($lowercase(name), \"sin respuesta a ping\") or $contains($lowercase(name), \"lower speed\") or $contains($lowercase(name), \"ont-\") or $contains($lowercase(name), \"ont \") or $contains($lowercase(name), \"pon-\") or $contains($lowercase(name), \"pon \") or $contains($lowercase(name), \"dyinggasp\") or $contains($lowercase(name), \"perdida de senal\") or $contains($lowercase(name), \"pérdida de señal\") or $contains($lowercase(name), \"sin senal\") or $contains($lowercase(name), \"sin señal\") or $contains($lowercase(name), \"los:\") or $contains($lowercase(name), \"no traffic\") or $contains($lowercase(name), \"sin trafico\") or $contains($lowercase(name), \"sin tráfico\") or $contains($lowercase(name), \"no data sent\") or $contains($lowercase(name), \"tasa de errores\") or $contains($lowercase(name), \"wlan\") or $contains($lowercase(name), \"clientes\") or $contains($lowercase(name), \"deauth\") or $contains($lowercase(name), \"disco\") or $contains($lowercase(name), \"disk\") or $contains($lowercase(name), \"filesystem\") or $contains($lowercase(name), \"memoria\") or $contains($lowercase(name), \"memory\") or $contains($lowercase(name), \"swap\") or $contains($lowercase(name), \"oom\") or $contains($lowercase(name), \"ospf\") or $contains($lowercase(name), \"bgp\") or $contains($lowercase(name), \"neighbor\") or $contains($lowercase(name), \"adyacencia\") or $contains($lowercase(name), \"servicio detenido\") or $contains($lowercase(name), \"service\") or $contains($lowercase(name), \"not running\") or $contains($lowercase(name), \"ups\") or $contains($lowercase(name), \"bateria\") or $contains($lowercase(name), \"energia\") or $contains($lowercase(name), \"poe\") or $contains($lowercase(name), \"login\") or $contains($lowercase(name), \"deny\") or $contains($lowercase(name), \"ips\") or $contains($lowercase(name), \"auth\") or $contains($lowercase(name), \"cpu\") or $contains($lowercase(name), \"latencia\") or $contains($lowercase(name), \"ping response time\") or $contains($lowercase(name), \"perdida\") or $contains($lowercase(name), \"packet loss\") or $contains($lowercase(name), \"loss\"))]) ? 2 : ($count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"link caido\") or $contains($lowercase(name), \"link down\") or $contains($lowercase(name), \"interface down\") or $contains($lowercase(name), \"unavailable\") or $contains($lowercase(name), \"enlace caido\") or $contains($lowercase(name), \"enlace caído\") or $contains($lowercase(name), \"sin respuesta a ping\") or $contains($lowercase(name), \"lower speed\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ont-\") or $contains($lowercase(name), \"ont \") or $contains($lowercase(name), \"pon-\") or $contains($lowercase(name), \"pon \") or $contains($lowercase(name), \"dyinggasp\") or $contains($lowercase(name), \"perdida de senal\") or $contains($lowercase(name), \"pérdida de señal\") or $contains($lowercase(name), \"sin senal\") or $contains($lowercase(name), \"sin señal\") or $contains($lowercase(name), \"los:\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"no traffic\") or $contains($lowercase(name), \"sin trafico\") or $contains($lowercase(name), \"sin tráfico\") or $contains($lowercase(name), \"no data sent\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"tasa de errores\") or $contains($lowercase(name), \"wlan\") or $contains($lowercase(name), \"clientes\") or $contains($lowercase(name), \"deauth\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"disco\") or $contains($lowercase(name), \"disk\") or $contains($lowercase(name), \"filesystem\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"memoria\") or $contains($lowercase(name), \"memory\") or $contains($lowercase(name), \"swap\") or $contains($lowercase(name), \"oom\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ospf\") or $contains($lowercase(name), \"bgp\") or $contains($lowercase(name), \"neighbor\") or $contains($lowercase(name), \"adyacencia\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"servicio detenido\") or $contains($lowercase(name), \"service\") or $contains($lowercase(name), \"not running\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ups\") or $contains($lowercase(name), \"bateria\") or $contains($lowercase(name), \"energia\") or $contains($lowercase(name), \"poe\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"login\") or $contains($lowercase(name), \"deny\") or $contains($lowercase(name), \"ips\") or $contains($lowercase(name), \"auth\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"cpu\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"latencia\") or $contains($lowercase(name), \"ping response time\") or $contains($lowercase(name), \"perdida\") or $contains($lowercase(name), \"packet loss\") or $contains($lowercase(name), \"loss\"))]) > 0 ? 1 : 0), \"n_3\": $string($count(result)) & \" problemas\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10668\"], \"recent\": false, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "e_3",
+              "text": "e_3",
+              "type": "number"
+            },
+            {
+              "selector": "n_3",
+              "text": "n_3",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "e_3",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Sin datos",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "semi-dark-green",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Degradado",
+                  "color": "semi-dark-orange",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "value",
+              "options": {
+                "2": {
+                  "text": "Crítico",
+                  "color": "semi-dark-red",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n_3"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Energía",
+      "id": 5,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "zabbix-api"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "s4",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"e_4\": ($count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"link caido\") or $contains($lowercase(name), \"link down\") or $contains($lowercase(name), \"interface down\") or $contains($lowercase(name), \"unavailable\") or $contains($lowercase(name), \"enlace caido\") or $contains($lowercase(name), \"enlace caído\") or $contains($lowercase(name), \"sin respuesta a ping\") or $contains($lowercase(name), \"lower speed\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ont-\") or $contains($lowercase(name), \"ont \") or $contains($lowercase(name), \"pon-\") or $contains($lowercase(name), \"pon \") or $contains($lowercase(name), \"dyinggasp\") or $contains($lowercase(name), \"perdida de senal\") or $contains($lowercase(name), \"pérdida de señal\") or $contains($lowercase(name), \"sin senal\") or $contains($lowercase(name), \"sin señal\") or $contains($lowercase(name), \"los:\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"no traffic\") or $contains($lowercase(name), \"sin trafico\") or $contains($lowercase(name), \"sin tráfico\") or $contains($lowercase(name), \"no data sent\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"tasa de errores\") or $contains($lowercase(name), \"wlan\") or $contains($lowercase(name), \"clientes\") or $contains($lowercase(name), \"deauth\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"disco\") or $contains($lowercase(name), \"disk\") or $contains($lowercase(name), \"filesystem\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"memoria\") or $contains($lowercase(name), \"memory\") or $contains($lowercase(name), \"swap\") or $contains($lowercase(name), \"oom\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"ospf\") or $contains($lowercase(name), \"bgp\") or $contains($lowercase(name), \"neighbor\") or $contains($lowercase(name), \"adyacencia\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"servicio detenido\") or $contains($lowercase(name), \"service\") or $contains($lowercase(name), \"not running\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"ups\") or $contains($lowercase(name), \"bateria\") or $contains($lowercase(name), \"energia\") or $contains($lowercase(name), \"poe\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"login\") or $contains($lowercase(name), \"deny\") or $contains($lowercase(name), \"ips\") or $contains($lowercase(name), \"auth\"))]) > 0 or $count(result[$number(severity) >= 5 and ($contains($lowercase(name), \"cpu\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"latencia\") or $contains($lowercase(name), \"ping response time\") or $contains($lowercase(name), \"perdida\") or $contains($lowercase(name), \"packet loss\") or $contains($lowercase(name), \"loss\"))]) > 0) or $count(result[$number(severity) >= 4]) > $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"link caido\") or $contains($lowercase(name), \"link down\") or $contains($lowercase(name), \"interface down\") or $contains($lowercase(name), \"unavailable\") or $contains($lowercase(name), \"enlace caido\") or $contains($lowercase(name), \"enlace caído\") or $contains($lowercase(name), \"sin respuesta a ping\") or $contains($lowercase(name), \"lower speed\") or $contains($lowercase(name), \"ont-\") or $contains($lowercase(name), \"ont \") or $contains($lowercase(name), \"pon-\") or $contains($lowercase(name), \"pon \") or $contains($lowercase(name), \"dyinggasp\") or $contains($lowercase(name), \"perdida de senal\") or $contains($lowercase(name), \"pérdida de señal\") or $contains($lowercase(name), \"sin senal\") or $contains($lowercase(name), \"sin señal\") or $contains($lowercase(name), \"los:\") or $contains($lowercase(name), \"no traffic\") or $contains($lowercase(name), \"sin trafico\") or $contains($lowercase(name), \"sin tráfico\") or $contains($lowercase(name), \"no data sent\") or $contains($lowercase(name), \"tasa de errores\") or $contains($lowercase(name), \"wlan\") or $contains($lowercase(name), \"clientes\") or $contains($lowercase(name), \"deauth\") or $contains($lowercase(name), \"disco\") or $contains($lowercase(name), \"disk\") or $contains($lowercase(name), \"filesystem\") or $contains($lowercase(name), \"memoria\") or $contains($lowercase(name), \"memory\") or $contains($lowercase(name), \"swap\") or $contains($lowercase(name), \"oom\") or $contains($lowercase(name), \"ospf\") or $contains($lowercase(name), \"bgp\") or $contains($lowercase(name), \"neighbor\") or $contains($lowercase(name), \"adyacencia\") or $contains($lowercase(name), \"servicio detenido\") or $contains($lowercase(name), \"service\") or $contains($lowercase(name), \"not running\") or $contains($lowercase(name), \"ups\") or $contains($lowercase(name), \"bateria\") or $contains($lowercase(name), \"energia\") or $contains($lowercase(name), \"poe\") or $contains($lowercase(name), \"login\") or $contains($lowercase(name), \"deny\") or $contains($lowercase(name), \"ips\") or $contains($lowercase(name), \"auth\") or $contains($lowercase(name), \"cpu\") or $contains($lowercase(name), \"latencia\") or $contains($lowercase(name), \"ping response time\") or $contains($lowercase(name), \"perdida\") or $contains($lowercase(name), \"packet loss\") or $contains($lowercase(name), \"loss\"))]) ? 2 : ($count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"link caido\") or $contains($lowercase(name), \"link down\") or $contains($lowercase(name), \"interface down\") or $contains($lowercase(name), \"unavailable\") or $contains($lowercase(name), \"enlace caido\") or $contains($lowercase(name), \"enlace caído\") or $contains($lowercase(name), \"sin respuesta a ping\") or $contains($lowercase(name), \"lower speed\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ont-\") or $contains($lowercase(name), \"ont \") or $contains($lowercase(name), \"pon-\") or $contains($lowercase(name), \"pon \") or $contains($lowercase(name), \"dyinggasp\") or $contains($lowercase(name), \"perdida de senal\") or $contains($lowercase(name), \"pérdida de señal\") or $contains($lowercase(name), \"sin senal\") or $contains($lowercase(name), \"sin señal\") or $contains($lowercase(name), \"los:\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"no traffic\") or $contains($lowercase(name), \"sin trafico\") or $contains($lowercase(name), \"sin tráfico\") or $contains($lowercase(name), \"no data sent\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"tasa de errores\") or $contains($lowercase(name), \"wlan\") or $contains($lowercase(name), \"clientes\") or $contains($lowercase(name), \"deauth\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"disco\") or $contains($lowercase(name), \"disk\") or $contains($lowercase(name), \"filesystem\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"memoria\") or $contains($lowercase(name), \"memory\") or $contains($lowercase(name), \"swap\") or $contains($lowercase(name), \"oom\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ospf\") or $contains($lowercase(name), \"bgp\") or $contains($lowercase(name), \"neighbor\") or $contains($lowercase(name), \"adyacencia\"))]) > 0 or $count(result[$number(severity) >= 3 and ($contains($lowercase(name), \"servicio detenido\") or $contains($lowercase(name), \"service\") or $contains($lowercase(name), \"not running\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"ups\") or $contains($lowercase(name), \"bateria\") or $contains($lowercase(name), \"energia\") or $contains($lowercase(name), \"poe\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"login\") or $contains($lowercase(name), \"deny\") or $contains($lowercase(name), \"ips\") or $contains($lowercase(name), \"auth\"))]) > 0 or $count(result[$number(severity) >= 4 and ($contains($lowercase(name), \"cpu\"))]) > 0 or $count(result[$number(severity) >= 2 and ($contains($lowercase(name), \"latencia\") or $contains($lowercase(name), \"ping response time\") or $contains($lowercase(name), \"perdida\") or $contains($lowercase(name), \"packet loss\") or $contains($lowercase(name), \"loss\"))]) > 0 ? 1 : 0), \"n_4\": $string($count(result)) & \" problemas\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10669\"], \"recent\": false, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "e_4",
+              "text": "e_4",
+              "type": "number"
+            },
+            {
+              "selector": "n_4",
+              "text": "n_4",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "e_4",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Sin datos",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "semi-dark-green",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Degradado",
+                  "color": "semi-dark-orange",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "value",
+              "options": {
+                "2": {
+                  "text": "Crítico",
+                  "color": "semi-dark-red",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n_4"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Problemas graves",
+      "id": 10,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "zabbix-api"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 8
       },
       "targets": [
         {
@@ -161,7 +806,7 @@
     {
       "type": "stat",
       "title": "Avisos",
-      "id": 2,
+      "id": 11,
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "zabbix-api"
@@ -170,7 +815,7 @@
         "h": 4,
         "w": 8,
         "x": 8,
-        "y": 0
+        "y": 8
       },
       "targets": [
         {
@@ -271,7 +916,7 @@
     {
       "type": "stat",
       "title": "Equipos caidos",
-      "id": 3,
+      "id": 12,
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "zabbix-api"
@@ -280,7 +925,7 @@
         "h": 4,
         "w": 8,
         "x": 16,
-        "y": 0
+        "y": 8
       },
       "targets": [
         {
@@ -355,7 +1000,7 @@
           "links": [
             {
               "title": "Ver equipos sin respuesta",
-              "url": "/d/salud-monitoreo?viewPanel=5",
+              "url": "/d/salud-monitoreo?viewPanel=21",
               "targetBlank": false
             }
           ]
@@ -502,9 +1147,9 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 5
+        "y": 13
       },
-      "id": 4,
+      "id": 20,
       "options": {
         "cellHeight": "sm",
         "footer": {
@@ -593,7 +1238,7 @@
     {
       "type": "bargauge",
       "title": "Eventos de red de las ultimas 24 h",
-      "id": 5,
+      "id": 21,
       "datasource": {
         "type": "loki",
         "uid": "loki"
@@ -602,7 +1247,7 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 12
+        "y": 20
       },
       "targets": [
         {
@@ -674,7 +1319,7 @@
                 "value": [
                   {
                     "title": "Ver detalle",
-                    "url": "/d/eventos?viewPanel=1",
+                    "url": "/d/salud-monitoreo?viewPanel=10",
                     "targetBlank": false
                   }
                 ]
@@ -703,7 +1348,7 @@
                 "value": [
                   {
                     "title": "Ver detalle",
-                    "url": "/d/eventos?viewPanel=2",
+                    "url": "/d/salud-monitoreo?viewPanel=11",
                     "targetBlank": false
                   }
                 ]
@@ -732,7 +1377,7 @@
                 "value": [
                   {
                     "title": "Ver detalle",
-                    "url": "/d/eventos?viewPanel=3",
+                    "url": "/d/salud-monitoreo?viewPanel=12",
                     "targetBlank": false
                   }
                 ]
@@ -769,9 +1414,9 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 19
+        "y": 27
       },
-      "id": 6,
+      "id": 22,
       "options": {
         "dedupStrategy": "none",
         "enableLogDetails": true,
@@ -795,35 +1440,6 @@
       ],
       "title": "Ultimos avisos de los equipos",
       "type": "logs"
-    },
-    {
-      "collapsed": true,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 28
-      },
-      "id": 7,
-      "panels": [
-        {
-          "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 29
-          },
-          "id": 8,
-          "options": {
-            "content": "### Vista tecnica\n\n- [Abrir dashboard tecnico](/d/tecnico-observabilidad) — logs completos y metricas de Zabbix.\n- [Salud del monitoreo](/d/salud-monitoreo) — items sin datos y equipos que dejaron de responder.\n- [Explorar logs (Explore)](/explore) — consultas ad-hoc.\n\nConsultas utiles en Explore (datasource **Loki**):\n\n| Que quiero | Consulta |\n| --- | --- |\n| Todo un equipo | `{host=\"nombre-del-equipo\"}` |\n| Solo errores | `{severity=~\"err|crit|alert|emerg\"}` |\n| Un equipo, solo errores | `{host=\"equipo\", severity=~\"err|crit\"}` |\n| Buscar texto | `{job=\"syslog\"} |= \"texto\"` |\n| Firewall | `{host=~\"fw-.*\"} |= \"deny\"` |\n| Logs del stack Zabbix | `{job=\"docker\"}` |\n\nGrafana es solo lectura: no cambia datos ni alertas (ADR 0001).",
-            "mode": "markdown"
-          },
-          "title": "Consultas y detalle",
-          "type": "text"
-        }
-      ],
-      "title": "Para tecnicos (avanzado)",
-      "type": "row"
     }
   ],
   "refresh": "1m",
@@ -831,9 +1447,7 @@
   "tags": [
     "nav",
     "cliente",
-    "estado",
-    "loki",
-    "zabbix"
+    "servicios"
   ],
   "templating": {
     "list": []
