@@ -514,10 +514,15 @@ def collect_host(host_config, config, walker=run_snmpwalk, ppp_walker=run_snmpwa
                 binary=snmp.get("binary", "snmpwalk"),
             )
             ppp_rows = parse_walk_output(ppp_raw, ppp_cfg["session_oid"])
-            if not ppp_rows:
-                # Walk de colas vacio: no se puede armar el mapa de dedicados,
-                # pero el conteo de sesiones ya salio del ifTable y se publica.
-                raise RuntimeError("el walk de la tabla de colas devolvio 0 filas")
+            if not ppp_rows and ppp["sessions"]:
+                # Sesiones en el ifTable pero tabla de colas vacia: dispositivo
+                # inconsistente. No se publica el mapa para no vaciar la LLD.
+                raise RuntimeError(
+                    "el walk de la tabla de colas devolvio 0 filas con %d sesiones activas"
+                    % ppp["sessions"])
+            # Sin sesiones ni colas el nodo no termina PPPoE: se publica el
+            # mapa vacio a proposito. La LLD de dedicados usa este item como
+            # master; sin valor nunca corre y los objetos viejos no se limpian.
             dedicated = filter_dedicated(ppp_rows, ppp_cfg.get("whitelist"))
             normalizaciones = ppp_cfg.get("name_normalizations") or {}
             for entry in dedicated:
