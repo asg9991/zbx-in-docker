@@ -101,19 +101,39 @@ fi
 echo "== disco"
 bash scripts/check_disk.sh >/dev/null 2>&1 && ok "espacio suficiente" || bad "poco espacio libre (scripts/check_disk.sh)"
 
+echo "== montaje de dashboards (grafana)"
+# Un bind mount de directorio no sigue un reemplazo de inodo (git checkout,
+# restore, borrar y recrear): Grafana queda viendo un directorio vacio y la
+# provision falla en silencio. Comparar dev:inodo del host y del contenedor
+# detecta el caso antes de mirar los dashboards.
+DASH_HOST="docker/observability/grafana/dashboards"
+if command -v docker >/dev/null 2>&1 && docker inspect zbx-grafana >/dev/null 2>&1; then
+  HOST_ID=$(stat -c '%d:%i' "$DASH_HOST" 2>/dev/null || true)
+  CONT_ID=$(docker exec zbx-grafana stat -c '%d:%i' /var/lib/grafana/dashboards 2>/dev/null || true)
+  if [ -z "$CONT_ID" ]; then
+    bad "no se pudo leer /var/lib/grafana/dashboards dentro de Grafana"
+  elif [ "$HOST_ID" != "$CONT_ID" ]; then
+    bad "bind mount viejo (host $HOST_ID != contenedor $CONT_ID): recrear con 'up -d --force-recreate grafana'"
+  else
+    ok "Grafana ve el directorio actual"
+  fi
+else
+  ok "Grafana no desplegado: sin verificar"
+fi
+
 echo "== dashboards servidos"
 if command -v curl >/dev/null; then
-  # UIDs desde los dashboards presentes: sirve en lab y en un cliente, sin
-  # listas hardcodeadas que se desactualizan.
-  UIDS=$(python3 - <<'PY_UIDS'
+  # UIDs y titulos esperados desde los dashboards presentes: sirve en lab y
+  # en un cliente, sin listas hardcodeadas que se desactualizan.
+  PAIRS=$(python3 - <<'PY_UIDS'
 import json, pathlib
 for f in sorted(pathlib.Path("docker/observability/grafana/dashboards").rglob("*.json")):
-    uid = json.loads(f.read_text()).get("uid")
-    if uid:
-        print(uid)
+    d = json.loads(f.read_text())
+    if d.get("uid"):
+        print(f"{d['uid']}\t{d.get('title', '')}")
 PY_UIDS
 )
-  [ -n "$UIDS" ] || bad "no se pudieron listar los dashboards"
+  [ -n "$PAIRS" ] || bad "no se pudieron listar los dashboards"
   GHOST="${GRAFANA_ROOT_URL:-$(grep -m1 '^GRAFANA_ROOT_URL=' docker/.env 2>/dev/null | cut -d= -f2)}"
   GHOST="${GHOST:-http://127.0.0.1/grafana/}"
   GBASE="${GHOST%/}"
@@ -126,10 +146,19 @@ PY_UIDS
     B=$(printf '%s:%s' "$U" "$P" | base64 -w0)
     AUTH=(-H "Authorization: Basic $B")
   fi
-  for uid in $UIDS; do
-    code=$(curl -s -o /dev/null -w '%{http_code}' "${AUTH[@]}" "$GBASE/d/$uid")
-    [ "$code" = "200" ] && ok "$uid" || bad "$uid ($code)"
-  done
+  # La API (no la SPA /d/<uid>, que devuelve 200 aunque el dashboard no
+  # exista) valida que el dashboard este provisionado y con el titulo actual.
+  GFJSON=$(mktemp)
+  while IFS=$'\t' read -r uid title; do
+    code=$(curl -s -o "$GFJSON" -w '%{http_code}' "${AUTH[@]}" "$GBASE/api/dashboards/uid/$uid")
+    if [ "$code" != "200" ]; then
+      bad "$uid ($code)"
+      continue
+    fi
+    got=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("dashboard",{}).get("title",""))' "$GFJSON")
+    [ "$got" = "$title" ] && ok "$uid" || bad "$uid: titulo '$got' (esperado '$title')"
+  done <<< "$PAIRS"
+  rm -f "$GFJSON"
 fi
 
 echo

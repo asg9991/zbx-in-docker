@@ -73,16 +73,16 @@ detalle → volver) sin las páginas eternas de Todd.
 
 | # | Mejora | Prioridad | Esfuerzo | Depende de |
 | --- | --- | --- | --- | --- |
-| P1 | Endurecer `check_all.sh`: validar cada dashboard por `/api/dashboards/uid/<uid>` (hoy `/d/<uid>` devuelve 200 aunque no exista) y fallar si falta | Alta | S | — |
-| P2 | Detectar mount viejo de Grafana: comparar inodo del directorio host con el del contenedor y avisar | Alta | S | — |
+| P1 | **Hecho 2026-12-03.** `check_all.sh` valida cada dashboard por `/api/dashboards/uid/<uid>` y compara el título (detecta provisión atrasada) | Alta | S | — |
+| P2 | **Hecho 2026-12-03.** Compara dev:inodo del directorio host y del contenedor; si difieren, falla con la orden de recrear | Alta | S | — |
 | P3 | Hub "Tráfico de Red" + detalles generados (Opción A) | Alta | M/L | `gen_trafico.py` |
 | P4 | "VLAN por nodo" como detalle, alimentado por el mapper de VLANs | Media | M | `vlan_mapper.py` |
 | P5 | Siembra del lab reproducible: backfill de logs sobre Loki vacío y opción de equipo caído simulado | Media | S | — |
 | P6 | Logs: variable por equipo y consultas guardadas en Explore (D16) | Baja | S/M | — |
 | P7 | Unificar el chequeo de "dashboards servidos" con títulos esperados (detectar títulos viejos por provisión atrasada) | Media | S | P1 |
 
-Orden sugerido: P1 + P2 (media hora, protegen contra el incidente del mount
-viejo), después P3, y P4/P5/P6 según prioridad del sitio.
+P1 + P2 quedaron hechos (2026-12-03). Sigue P3 (hub + detalles de
+tráfico); P4/P5/P6/P7 según prioridad del sitio.
 
 ## 4. Riesgos
 
