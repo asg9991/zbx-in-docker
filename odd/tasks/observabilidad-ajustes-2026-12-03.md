@@ -123,3 +123,14 @@ L6 (2026-12-03): nombres del switch y Capacidades.
 - Capacidades: 3 filas (CPU, Memoria, Disco) con **gauge** del estado actual
   (umbrales 70/85 %) y **time series** de 6 h por equipo. `setAlias($__zbx_host)`
   para nombres cortos; el plugin resuelve el host por serie en consultas de grupo.
+
+L7 (2026-12-03): P4, P5 y P6 del plan de tráfico.
+
+- P4 VLAN por nodo: en el lab las VLANs son interfaces lógicas (`section:
+  vlan`) del switch de acceso y del core; la LLD crea los ítems y el hub suma
+  la tarjeta "VLAN por nodo (Mbps)" con detalle `trafico-vlan` (un panel por
+  nodo, una línea por VLAN). En sitio real las descubre el mapper.
+- P5 siembra reproducible: `scripts/lab_sembrar_logs.py` (push directo a Loki
+  con `filename` por corrida). Documentado junto con las consultas de Explore.
+- P6 Logs: variable `Equipo` (label_values de Loki) y panel "Logs del equipo
+  seleccionado"; consultas sugeridas para Explore.

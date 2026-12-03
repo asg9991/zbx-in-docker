@@ -14,6 +14,7 @@ de drill-down no llevan `nav` y no se listan.
 | Cliente | `red-capacidad` | Tráfico de Red | cliente | Generado (`gen_trafico.py`) |
 | Cliente | `trafico-proveedores` | Tráfico - Proveedores | — (drill-down) | Generado (`gen_trafico.py`) |
 | Cliente | `trafico-nucleo` | Tráfico - Nodos y enlaces | — (drill-down) | Generado (`gen_trafico.py`) |
+| Cliente | `trafico-vlan` | Tráfico - VLAN por nodo | — (drill-down) | Generado (`gen_trafico.py`) |
 | Cliente | `trafico-acceso` | Tráfico - Acceso | — (drill-down) | Generado (`gen_trafico.py`) |
 | Cliente | `trafico-servicios` | Tráfico - Servidores y voz | — (drill-down) | Generado (`gen_trafico.py`) |
 | Cliente | `trafico-pon` | Tráfico - PON / OLT | — (drill-down) | Generado (`gen_trafico.py`) |

@@ -618,8 +618,40 @@ detalle muestra "Sin equipos caídos" (no "No Data").
 ### Hub de tráfico (2026-12-03)
 
 `Tráfico de Red` (`red-capacidad`) pasa a ser un **hub**: una tarjeta por
-dominio (proveedores, nodos y enlaces, acceso, servidores y voz, PON/OLT, WiFi)
+dominio (proveedores, nodos y enlaces, VLAN por nodo, acceso, servidores y voz, PON/OLT, WiFi)
 con la utilización de sus enlaces y un link al detalle. Los dashboards
 `trafico-*` tienen un panel por enlace y un link "← Volver a Tráfico de Red";
 no aparecen en el menú (se abren desde el hub). Todo se genera desde el mismo
 inventario `trafico/<sitio>.yml` con `scripts/gen_trafico.py`.
+
+
+### VLAN por nodo (2026-12-03)
+
+En el lab las VLANs se simulan como **interfaces lógicas** del switch de acceso
+y del core (`section: vlan` en `trafico/lab.yml`): el simulador publica el LLD
+`lab.if.discovery`, Zabbix crea los ítems por VLAN y el dashboard
+`trafico-vlan` muestra un panel por nodo con una línea por VLAN. En un sitio
+real las VLANs las descubre `vlan_mapper.py` y la LLD de VLANs crea los mismos
+ítems por VLAN; el generador no cambia.
+
+### Siembra histórica de logs (reproducible)
+
+Sobre un Loki con datos vivos no sirve el backfill por rsyslog (Loki rechaza
+entradas viejas en un stream con datos más nuevos). Para sembrar ~24 h de
+syslog directo al push API, con un `filename` propio por corrida:
+
+```bash
+docker exec -i lab-simulator python3 - --horas 24 < scripts/lab_sembrar_logs.py
+```
+
+Correrlo dos veces duplica líneas. En un Loki vacío, la vía normal es
+`LAB_BACKFILL_DAYS=24` al primer arranque del simulador.
+
+Consultas sugeridas para guardar en Explore (Loki):
+
+```logql
+{job="syslog"}
+{job="syslog", severity=~"err|crit|alert|emerg"}
+{job="syslog", host="fw-sim-08"}
+{job="docker"}
+```

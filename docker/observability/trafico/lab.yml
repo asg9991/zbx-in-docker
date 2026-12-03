@@ -91,6 +91,10 @@ devices:
         capacity: 2000
         baseline_in: 300
         baseline_out: 240
+      # VLANs del core (vista "VLAN por nodo"). En el lab se simulan como
+      # interfaces logicas; en un sitio real las descubre el mapper + LLD.
+      - {ifname: vlan100, section: vlan, role: vlan, capacity: 10000, baseline_in: 300, baseline_out: 120}
+      - {ifname: vlan200, section: vlan, role: vlan, capacity: 10000, baseline_in: 150, baseline_out: 60}
 
   - host: sw-sim-09
     label: Switch de acceso
@@ -105,6 +109,11 @@ devices:
       - {ifname: Gi1/0/6, section: acceso, role: access, capacity: 1000, baseline_in: 60,  baseline_out: 25, errors: true}
       - {ifname: Gi1/0/7, section: acceso, role: access, capacity: 100,  baseline_in: 5,   baseline_out: 2}
       - {ifname: Gi1/0/8, section: acceso, role: access, capacity: 1000, baseline_in: 15,  baseline_out: 6}
+      # VLANs del switch de acceso (vista "VLAN por nodo").
+      - {ifname: vlan10, section: vlan, role: vlan, capacity: 1000, baseline_in: 120, baseline_out: 40}
+      - {ifname: vlan20, section: vlan, role: vlan, capacity: 1000, baseline_in: 45,  baseline_out: 15}
+      - {ifname: vlan30, section: vlan, role: vlan, capacity: 1000, baseline_in: 18,  baseline_out: 6}
+      - {ifname: vlan40, section: vlan, role: vlan, capacity: 1000, baseline_in: 5,   baseline_out: 2}
 
   - host: olt-sim-01
     label: OLT

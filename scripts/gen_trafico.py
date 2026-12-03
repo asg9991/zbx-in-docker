@@ -26,6 +26,7 @@ DASH = ROOT / "docker/observability/grafana/dashboards"
 SECCIONES = [
     ("proveedores", "Proveedores"),
     ("nucleo", "Nodos y enlaces"),
+    ("vlan", "VLAN por nodo"),
     ("acceso", "Acceso"),
     ("servicios", "Servidores y voz"),
     ("pon", "PON / OLT"),
@@ -436,6 +437,14 @@ def _card(inv, seccion, titulo, grupo, pid, grid):
             f"{titulo} (Mbps)",
             "Trafico de entrada de cada enlace de nodos y borde.",
             t, n, k, pid, grid, links=[detalle])
+    if seccion == "vlan":
+        t, n, k = _targets_mbps(inv, seccion, grupo)
+        if not t:
+            return None
+        return panel_timeseries(
+            f"{titulo} (Mbps)",
+            "Trafico de entrada por VLAN y nodo en el rango de tiempo seleccionado.",
+            t, n, k, pid, grid, links=[detalle])
     if seccion == "acceso":
         t, n, k = _targets_mbps(inv, seccion, grupo, solo_kind="switch",
                                 alias_ifname=True)
@@ -557,6 +566,32 @@ def generar_detalle(inv: dict, seccion: str, titulo: str):
         return None
     paneles = [_panel_volver(inv["uid"])]
     pid, y = 2, 2
+    if seccion == "vlan":
+        por_host = {}
+        for d, i in enlaces:
+            por_host.setdefault(d["host"], (d, []))[1].append(i)
+        x = 0
+        for host, (dev, ifaces) in por_host.items():
+            targets, nombres, kinds = [], [], []
+            for n, itf in enumerate(ifaces):
+                targets.append(target(
+                    dev["host"],
+                    f"/^Trafico entrada {esc(itf['ifname'])} \\(Mbps\\)$/",
+                    grupo, f"V{n}", alias=itf["ifname"]))
+                nombres.append(itf["ifname"])
+                kinds.append(dev.get("kind"))
+            paneles.append(panel_timeseries(
+                f"{dev.get('label', host)} - VLANs",
+                "Trafico de entrada por VLAN.",
+                targets, nombres, kinds, pid,
+                {"h": 8, "w": 12, "x": x, "y": y}))
+            pid += 1
+            x += 12
+            if x >= 24:
+                x = 0
+                y += 8
+        return _dashboard(f"Trafico - {titulo}", f"trafico-{seccion}",
+                          ["red", "trafico"], paneles)
     if seccion == "pon":
         paneles.append(panel_barras(
             "ONUs online por PON", "ONUs registradas en cada puerto PON.",

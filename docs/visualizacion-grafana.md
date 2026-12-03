@@ -32,6 +32,7 @@ pero el tipo se elige por la pregunta, no por variar:
 | --- | --- | --- | --- |
 | Proveedores (%) | Bar gauge | % de capacidad | Utilización por enlace WAN |
 | Nodos y enlaces (Mbps) | Stat (baldosas) | Mbps de entrada | Tráfico por enlace de núcleo y borde |
+| VLAN por nodo (Mbps) | Time series | Mbps de entrada | Una línea por VLAN y nodo |
 | Switch Acceso (Mbps) | Bar gauge (nombres a la izquierda) | Mbps de entrada | Tráfico por puerto del switch |
 | Servidores y voz (Mbps) | Time series | Mbps de entrada | Tendencia en el rango elegido, una línea por enlace |
 | PON / OLT (%) | Gauge radial | % de utilización del PON | Uso del enlace, no cantidad de usuarios |

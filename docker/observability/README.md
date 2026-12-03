@@ -127,9 +127,9 @@ El token es de solo lectura (mismo usuario y rol) y no se versiona.
 | Carpeta | Para quién | Contenido |
 | --- | --- | --- |
 | **Cliente** → *Estado de la Red* | Cliente y gerencia | Semáforos por servicio crítico (OK / Degradado / Crítico) y salud de la red: problemas graves, avisos y equipos caídos; tabla de problemas con antigüedad; eventos por gravedad (24 h) y últimos avisos. Sin selector de tiempo |
-| **Cliente** → *Tráfico de Red* | Cliente | Hub resumido: una tarjeta por dominio (proveedores, nodos y enlaces, acceso, servidores y voz, PON/OLT, WiFi) con utilización y link al detalle. Los detalles `trafico-*` muestran un panel por enlace con in/out y umbrales sobre la capacidad contratada, y vuelven al hub |
+| **Cliente** → *Tráfico de Red* | Cliente | Hub resumido: una tarjeta por dominio (proveedores, nodos y enlaces, VLAN por nodo, acceso, servidores y voz, PON/OLT, WiFi) con utilización y link al detalle. Los detalles `trafico-*` muestran un panel por enlace con in/out y umbrales sobre la capacidad contratada, y vuelven al hub |
 | **Cliente** → *Capacidades* | Cliente | Estado actual (gauges) y tendencia de 6 h de CPU, memoria y disco por equipo, con umbrales 70/85 % |
-| **Tecnico** → *Logs* | Técnicos | Logs por fuente para análisis: equipos (syslog), firewall, red (switch/AP/OLT) y contenedores del stack |
+| **Tecnico** → *Logs* | Técnicos | Logs por fuente para análisis: equipos (syslog), firewall, red (switch/AP/OLT) y contenedores del stack; variable `Equipo` y panel filtrado |
 | **Tecnico** → *Problemas* | Técnicos | Tablas separadas por gravedad (Alta/Desastre y Media/Aviso) |
 | **Tecnico** → *Eventos* | Técnicos | Qué está pasando (eventos por severidad y logs) y si el monitoreo lo está viendo (items sin datos, equipos sin respuesta, cola de Zabbix) |
 | **Tecnico** → *General* | Técnicos | Mapa completo del sitio generado desde `maps/*.yml`, con iconos y color por estado (ver `docs/mapas-red.md`) |
