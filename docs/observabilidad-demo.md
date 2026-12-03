@@ -167,7 +167,7 @@ de aceptación; nada se marca hecho sin observarlo funcionando.
 | D13 | **Salud del monitoreo** *(prioridad 1 por auditoría)*: items sin datos, hosts sin agente, última actualización | Un monitoreo roto se detecta el mismo día |
 | D14 | **Capacidad**: disco/mem/CPU con proyección a 30 días | **parcial**: dashboard `Capacidades` con gauges; falta la proyección |
 | D15 | **Seguridad y accesos**: logins, denies, cambios | **parcial**: la clase `seguridad` y sus consultas existen; falta el dashboard |
-| D16 | **Depuración de logs**: filtros por equipo/hora + consultas guardadas + correlación evento↔log | **casi**: `eventos` dentro de *Eventos y salud* + drill-down `equipo` + digest cubren el flujo; faltan consultas guardadas en Explore |
+| D16 | **Depuración de logs**: filtros por equipo/hora + consultas guardadas + correlación evento↔log | **casi**: `eventos` dentro de *Eventos* + drill-down `equipo` + digest cubren el flujo; faltan consultas guardadas en Explore |
 
 ### Fase 3 — Producto demo
 
@@ -228,7 +228,7 @@ Pendiente de verificación visual: D5 (buckets diarios) y D3b.
 
 ### Estado D13 (hecho)
 
-Dashboard **Tecnico → Eventos y salud** (`/d/salud-monitoreo`), construido
+Dashboard **Tecnico → Eventos** (`/d/salud-monitoreo`), construido
 con el datasource Infinity que dejó D3b y el datasource Zabbix:
 
 | Panel | Fuente | Verificado |
@@ -587,10 +587,30 @@ equipo (problemas, tráfico y logs) o el panel de tráfico completo.
   (problemas graves, avisos, equipos caídos, tabla, eventos 24 h y logs).
   Lo genera `gen_servicios.py`; los paneles fijos viven en
   `docker/observability/grafana/panels/red-salud.json`.
-- **Técnico**: `Eventos de red` + `Salud del monitoreo` → **Eventos y salud**
+- **Técnico**: `Eventos de red` + `Salud del monitoreo` → **Eventos**
   (uid `salud-monitoreo`): eventos 24 h, logs por severidad, items sin datos,
   equipos sin respuesta y cola.
 - `Tecnico - observabilidad y logs` → **Logs**.
 - Mapas: `Mapa de red` → **General**; se eliminó `Mapa - núcleo y servidores`
   y se crearon **Access Point** (switch y APs) y **Servidores** (core y
   servidores).
+
+### Simulación de logs del lab (2026-12-03)
+
+Los dashboards de eventos leen de Loki; si no llega syslog, quedan vacíos.
+Dos cosas que hay que respetar en el lab:
+
+- `lab-simulator` tiene que estar en la red `frontend` para alcanzar a
+  `rsyslog:1514`. Un contenedor viejo (creado antes de ese cambio) no resuelve
+  `rsyslog` y los logs no llegan: se recrea con
+  `docker compose -f docker-compose.yml -f docker-compose.lab.yml \
+  -f docker-compose.observability.yml --profile lab --profile observability \
+  up -d --force-recreate lab-simulator`.
+- La siembra histórica (`LAB_BACKFILL_DAYS`) se corre **sobre un Loki vacío**
+  (primer arranque). Loki rechaza entradas viejas insertadas después de una
+  más nueva ("entry too far behind"); el backfill ahora reparte cada día en su
+  ventana de 24 h terminando en `now`.
+
+"Equipos sin respuesta" sale de `hostinterface.get` con `available=2`. El lab
+no fuerza un equipo caído: cuando no hay ninguno, el KPI muestra `0` y el
+detalle muestra "Sin equipos caídos" (no "No Data").

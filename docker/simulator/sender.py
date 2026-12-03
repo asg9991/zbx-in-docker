@@ -217,7 +217,17 @@ class SyslogSim:
                 return
 
     def run_backfill(self) -> None:
-        """Siembra historica: N dias hacia atras, repartido por hora."""
+        """Siembra historica: N dias completos hacia atras, repartido por hora.
+
+        Cada dia se ubica en su propia ventana de 24 h terminando en `now`
+        (day=1 va de now-24h a now), no en el dia calendario anterior: asi la
+        vista de 24 h del lab queda cubierta de punta a punta.
+
+        Requiere que Loki no tenga ya datos vivos para esos streams: Loki
+        rechaza entradas viejas insertadas despues de una mas nueva
+        ("entry too far behind"). Por eso la siembra se corre al levantar un
+        Loki vacio (LAB_BACKFILL_DAYS=... en el primer arranque).
+        """
         if self.backfill_days <= 0:
             return
         now = datetime.now()
@@ -227,13 +237,14 @@ class SyslogSim:
                 per_hour = float(device.get("per_hour", 0))
                 # Menos volumen cuanto mas atras, para que se vea natural.
                 factor = 1.0 if day <= 2 else 0.6
+                inicio = now - timedelta(days=day)
                 for hour in range(24):
                     n = int(round(per_hour * factor))
                     if n <= 0:
                         continue
-                    base = now - timedelta(days=day)
-                    when = base.replace(hour=hour, minute=random.randint(0, 59),
-                                        second=random.randint(0, 59))
+                    when = inicio + timedelta(
+                        hours=hour, minutes=random.randint(0, 59),
+                        seconds=random.randint(0, 59))
                     self._emit(when, device["host"], device.get("class", ""), n)
                     total += n
         print(f"syslog backfill: {total} lineas en {self.backfill_days} dias "
