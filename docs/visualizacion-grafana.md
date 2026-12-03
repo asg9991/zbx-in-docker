@@ -28,18 +28,25 @@ tamaño mayor. Los números clave primero; el detalle abajo.
 Cada dominio usa un panel distinto para que no todo sea barra y porcentaje,
 pero el tipo se elige por la pregunta, no por variar:
 
-| Tarjeta | Panel | Serie |
-| --- | --- | --- |
-| Proveedores | Bar gauge | Utilización por enlace WAN, barras comparables |
-| Nodos y enlaces | Stat (baldosas) | Utilización por enlace, color por umbral |
-| Switch Acceso | Bar gauge | Utilización por puerto del switch |
-| Servidores y voz | Time series | Tendencia de uso en 6 h, una línea por enlace |
-| PON / OLT | Gauge radial | Utilización por PON contra 0-100 % |
-| WiFi | Stat + sparkline | Clientes por radio con tendencia |
+| Tarjeta | Panel | Unidad | Serie |
+| --- | --- | --- | --- |
+| Proveedores (%) | Bar gauge | % de capacidad | Utilización por enlace WAN |
+| Nodos y enlaces (Mbps) | Stat (baldosas) | Mbps de entrada | Tráfico por enlace de núcleo y borde |
+| Switch Acceso (Mbps) | Bar gauge (nombres a la izquierda) | Mbps de entrada | Tráfico por puerto del switch |
+| Servidores y voz (Mbps) | Time series | Mbps de entrada | Tendencia 6 h, una línea por enlace |
+| PON / OLT (%) | Gauge radial | % de utilización del PON | Uso del enlace, no cantidad de usuarios |
+| WiFi (clientes) | Stat + sparkline | clientes (entero) | Clientes por radio |
 
 Cada nombre de serie es **host + interfaz** (`Firewall WAN-A`,
 `Servidor 1 eth0`, `OLT 0/1/1`, `AP Planta baja 2.4GHz`), no el nombre del
 ítem (`Utilizacion LAN (%)`), que no decía de qué equipo era.
+
+El nombre se resuelve con la función **`setAlias`** del plugin de Zabbix
+(`functions` del target), no con overrides `byFrameRefID`: el plugin devuelve
+un frame por consulta con el campo `Value`, y el override por refId terminaba
+aplicando el nombre del primer target a todas las series. Con `setAlias` cada
+frame llega al panel con su `displayNameFromDS` propio; los colores por tipo
+se aplican por `byName` sobre esos nombres únicos.
 
 ## 3. Color por tipo de equipo
 

@@ -102,3 +102,16 @@ L4 (2026-12-03): hub con nombres y visualizaciones variadas.
 - Mix de paneles por dominio: bargauge, stat grid, timeseries, gauge radial y
   stat con sparkline. Investigación y alternativas en
   `docs/visualizacion-grafana.md`.
+
+L5 (2026-12-03): nombres reales, unidades claras y colores por tipo.
+
+- El override `displayName` por `byFrameRefID` aplicaba el nombre del primer
+  target a todas las series (el plugin devuelve un frame por target con el
+  campo `Value`). Se pasó a la función **`setAlias`** del plugin, que setea
+  `frame.name`/`displayNameFromDS` por serie. Colores por tipo vía `byName`.
+- Unidades por dominio: Proveedores %, Nodos y Switch **Mbps de entrada**,
+  Servidores **Mbps**, PON % (con descripción: es uso del enlace, no usuarios),
+  WiFi **clientes** enteros. Títulos con la unidad.
+- "Switch Acceso (Mbps)" con nombres a la izquierda para que se lea la
+  interfaz sin entrar al detalle.
+- Detalles: WiFi (radio) y PON (ONUs/utilización) también con alias.

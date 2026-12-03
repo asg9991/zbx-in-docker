@@ -387,7 +387,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(AP Planta baja 2.4GHz)",
+              "params": [
+                "AP Planta baja 2.4GHz"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -439,7 +458,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(AP Planta baja 5GHz)",
+              "params": [
+                "AP Planta baja 5GHz"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -491,7 +529,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(AP Planta alta 2.4GHz)",
+              "params": [
+                "AP Planta alta 2.4GHz"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -543,7 +600,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(AP Planta alta 5GHz)",
+              "params": [
+                "AP Planta alta 5GHz"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {

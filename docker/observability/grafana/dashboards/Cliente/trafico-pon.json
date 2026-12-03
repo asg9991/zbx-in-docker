@@ -119,7 +119,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(OLT 0/1/1)",
+              "params": [
+                "OLT 0/1/1"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -171,7 +190,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(OLT 0/1/2)",
+              "params": [
+                "OLT 0/1/2"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -223,7 +261,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(OLT 0/1/3)",
+              "params": [
+                "OLT 0/1/3"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -275,7 +332,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(OLT 0/1/4)",
+              "params": [
+                "OLT 0/1/4"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -387,7 +463,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(OLT 0/1/1)",
+              "params": [
+                "OLT 0/1/1"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -439,7 +534,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(OLT 0/1/2)",
+              "params": [
+                "OLT 0/1/2"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -491,7 +605,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(OLT 0/1/3)",
+              "params": [
+                "OLT 0/1/3"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -543,7 +676,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(OLT 0/1/4)",
+              "params": [
+                "OLT 0/1/4"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {

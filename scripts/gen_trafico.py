@@ -65,9 +65,14 @@ def esc(texto: str) -> str:
     return re.sub(r"([.*+?^${}()|[\]\\/])", r"\\\1", texto)
 
 
-def target(host: str, item_regex: str, grupo: str, refid: str = "A") -> dict:
-    """Target del datasource Zabbix con host e item exactos."""
-    return {
+def target(host: str, item_regex: str, grupo: str, refid: str = "A",
+           alias: str | None = None) -> dict:
+    """Target del datasource Zabbix con host e item exactos.
+
+    `alias` agrega la funcion setAlias del plugin para que la serie se llame
+    host + interfaz; sin eso, varias series comparten el nombre del item.
+    """
+    consulta = {
         "refId": refid,
         "datasource": DS_ZBX,
         "queryType": "0",
@@ -98,6 +103,9 @@ def target(host: str, item_regex: str, grupo: str, refid: str = "A") -> dict:
             "count": False,
         },
     }
+    if alias:
+        consulta["functions"] = [_alias(alias)]
+    return consulta
 
 
 def umbrales(capacity: float) -> dict:
@@ -164,7 +172,9 @@ def panel_enlace(dev: dict, itf: dict, grupo: str, pid: int,
 def panel_barras(titulo: str, descripcion: str, targets: list, unidad: str,
                  pid: int, grid: dict, capacity: float = 0,
                  links: list | None = None,
-                 overrides: list | None = None) -> dict:
+                 overrides: list | None = None,
+                 name_placement: str = "top",
+                 color_mode: str = "thresholds") -> dict:
     panel = {
         "id": pid,
         "type": "bargauge",
@@ -177,7 +187,7 @@ def panel_barras(titulo: str, descripcion: str, targets: list, unidad: str,
             "defaults": {
                 "unit": unidad,
                 "min": 0,
-                "color": {"mode": "thresholds"},
+                "color": {"mode": color_mode},
                 "thresholds": umbrales(capacity),
                 "mappings": [],
             },
@@ -189,7 +199,7 @@ def panel_barras(titulo: str, descripcion: str, targets: list, unidad: str,
             "orientation": "horizontal",
             "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
             "showUnfilled": True,
-            "namePlacement": "top",
+            "namePlacement": name_placement,
             "sizing": "auto",
             "minVizWidth": 8,
             "minVizHeight": 16,
@@ -207,34 +217,45 @@ def _nombre(dev: dict, itf: dict) -> str:
     return f'{dev.get("label", dev["host"])} {itf["ifname"]}'
 
 
-def _overrides(targets: list, nombres: list, kinds: list | None = None) -> list:
-    """Override por serie: nombre host/interfaz y color por tipo de equipo."""
-    salida = []
-    for n, (t, nombre) in enumerate(zip(targets, nombres)):
-        props = [{"id": "displayName", "value": nombre}]
-        if kinds:
-            props.append({"id": "color", "value": {
-                "mode": "fixed",
-                "fixedColor": COLOR_KIND.get(kinds[n], "#8d8d8d")}})
-        salida.append({"matcher": {"id": "byFrameRefID", "options": t["refId"]},
-                       "properties": props})
-    return salida
+def _alias(nombre: str) -> dict:
+    """Funcion setAlias del plugin (nombra la serie en el frontend)."""
+    return {
+        "text": f"setAlias({nombre})",
+        "params": [nombre],
+        "def": {"name": "setAlias", "category": "Alias",
+                "params": [{"name": "alias", "type": "string"}],
+                "defaultParams": []},
+        "added": True,
+    }
 
 
-def panel_stat_grid(titulo, descripcion, targets, nombres, pid, grid, links=None):
-    """Baldosas con nombre y valor; el color sale de los umbrales."""
+def _colores(nombres: list, kinds: list) -> list:
+    """Color estable por tipo de equipo, matcheando el nombre de la serie."""
+    return [
+        {"matcher": {"id": "byName", "options": nombre},
+         "properties": [{"id": "color", "value": {
+             "mode": "fixed",
+             "fixedColor": COLOR_KIND.get(kind, "#8d8d8d")}}]}
+        for nombre, kind in zip(nombres, kinds)
+    ]
+
+
+def panel_stat_grid(titulo, descripcion, targets, nombres, kinds, pid, grid,
+                    unidad="Mbps", links=None):
+    """Baldosas con nombre y valor; color por tipo de equipo."""
     panel = {
         "id": pid, "type": "stat", "title": titulo, "description": descripcion,
         "datasource": DS_ZBX, "gridPos": grid, "targets": targets,
         "fieldConfig": {"defaults": {
-            "unit": "percent", "min": 0, "max": 100,
-            "color": {"mode": "thresholds"}, "thresholds": umbrales(100),
-            "mappings": [], "noValue": "Sin datos"},
-            "overrides": _overrides(targets, nombres)},
+            "unit": unidad, "color": {"mode": "palette-classic"},
+            "mappings": [], "noValue": "Sin datos",
+            "thresholds": {"mode": "absolute", "steps": [
+                {"color": "green", "value": None}]}},
+            "overrides": _colores(nombres, kinds)},
         "options": {
             "reduceOptions": {"calcs": ["lastNotNull"], "fields": "",
                               "values": False},
-            "colorMode": "background", "graphMode": "none",
+            "colorMode": "value", "graphMode": "none",
             "justifyMode": "center", "orientation": "auto",
             "textMode": "value_and_name", "wideLayout": True},
     }
@@ -243,7 +264,7 @@ def panel_stat_grid(titulo, descripcion, targets, nombres, pid, grid, links=None
     return panel
 
 
-def panel_gauge(titulo, descripcion, targets, nombres, pid, grid, links=None):
+def panel_gauge(titulo, descripcion, targets, pid, grid, links=None):
     """Agujas radiales: valor contra 0..100 con umbrales."""
     panel = {
         "id": pid, "type": "gauge", "title": titulo, "description": descripcion,
@@ -252,7 +273,7 @@ def panel_gauge(titulo, descripcion, targets, nombres, pid, grid, links=None):
             "unit": "percent", "min": 0, "max": 100,
             "color": {"mode": "thresholds"}, "thresholds": umbrales(100),
             "mappings": [], "noValue": "Sin datos"},
-            "overrides": _overrides(targets, nombres)},
+            "overrides": []},
         "options": {
             "reduceOptions": {"calcs": ["lastNotNull"], "fields": "",
                               "values": False},
@@ -267,15 +288,14 @@ def panel_gauge(titulo, descripcion, targets, nombres, pid, grid, links=None):
 
 
 def panel_timeseries(titulo, descripcion, targets, nombres, kinds, pid, grid,
-                     links=None):
+                     unidad="Mbps", links=None):
     """Lineas por enlace, color por tipo de equipo."""
     panel = {
         "id": pid, "type": "timeseries", "title": titulo,
         "description": descripcion, "datasource": DS_ZBX, "gridPos": grid,
         "targets": targets,
         "fieldConfig": {"defaults": {
-            "unit": "percent", "min": 0, "max": 100,
-            "color": {"mode": "palette-classic"},
+            "unit": unidad, "color": {"mode": "palette-classic"},
             "custom": {
                 "axisCenteredZero": False, "axisColorMode": "text",
                 "axisPlacement": "auto", "barAlignment": 0,
@@ -287,7 +307,7 @@ def panel_timeseries(titulo, descripcion, targets, nombres, kinds, pid, grid,
                 "thresholdsStyle": {"mode": "off"}},
             "mappings": [], "thresholds": {"mode": "absolute", "steps": [
                 {"color": "green", "value": None}]}},
-            "overrides": _overrides(targets, nombres, kinds)},
+            "overrides": _colores(nombres, kinds)},
         "options": {
             "legend": {"calcs": ["lastNotNull"], "displayMode": "list",
                        "placement": "bottom", "showLegend": True,
@@ -300,21 +320,15 @@ def panel_timeseries(titulo, descripcion, targets, nombres, kinds, pid, grid,
 
 
 def panel_stat_spark(titulo, descripcion, targets, nombres, pid, grid,
-                     links=None):
+                     links=None, unidad="short", decimals=0):
     """Stat con sparkline: valor actual y tendencia chiquita."""
-    overrides = []
-    for t, nombre in zip(targets, nombres):
-        overrides.append({"matcher": {"id": "byFrameRefID", "options": t["refId"]},
-                          "properties": [
-                              {"id": "displayName", "value": nombre},
-                              {"id": "color", "value": {
-                                  "mode": "fixed",
-                                  "fixedColor": COLOR_KIND.get("ap", "#56B4E9")}}]})
+    overrides = _colores(nombres, ["ap"] * len(nombres))
     panel = {
         "id": pid, "type": "stat", "title": titulo, "description": descripcion,
         "datasource": DS_ZBX, "gridPos": grid, "targets": targets,
         "fieldConfig": {"defaults": {
-            "unit": "short", "color": {"mode": "fixed", "fixedColor": "#56B4E9"},
+            "unit": unidad, "decimals": decimals,
+            "color": {"mode": "palette-classic"},
             "mappings": [], "noValue": "Sin datos",
             "thresholds": {"mode": "absolute", "steps": [
                 {"color": "green", "value": None}]}},
@@ -363,16 +377,33 @@ def _dashboard(titulo: str, uid: str, tags: list, paneles: list) -> dict:
     }
 
 
-def _targets_util(inv, seccion, grupo, solo_kind=None):
+def _targets_mbps(inv, seccion, grupo, solo_kind=None):
+    """Targets de trafico de entrada (Mbps) con alias host+interfaz."""
     enlaces = _enlaces(inv, seccion)
     if solo_kind:
         enlaces = [(d, i) for d, i in enlaces if d.get("kind") == solo_kind]
     targets, nombres, kinds = [], [], []
     for n, (d, i) in enumerate(enlaces):
+        nombre = _nombre(d, i)
         targets.append(target(
-            d["host"], f"/^Utilizacion {esc(i['ifname'])} \\(%\\)$/",
-            grupo, f"U{n}"))
-        nombres.append(_nombre(d, i))
+            d["host"],
+            f"/^Trafico entrada {esc(i['ifname'])} \\(Mbps\\)$/",
+            grupo, f"U{n}", alias=nombre))
+        nombres.append(nombre)
+        kinds.append(d.get("kind"))
+    return targets, nombres, kinds
+
+
+def _targets_util(inv, seccion, grupo):
+    """Targets de utilizacion (%) con alias host+interfaz."""
+    targets, nombres, kinds = [], [], []
+    for n, (d, i) in enumerate(_enlaces(inv, seccion)):
+        nombre = _nombre(d, i)
+        targets.append(target(
+            d["host"],
+            f"/^Utilizacion {esc(i['ifname'])} \\(%\\)$/",
+            grupo, f"U{n}", alias=nombre))
+        nombres.append(nombre)
         kinds.append(d.get("kind"))
     return targets, nombres, kinds
 
@@ -380,9 +411,8 @@ def _targets_util(inv, seccion, grupo, solo_kind=None):
 def _card(inv, seccion, titulo, grupo, pid, grid):
     """Tarjeta resumen de una seccion, con link a su dashboard de detalle.
 
-    Cada dominio usa el panel que mejor lo cuenta: barras para comparar
-    enlaces, baldosas para el nucleo, agujas para la capacidad del PON y
-    lineas para la tendencia de servidores.
+    Unidades y panel se eligen por dominio: % donde manda la capacidad
+    contratada, Mbps para comparar enlaces, clientes para WiFi.
     """
     detalle = {"title": f"Ver detalle de {titulo.lower()}",
                "url": f"/d/trafico-{seccion}"}
@@ -391,51 +421,63 @@ def _card(inv, seccion, titulo, grupo, pid, grid):
         if not t:
             return None
         return panel_barras(
-            titulo, "Uso de cada enlace WAN sobre la capacidad contratada.",
-            t, "percent", pid, grid, capacity=100, links=[detalle],
-            overrides=_overrides(t, n, k))
+            f"{titulo} (%)",
+            "Uso de cada enlace WAN sobre la capacidad contratada.",
+            t, "percent", pid, grid, capacity=100, links=[detalle])
     if seccion == "nucleo":
-        t, n, k = _targets_util(inv, seccion, grupo)
+        t, n, k = _targets_mbps(inv, seccion, grupo)
         if not t:
             return None
         return panel_stat_grid(
-            titulo, "Uso de cada enlace de nodos y borde.", t, n, pid, grid,
-            links=[detalle])
+            f"{titulo} (Mbps)",
+            "Trafico de entrada de cada enlace de nodos y borde.",
+            t, n, k, pid, grid, links=[detalle])
     if seccion == "acceso":
-        t, n, k = _targets_util(inv, seccion, grupo, solo_kind="switch")
+        t, n, k = _targets_mbps(inv, seccion, grupo, solo_kind="switch")
         if not t:
             return None
         return panel_barras(
-            "Switch Acceso", "Uso de cada puerto del switch de acceso.",
-            t, "percent", pid, grid, capacity=100, links=[detalle],
-            overrides=_overrides(t, n, k))
+            "Switch Acceso (Mbps)",
+            "Trafico de entrada de cada puerto del switch de acceso.",
+            t, "Mbps", pid, grid, links=[detalle],
+            overrides=_colores(n, k), name_placement="left",
+            color_mode="palette-classic")
     if seccion == "servicios":
-        t, n, k = _targets_util(inv, seccion, grupo)
+        t, n, k = _targets_mbps(inv, seccion, grupo)
         if not t:
             return None
         return panel_timeseries(
-            titulo, "Uso de los enlaces de servidores y voz (ultimas 6 h).",
+            f"{titulo} (Mbps)",
+            "Trafico de entrada de servidores y voz (ultimas 6 h).",
             t, n, k, pid, grid, links=[detalle])
     if seccion == "pon":
         pons = _pons(inv)
         if not pons:
             return None
-        t = [target(d["host"],
-                    f"/^Utilizacion {esc(i['ifname'])} \\(%\\)$/",
-                    grupo, f"P{n}") for n, (d, i) in enumerate(pons)]
-        n = [_nombre(d, i) for d, i in pons]
+        t = []
+        for n, (d, i) in enumerate(pons):
+            t.append(target(
+                d["host"],
+                f"/^Utilizacion {esc(i['ifname'])} \\(%\\)$/",
+                grupo, f"P{n}", alias=_nombre(d, i)))
         return panel_gauge(
-            titulo, "Uso de cada PON sobre la capacidad (0-100 %).",
-            t, n, pid, grid, links=[detalle])
+            f"{titulo} (%)",
+            "Utilizacion del enlace PON (no es cantidad de usuarios; "
+            "las ONUs online estan en el detalle).",
+            t, pid, grid, links=[detalle])
     if seccion == "wifi":
         radios = _radios(inv)
         if not radios:
             return None
-        t = [target(d["host"], f"/^Clientes WiFi {esc(i['band'])}/", grupo,
-                    f"C{n}") for n, (d, i) in enumerate(radios)]
-        n = [_nombre(d, i) for d, i in radios]
+        t, n = [], []
+        for idx, (d, i) in enumerate(radios):
+            nombre = _nombre(d, i)
+            t.append(target(d["host"], f"/^Clientes WiFi {esc(i['band'])}/",
+                            grupo, f"C{idx}", alias=nombre))
+            n.append(nombre)
         return panel_stat_spark(
-            titulo, "Clientes asociados a cada radio WiFi.",
+            f"{titulo} (clientes)",
+            "Clientes asociados a cada radio (cantidad, no porcentaje).",
             t, n, pid, grid, links=[detalle])
     return None
 
@@ -458,7 +500,8 @@ def _panel_radios(inv, grupo, pid, grid):
         "description": "Throughput de cada radio WiFi, por AP y banda.",
         "datasource": DS_ZBX, "gridPos": grid,
         "targets": [target(d["host"], f"/^Trafico radio {esc(i['band'])} \\(Mbps\\)$/",
-                           grupo, f"R{n}") for n, (d, i) in enumerate(radios)],
+                           grupo, f"R{n}", alias=_nombre(d, i))
+                    for n, (d, i) in enumerate(radios)],
         "fieldConfig": {"defaults": {
             "unit": "Mbps", "color": {"mode": "palette-classic"},
             "custom": {
@@ -513,13 +556,13 @@ def generar_detalle(inv: dict, seccion: str, titulo: str):
         paneles.append(panel_barras(
             "ONUs online por PON", "ONUs registradas en cada puerto PON.",
             [target(d["host"], f"/^ONUs online PON {esc(i['ifname'])}/", grupo,
-                    f"P{n}") for n, (d, i) in enumerate(pons)],
+                    f"P{n}", alias=_nombre(d, i)) for n, (d, i) in enumerate(pons)],
             "short", pid, {"h": 6, "w": 12, "x": 0, "y": y}))
         pid += 1
         paneles.append(panel_barras(
             "Utilizacion por PON (%)", "Uso de la capacidad de cada PON.",
             [target(d["host"], f"/^Utilizacion {esc(i['ifname'])} \\(%\\)$/", grupo,
-                    f"P{n}") for n, (d, i) in enumerate(pons)],
+                    f"P{n}", alias=_nombre(d, i)) for n, (d, i) in enumerate(pons)],
             "percent", pid, {"h": 6, "w": 12, "x": 12, "y": y}, capacity=100))
         pid += 1
         y += 6

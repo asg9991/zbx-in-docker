@@ -64,7 +64,7 @@
     {
       "id": 2,
       "type": "bargauge",
-      "title": "Proveedores",
+      "title": "Proveedores (%)",
       "description": "Uso de cada enlace WAN sobre la capacidad contratada.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
@@ -117,7 +117,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Firewall WAN-A)",
+              "params": [
+                "Firewall WAN-A"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -169,7 +188,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Firewall WAN-B)",
+              "params": [
+                "Firewall WAN-B"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -221,7 +259,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Router Gi0/0)",
+              "params": [
+                "Router Gi0/0"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -260,65 +317,7 @@
           },
           "mappings": []
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "U0"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Firewall WAN-A"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#D55E00"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "U1"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Firewall WAN-B"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#D55E00"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "U2"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Router Gi0/0"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#8E44AD"
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "displayMode": "gradient",
@@ -352,8 +351,8 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Nodos y enlaces",
-      "description": "Uso de cada enlace de nodos y borde.",
+      "title": "Nodos y enlaces (Mbps)",
+      "description": "Trafico de entrada de cada enlace de nodos y borde.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
@@ -385,7 +384,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion LAN \\(%\\)$/"
+            "filter": "/^Trafico entrada LAN \\(Mbps\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -405,7 +404,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Firewall LAN)",
+              "params": [
+                "Firewall LAN"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -437,7 +455,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion Gi0\\/1 \\(%\\)$/"
+            "filter": "/^Trafico entrada Gi0\\/1 \\(Mbps\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -457,7 +475,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Router Gi0/1)",
+              "params": [
+                "Router Gi0/1"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -489,7 +526,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion Te1\\/1\\/1 \\(%\\)$/"
+            "filter": "/^Trafico entrada Te1\\/1\\/1 \\(Mbps\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -509,7 +546,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Core Te1/1/1)",
+              "params": [
+                "Core Te1/1/1"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -541,7 +597,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion Te1\\/1\\/2 \\(%\\)$/"
+            "filter": "/^Trafico entrada Te1\\/1\\/2 \\(Mbps\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -561,7 +617,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Core Te1/1/2)",
+              "params": [
+                "Core Te1/1/2"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -593,7 +668,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion Po1 \\(%\\)$/"
+            "filter": "/^Trafico entrada Po1 \\(Mbps\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -613,7 +688,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Core Po1)",
+              "params": [
+                "Core Po1"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -628,90 +722,95 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
-          "min": 0,
-          "max": 100,
+          "unit": "Mbps",
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
+          "mappings": [],
+          "noValue": "Sin datos",
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
                 "color": "green",
                 "value": null
-              },
-              {
-                "color": "orange",
-                "value": 80.0
-              },
-              {
-                "color": "red",
-                "value": 95.0
               }
             ]
-          },
-          "mappings": [],
-          "noValue": "Sin datos"
+          }
         },
         "overrides": [
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "U0"
+              "id": "byName",
+              "options": "Firewall LAN"
             },
             "properties": [
               {
-                "id": "displayName",
-                "value": "Firewall LAN"
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D55E00"
+                }
               }
             ]
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "U1"
+              "id": "byName",
+              "options": "Router Gi0/1"
             },
             "properties": [
               {
-                "id": "displayName",
-                "value": "Router Gi0/1"
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8E44AD"
+                }
               }
             ]
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "U2"
+              "id": "byName",
+              "options": "Core Te1/1/1"
             },
             "properties": [
               {
-                "id": "displayName",
-                "value": "Core Te1/1/1"
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
               }
             ]
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "U3"
+              "id": "byName",
+              "options": "Core Te1/1/2"
             },
             "properties": [
               {
-                "id": "displayName",
-                "value": "Core Te1/1/2"
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
               }
             ]
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "U4"
+              "id": "byName",
+              "options": "Core Po1"
             },
             "properties": [
               {
-                "id": "displayName",
-                "value": "Core Po1"
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
               }
             ]
           }
@@ -725,7 +824,7 @@
           "fields": "",
           "values": false
         },
-        "colorMode": "background",
+        "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
@@ -742,8 +841,8 @@
     {
       "id": 4,
       "type": "bargauge",
-      "title": "Switch Acceso",
-      "description": "Uso de cada puerto del switch de acceso.",
+      "title": "Switch Acceso (Mbps)",
+      "description": "Trafico de entrada de cada puerto del switch de acceso.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
@@ -775,7 +874,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion Gi1\\/0\\/1 \\(%\\)$/"
+            "filter": "/^Trafico entrada Gi1\\/0\\/1 \\(Mbps\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -795,7 +894,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Switch de acceso Gi1/0/1)",
+              "params": [
+                "Switch de acceso Gi1/0/1"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -827,7 +945,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion Gi1\\/0\\/2 \\(%\\)$/"
+            "filter": "/^Trafico entrada Gi1\\/0\\/2 \\(Mbps\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -847,7 +965,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Switch de acceso Gi1/0/2)",
+              "params": [
+                "Switch de acceso Gi1/0/2"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -879,7 +1016,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion Gi1\\/0\\/3 \\(%\\)$/"
+            "filter": "/^Trafico entrada Gi1\\/0\\/3 \\(Mbps\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -899,7 +1036,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Switch de acceso Gi1/0/3)",
+              "params": [
+                "Switch de acceso Gi1/0/3"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -931,7 +1087,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion Gi1\\/0\\/4 \\(%\\)$/"
+            "filter": "/^Trafico entrada Gi1\\/0\\/4 \\(Mbps\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -951,7 +1107,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Switch de acceso Gi1/0/4)",
+              "params": [
+                "Switch de acceso Gi1/0/4"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -983,7 +1158,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion Gi1\\/0\\/5 \\(%\\)$/"
+            "filter": "/^Trafico entrada Gi1\\/0\\/5 \\(Mbps\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -1003,7 +1178,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Switch de acceso Gi1/0/5)",
+              "params": [
+                "Switch de acceso Gi1/0/5"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -1035,7 +1229,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion Gi1\\/0\\/6 \\(%\\)$/"
+            "filter": "/^Trafico entrada Gi1\\/0\\/6 \\(Mbps\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -1055,7 +1249,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Switch de acceso Gi1/0/6)",
+              "params": [
+                "Switch de acceso Gi1/0/6"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -1087,7 +1300,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion Gi1\\/0\\/7 \\(%\\)$/"
+            "filter": "/^Trafico entrada Gi1\\/0\\/7 \\(Mbps\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -1107,7 +1320,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Switch de acceso Gi1/0/7)",
+              "params": [
+                "Switch de acceso Gi1/0/7"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -1139,7 +1371,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion Gi1\\/0\\/8 \\(%\\)$/"
+            "filter": "/^Trafico entrada Gi1\\/0\\/8 \\(Mbps\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -1159,7 +1391,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Switch de acceso Gi1/0/8)",
+              "params": [
+                "Switch de acceso Gi1/0/8"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -1174,10 +1425,10 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
+          "unit": "Mbps",
           "min": 0,
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "thresholds": {
             "mode": "absolute",
@@ -1185,14 +1436,6 @@
               {
                 "color": "green",
                 "value": null
-              },
-              {
-                "color": "orange",
-                "value": 80.0
-              },
-              {
-                "color": "red",
-                "value": 95.0
               }
             ]
           },
@@ -1201,14 +1444,10 @@
         "overrides": [
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "U0"
+              "id": "byName",
+              "options": "Switch de acceso Gi1/0/1"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "Switch de acceso Gi1/0/1"
-              },
               {
                 "id": "color",
                 "value": {
@@ -1220,14 +1459,10 @@
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "U1"
+              "id": "byName",
+              "options": "Switch de acceso Gi1/0/2"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "Switch de acceso Gi1/0/2"
-              },
               {
                 "id": "color",
                 "value": {
@@ -1239,14 +1474,10 @@
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "U2"
+              "id": "byName",
+              "options": "Switch de acceso Gi1/0/3"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "Switch de acceso Gi1/0/3"
-              },
               {
                 "id": "color",
                 "value": {
@@ -1258,14 +1489,10 @@
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "U3"
+              "id": "byName",
+              "options": "Switch de acceso Gi1/0/4"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "Switch de acceso Gi1/0/4"
-              },
               {
                 "id": "color",
                 "value": {
@@ -1277,14 +1504,10 @@
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "U4"
+              "id": "byName",
+              "options": "Switch de acceso Gi1/0/5"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "Switch de acceso Gi1/0/5"
-              },
               {
                 "id": "color",
                 "value": {
@@ -1296,14 +1519,10 @@
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "U5"
+              "id": "byName",
+              "options": "Switch de acceso Gi1/0/6"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "Switch de acceso Gi1/0/6"
-              },
               {
                 "id": "color",
                 "value": {
@@ -1315,14 +1534,10 @@
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "U6"
+              "id": "byName",
+              "options": "Switch de acceso Gi1/0/7"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "Switch de acceso Gi1/0/7"
-              },
               {
                 "id": "color",
                 "value": {
@@ -1334,14 +1549,10 @@
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "U7"
+              "id": "byName",
+              "options": "Switch de acceso Gi1/0/8"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "Switch de acceso Gi1/0/8"
-              },
               {
                 "id": "color",
                 "value": {
@@ -1365,7 +1576,7 @@
           "values": false
         },
         "showUnfilled": true,
-        "namePlacement": "top",
+        "namePlacement": "left",
         "sizing": "auto",
         "minVizWidth": 8,
         "minVizHeight": 16,
@@ -1385,8 +1596,8 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Servidores y voz",
-      "description": "Uso de los enlaces de servidores y voz (ultimas 6 h).",
+      "title": "Servidores y voz (Mbps)",
+      "description": "Trafico de entrada de servidores y voz (ultimas 6 h).",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
@@ -1418,7 +1629,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion eth0 \\(%\\)$/"
+            "filter": "/^Trafico entrada eth0 \\(Mbps\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -1438,7 +1649,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Servidor 1 eth0)",
+              "params": [
+                "Servidor 1 eth0"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -1470,7 +1700,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion eth0 \\(%\\)$/"
+            "filter": "/^Trafico entrada eth0 \\(Mbps\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -1490,7 +1720,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(Servidor 2 eth0)",
+              "params": [
+                "Servidor 2 eth0"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -1522,7 +1771,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion Trunk-SIP \\(%\\)$/"
+            "filter": "/^Trafico entrada Trunk-SIP \\(Mbps\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -1542,7 +1791,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(PBX Trunk-SIP)",
+              "params": [
+                "PBX Trunk-SIP"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -1557,9 +1825,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
-          "min": 0,
-          "max": 100,
+          "unit": "Mbps",
           "color": {
             "mode": "palette-classic"
           },
@@ -1606,14 +1872,10 @@
         "overrides": [
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "U0"
+              "id": "byName",
+              "options": "Servidor 1 eth0"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "Servidor 1 eth0"
-              },
               {
                 "id": "color",
                 "value": {
@@ -1625,14 +1887,10 @@
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "U1"
+              "id": "byName",
+              "options": "Servidor 2 eth0"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "Servidor 2 eth0"
-              },
               {
                 "id": "color",
                 "value": {
@@ -1644,14 +1902,10 @@
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "U2"
+              "id": "byName",
+              "options": "PBX Trunk-SIP"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "PBX Trunk-SIP"
-              },
               {
                 "id": "color",
                 "value": {
@@ -1689,8 +1943,8 @@
     {
       "id": 6,
       "type": "gauge",
-      "title": "PON / OLT",
-      "description": "Uso de cada PON sobre la capacidad (0-100 %).",
+      "title": "PON / OLT (%)",
+      "description": "Utilizacion del enlace PON (no es cantidad de usuarios; las ONUs online estan en el detalle).",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
@@ -1742,7 +1996,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(OLT 0/1/1)",
+              "params": [
+                "OLT 0/1/1"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -1794,7 +2067,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(OLT 0/1/2)",
+              "params": [
+                "OLT 0/1/2"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -1846,7 +2138,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(OLT 0/1/3)",
+              "params": [
+                "OLT 0/1/3"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -1898,7 +2209,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(OLT 0/1/4)",
+              "params": [
+                "OLT 0/1/4"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -1939,56 +2269,7 @@
           "mappings": [],
           "noValue": "Sin datos"
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "P0"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "OLT 0/1/1"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "P1"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "OLT 0/1/2"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "P2"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "OLT 0/1/3"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "P3"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "OLT 0/1/4"
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "reduceOptions": {
@@ -2017,8 +2298,8 @@
     {
       "id": 7,
       "type": "stat",
-      "title": "WiFi",
-      "description": "Clientes asociados a cada radio WiFi.",
+      "title": "WiFi (clientes)",
+      "description": "Clientes asociados a cada radio (cantidad, no porcentaje).",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
@@ -2070,7 +2351,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(AP Planta baja 2.4GHz)",
+              "params": [
+                "AP Planta baja 2.4GHz"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -2122,7 +2422,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(AP Planta baja 5GHz)",
+              "params": [
+                "AP Planta baja 5GHz"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -2174,7 +2493,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(AP Planta alta 2.4GHz)",
+              "params": [
+                "AP Planta alta 2.4GHz"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -2226,7 +2564,26 @@
           "textFilter": "",
           "itemids": "",
           "useCaptureGroups": false,
-          "functions": [],
+          "functions": [
+            {
+              "text": "setAlias(AP Planta alta 5GHz)",
+              "params": [
+                "AP Planta alta 5GHz"
+              ],
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "added": true
+            }
+          ],
           "evaltype": "0",
           "countTriggersBy": "",
           "options": {
@@ -2242,9 +2599,9 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "decimals": 0,
           "color": {
-            "mode": "fixed",
-            "fixedColor": "#56B4E9"
+            "mode": "palette-classic"
           },
           "mappings": [],
           "noValue": "Sin datos",
@@ -2261,14 +2618,10 @@
         "overrides": [
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "C0"
+              "id": "byName",
+              "options": "AP Planta baja 2.4GHz"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "AP Planta baja 2.4GHz"
-              },
               {
                 "id": "color",
                 "value": {
@@ -2280,14 +2633,10 @@
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "C1"
+              "id": "byName",
+              "options": "AP Planta baja 5GHz"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "AP Planta baja 5GHz"
-              },
               {
                 "id": "color",
                 "value": {
@@ -2299,14 +2648,10 @@
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "C2"
+              "id": "byName",
+              "options": "AP Planta alta 2.4GHz"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "AP Planta alta 2.4GHz"
-              },
               {
                 "id": "color",
                 "value": {
@@ -2318,14 +2663,10 @@
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "C3"
+              "id": "byName",
+              "options": "AP Planta alta 5GHz"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "AP Planta alta 5GHz"
-              },
               {
                 "id": "color",
                 "value": {
