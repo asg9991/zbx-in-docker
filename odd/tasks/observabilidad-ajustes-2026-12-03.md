@@ -115,3 +115,11 @@ L5 (2026-12-03): nombres reales, unidades claras y colores por tipo.
 - "Switch Acceso (Mbps)" con nombres a la izquierda para que se lea la
   interfaz sin entrar al detalle.
 - Detalles: WiFi (radio) y PON (ONUs/utilización) también con alias.
+
+L6 (2026-12-03): nombres del switch y Capacidades.
+
+- Switch Acceso: el alias es solo la interfaz (`Gi1/0/1`); el título de la
+  tarjeta ya dice el equipo, y así no se corta la columna de nombres.
+- Capacidades: 3 filas (CPU, Memoria, Disco) con **gauge** del estado actual
+  (umbrales 70/85 %) y **time series** de 6 h por equipo. `setAlias($__zbx_host)`
+  para nombres cortos; el plugin resuelve el host por serie en consultas de grupo.

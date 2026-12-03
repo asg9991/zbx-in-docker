@@ -48,6 +48,14 @@ aplicando el nombre del primer target a todas las series. Con `setAlias` cada
 frame llega al panel con su `displayNameFromDS` propio; los colores por tipo
 se aplican por `byName` sobre esos nombres únicos.
 
+### Capacidades
+
+El dashboard *Capacidades* usa el mismo criterio: **gauge** para el estado
+actual (valor contra 0-100 %, umbrales 70 % naranja / 85 % rojo) y **time
+series** para la tendencia de 6 h, con una serie por equipo. Las series se
+nombran con `setAlias($__zbx_host)`, que el plugin resuelve por host (la
+consulta es de grupo, no de un host fijo).
+
 ## 3. Color por tipo de equipo
 
 Paleta estable (base Okabe-Ito, apta para daltonismo) aplicada a las series de

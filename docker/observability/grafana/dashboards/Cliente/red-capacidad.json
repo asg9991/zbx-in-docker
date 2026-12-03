@@ -896,9 +896,9 @@
           "useCaptureGroups": false,
           "functions": [
             {
-              "text": "setAlias(Switch de acceso Gi1/0/1)",
+              "text": "setAlias(Gi1/0/1)",
               "params": [
-                "Switch de acceso Gi1/0/1"
+                "Gi1/0/1"
               ],
               "def": {
                 "name": "setAlias",
@@ -967,9 +967,9 @@
           "useCaptureGroups": false,
           "functions": [
             {
-              "text": "setAlias(Switch de acceso Gi1/0/2)",
+              "text": "setAlias(Gi1/0/2)",
               "params": [
-                "Switch de acceso Gi1/0/2"
+                "Gi1/0/2"
               ],
               "def": {
                 "name": "setAlias",
@@ -1038,9 +1038,9 @@
           "useCaptureGroups": false,
           "functions": [
             {
-              "text": "setAlias(Switch de acceso Gi1/0/3)",
+              "text": "setAlias(Gi1/0/3)",
               "params": [
-                "Switch de acceso Gi1/0/3"
+                "Gi1/0/3"
               ],
               "def": {
                 "name": "setAlias",
@@ -1109,9 +1109,9 @@
           "useCaptureGroups": false,
           "functions": [
             {
-              "text": "setAlias(Switch de acceso Gi1/0/4)",
+              "text": "setAlias(Gi1/0/4)",
               "params": [
-                "Switch de acceso Gi1/0/4"
+                "Gi1/0/4"
               ],
               "def": {
                 "name": "setAlias",
@@ -1180,9 +1180,9 @@
           "useCaptureGroups": false,
           "functions": [
             {
-              "text": "setAlias(Switch de acceso Gi1/0/5)",
+              "text": "setAlias(Gi1/0/5)",
               "params": [
-                "Switch de acceso Gi1/0/5"
+                "Gi1/0/5"
               ],
               "def": {
                 "name": "setAlias",
@@ -1251,9 +1251,9 @@
           "useCaptureGroups": false,
           "functions": [
             {
-              "text": "setAlias(Switch de acceso Gi1/0/6)",
+              "text": "setAlias(Gi1/0/6)",
               "params": [
-                "Switch de acceso Gi1/0/6"
+                "Gi1/0/6"
               ],
               "def": {
                 "name": "setAlias",
@@ -1322,9 +1322,9 @@
           "useCaptureGroups": false,
           "functions": [
             {
-              "text": "setAlias(Switch de acceso Gi1/0/7)",
+              "text": "setAlias(Gi1/0/7)",
               "params": [
-                "Switch de acceso Gi1/0/7"
+                "Gi1/0/7"
               ],
               "def": {
                 "name": "setAlias",
@@ -1393,9 +1393,9 @@
           "useCaptureGroups": false,
           "functions": [
             {
-              "text": "setAlias(Switch de acceso Gi1/0/8)",
+              "text": "setAlias(Gi1/0/8)",
               "params": [
-                "Switch de acceso Gi1/0/8"
+                "Gi1/0/8"
               ],
               "def": {
                 "name": "setAlias",
@@ -1445,7 +1445,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Switch de acceso Gi1/0/1"
+              "options": "Gi1/0/1"
             },
             "properties": [
               {
@@ -1460,7 +1460,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Switch de acceso Gi1/0/2"
+              "options": "Gi1/0/2"
             },
             "properties": [
               {
@@ -1475,7 +1475,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Switch de acceso Gi1/0/3"
+              "options": "Gi1/0/3"
             },
             "properties": [
               {
@@ -1490,7 +1490,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Switch de acceso Gi1/0/4"
+              "options": "Gi1/0/4"
             },
             "properties": [
               {
@@ -1505,7 +1505,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Switch de acceso Gi1/0/5"
+              "options": "Gi1/0/5"
             },
             "properties": [
               {
@@ -1520,7 +1520,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Switch de acceso Gi1/0/6"
+              "options": "Gi1/0/6"
             },
             "properties": [
               {
@@ -1535,7 +1535,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Switch de acceso Gi1/0/7"
+              "options": "Gi1/0/7"
             },
             "properties": [
               {
@@ -1550,7 +1550,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Switch de acceso Gi1/0/8"
+              "options": "Gi1/0/8"
             },
             "properties": [
               {
