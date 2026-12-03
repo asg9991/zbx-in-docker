@@ -377,14 +377,18 @@ def _dashboard(titulo: str, uid: str, tags: list, paneles: list) -> dict:
     }
 
 
-def _targets_mbps(inv, seccion, grupo, solo_kind=None):
-    """Targets de trafico de entrada (Mbps) con alias host+interfaz."""
+def _targets_mbps(inv, seccion, grupo, solo_kind=None, alias_ifname=False):
+    """Targets de trafico de entrada (Mbps) con alias host+interfaz.
+
+    alias_ifname: la tarjeta ya dice el equipo, asi el alias es solo la
+    interfaz (Gi1/0/1) y no se corta en la columna de nombres.
+    """
     enlaces = _enlaces(inv, seccion)
     if solo_kind:
         enlaces = [(d, i) for d, i in enlaces if d.get("kind") == solo_kind]
     targets, nombres, kinds = [], [], []
     for n, (d, i) in enumerate(enlaces):
-        nombre = _nombre(d, i)
+        nombre = i["ifname"] if alias_ifname else _nombre(d, i)
         targets.append(target(
             d["host"],
             f"/^Trafico entrada {esc(i['ifname'])} \\(Mbps\\)$/",
@@ -433,7 +437,8 @@ def _card(inv, seccion, titulo, grupo, pid, grid):
             "Trafico de entrada de cada enlace de nodos y borde.",
             t, n, k, pid, grid, links=[detalle])
     if seccion == "acceso":
-        t, n, k = _targets_mbps(inv, seccion, grupo, solo_kind="switch")
+        t, n, k = _targets_mbps(inv, seccion, grupo, solo_kind="switch",
+                                alias_ifname=True)
         if not t:
             return None
         return panel_barras(
