@@ -63,22 +63,22 @@
     },
     {
       "id": 2,
-      "type": "stat",
-      "title": "Proveedor A",
-      "description": "Firewall WAN-A · capacidad 200 Mbps",
+      "type": "bargauge",
+      "title": "Proveedores",
+      "description": "Utilizacion de los enlaces de la seccion (capacidad contratada).",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
       },
       "gridPos": {
-        "h": 5,
-        "w": 6,
+        "h": 6,
+        "w": 8,
         "x": 0,
         "y": 1
       },
       "targets": [
         {
-          "refId": "A",
+          "refId": "U0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
             "uid": "zabbix"
@@ -128,70 +128,9 @@
             "useTrends": "default",
             "count": false
           }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "min": 0,
-          "max": 100,
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 80.0
-              },
-              {
-                "color": "red",
-                "value": 95.0
-              }
-            ]
-          },
-          "mappings": []
         },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "textMode": "value_and_name"
-      }
-    },
-    {
-      "id": 3,
-      "type": "stat",
-      "title": "Proveedor B",
-      "description": "Firewall WAN-B · capacidad 100 Mbps",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 5,
-        "w": 6,
-        "x": 6,
-        "y": 1
-      },
-      "targets": [
         {
-          "refId": "A",
+          "refId": "U1",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
             "uid": "zabbix"
@@ -241,13 +180,64 @@
             "useTrends": "default",
             "count": false
           }
+        },
+        {
+          "refId": "U2",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^router-sim-02$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion Gi0\\/0 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "percent",
           "min": 0,
-          "max": 100,
           "color": {
             "mode": "thresholds"
           },
@@ -265,266 +255,6 @@
               {
                 "color": "red",
                 "value": 95.0
-              }
-            ]
-          },
-          "mappings": []
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "textMode": "value_and_name"
-      }
-    },
-    {
-      "id": 4,
-      "type": "bargauge",
-      "title": "Clientes WiFi por radio",
-      "description": "Clientes asociados a cada radio (2.4 y 5 GHz) del AP.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 5,
-        "w": 6,
-        "x": 12,
-        "y": 1
-      },
-      "targets": [
-        {
-          "refId": "C0",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^ap-sim-04$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Clientes WiFi 2\\.4GHz/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "C1",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^ap-sim-04$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Clientes WiFi 5GHz/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "C2",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^ap-sim-13$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Clientes WiFi 2\\.4GHz/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "C3",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^ap-sim-13$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Clientes WiFi 5GHz/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "min": 0,
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
               }
             ]
           },
@@ -553,22 +283,1290 @@
           "displayMode": "list",
           "placement": "bottom"
         }
-      }
+      },
+      "links": [
+        {
+          "title": "Ver detalle de proveedores",
+          "url": "/d/trafico-proveedores"
+        }
+      ]
     },
     {
-      "id": 5,
+      "id": 3,
       "type": "bargauge",
-      "title": "ONUs online por PON",
-      "description": "ONUs registradas en cada puerto PON de la OLT.",
+      "title": "Nodos y enlaces",
+      "description": "Utilizacion de los enlaces de la seccion (capacidad contratada).",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
       },
       "gridPos": {
         "h": 6,
-        "w": 6,
-        "x": 18,
+        "w": 8,
+        "x": 8,
         "y": 1
+      },
+      "targets": [
+        {
+          "refId": "U0",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^fw-sim-08$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion LAN \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U1",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^router-sim-02$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion Gi0\\/1 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U2",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^core-sim-05$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion Te1\\/1\\/1 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U3",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^core-sim-05$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion Te1\\/1\\/2 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U4",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^core-sim-05$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion Po1 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80.0
+              },
+              {
+                "color": "red",
+                "value": 95.0
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "valueMode": "color",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "namePlacement": "top",
+        "sizing": "auto",
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "links": [
+        {
+          "title": "Ver detalle de nodos y enlaces",
+          "url": "/d/trafico-nucleo"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "bargauge",
+      "title": "Acceso",
+      "description": "Utilizacion de los enlaces de la seccion (capacidad contratada).",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "zabbix"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 16,
+        "y": 1
+      },
+      "targets": [
+        {
+          "refId": "U0",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^sw-sim-09$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion Gi1\\/0\\/1 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U1",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^sw-sim-09$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion Gi1\\/0\\/2 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U2",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^sw-sim-09$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion Gi1\\/0\\/3 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U3",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^sw-sim-09$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion Gi1\\/0\\/4 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U4",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^sw-sim-09$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion Gi1\\/0\\/5 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U5",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^sw-sim-09$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion Gi1\\/0\\/6 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U6",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^sw-sim-09$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion Gi1\\/0\\/7 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U7",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^sw-sim-09$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion Gi1\\/0\\/8 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U8",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^ap-sim-04$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion eth0 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U9",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^ap-sim-13$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion eth0 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U10",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^onu-sim-06$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion Eth0 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U11",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^onu-sim-07$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion Eth0 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80.0
+              },
+              {
+                "color": "red",
+                "value": 95.0
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "valueMode": "color",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "namePlacement": "top",
+        "sizing": "auto",
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "links": [
+        {
+          "title": "Ver detalle de acceso",
+          "url": "/d/trafico-acceso"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "bargauge",
+      "title": "Servidores y voz",
+      "description": "Utilizacion de los enlaces de la seccion (capacidad contratada).",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "zabbix"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 0,
+        "y": 7
+      },
+      "targets": [
+        {
+          "refId": "U0",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^server-sim-03$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion eth0 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U1",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^srv-sim-10$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion eth0 \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        },
+        {
+          "refId": "U2",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix"
+          },
+          "queryType": "0",
+          "schema": 13,
+          "mode": 0,
+          "resultFormat": "time_series",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^pbx-sim-11$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Utilizacion Trunk-SIP \\(%\\)$/"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "textFilter": "",
+          "itemids": "",
+          "useCaptureGroups": false,
+          "functions": [],
+          "evaltype": "0",
+          "countTriggersBy": "",
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false,
+            "useTrends": "default",
+            "count": false
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80.0
+              },
+              {
+                "color": "red",
+                "value": 95.0
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "valueMode": "color",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "namePlacement": "top",
+        "sizing": "auto",
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "links": [
+        {
+          "title": "Ver detalle de servidores y voz",
+          "url": "/d/trafico-servicios"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "bargauge",
+      "title": "PON / OLT",
+      "description": "ONUs registradas en cada PON de la OLT.",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "zabbix"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 8,
+        "y": 7
       },
       "targets": [
         {
@@ -821,4760 +1819,32 @@
           "displayMode": "list",
           "placement": "bottom"
         }
-      }
-    },
-    {
-      "id": 6,
-      "type": "row",
-      "title": "Proveedores",
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 6
       },
-      "panels": []
+      "links": [
+        {
+          "title": "Ver detalle de pon / olt",
+          "url": "/d/trafico-pon"
+        }
+      ]
     },
     {
       "id": 7,
-      "type": "timeseries",
-      "title": "Firewall - WAN-A",
-      "description": "Enlace simulado. Proveedor proveedor a · capacidad 200 mbps · rol wan.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 7
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^fw-sim-08$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada WAN-A \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^fw-sim-08$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida WAN-A \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 160.0
-              },
-              {
-                "color": "red",
-                "value": 190.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 8,
-      "type": "timeseries",
-      "title": "Firewall - WAN-B",
-      "description": "Enlace simulado. Proveedor proveedor b · capacidad 100 mbps · rol wan.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 7
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^fw-sim-08$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada WAN-B \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^fw-sim-08$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida WAN-B \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 80.0
-              },
-              {
-                "color": "red",
-                "value": 95.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 9,
-      "type": "timeseries",
-      "title": "Router - Gi0/0",
-      "description": "Enlace simulado. Proveedor proveedor a · capacidad 200 mbps · rol wan.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 7
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^router-sim-02$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Gi0\\/0 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^router-sim-02$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Gi0\\/0 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 160.0
-              },
-              {
-                "color": "red",
-                "value": 190.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 10,
-      "type": "row",
-      "title": "Nucleo y borde",
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 15
-      },
-      "panels": []
-    },
-    {
-      "id": 11,
-      "type": "timeseries",
-      "title": "Firewall - LAN",
-      "description": "Enlace simulado. Capacidad 1000 mbps · rol lan.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 16
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^fw-sim-08$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada LAN \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^fw-sim-08$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida LAN \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 800.0
-              },
-              {
-                "color": "red",
-                "value": 950.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 12,
-      "type": "timeseries",
-      "title": "Router - Gi0/1",
-      "description": "Enlace simulado. Capacidad 1000 mbps · rol lan.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 16
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^router-sim-02$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Gi0\\/1 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^router-sim-02$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Gi0\\/1 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 800.0
-              },
-              {
-                "color": "red",
-                "value": 950.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 13,
-      "type": "timeseries",
-      "title": "Core - Te1/1/1",
-      "description": "Enlace simulado. Capacidad 10000 mbps · rol uplink.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 16
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^core-sim-05$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Te1\\/1\\/1 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^core-sim-05$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Te1\\/1\\/1 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 8000.0
-              },
-              {
-                "color": "red",
-                "value": 9500.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 14,
-      "type": "timeseries",
-      "title": "Core - Te1/1/2",
-      "description": "Enlace simulado. Capacidad 10000 mbps · rol uplink.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 24
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^core-sim-05$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Te1\\/1\\/2 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^core-sim-05$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Te1\\/1\\/2 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 8000.0
-              },
-              {
-                "color": "red",
-                "value": 9500.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 15,
-      "type": "timeseries",
-      "title": "Core - Po1",
-      "description": "Enlace simulado. Capacidad 2000 mbps · rol lan.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 24
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^core-sim-05$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Po1 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^core-sim-05$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Po1 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 1600.0
-              },
-              {
-                "color": "red",
-                "value": 1900.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 16,
-      "type": "row",
-      "title": "Acceso",
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 32
-      },
-      "panels": []
-    },
-    {
-      "id": 17,
-      "type": "timeseries",
-      "title": "Switch de acceso - Gi1/0/1",
-      "description": "Enlace simulado. Capacidad 1000 mbps · rol access.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 33
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^sw-sim-09$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Gi1\\/0\\/1 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^sw-sim-09$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Gi1\\/0\\/1 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 800.0
-              },
-              {
-                "color": "red",
-                "value": 950.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 18,
-      "type": "timeseries",
-      "title": "Switch de acceso - Gi1/0/2",
-      "description": "Enlace simulado. Capacidad 1000 mbps · rol access.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 33
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^sw-sim-09$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Gi1\\/0\\/2 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^sw-sim-09$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Gi1\\/0\\/2 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 800.0
-              },
-              {
-                "color": "red",
-                "value": 950.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 19,
-      "type": "timeseries",
-      "title": "Switch de acceso - Gi1/0/3",
-      "description": "Enlace simulado. Capacidad 1000 mbps · rol access.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 33
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^sw-sim-09$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Gi1\\/0\\/3 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^sw-sim-09$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Gi1\\/0\\/3 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 800.0
-              },
-              {
-                "color": "red",
-                "value": 950.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 20,
-      "type": "timeseries",
-      "title": "Switch de acceso - Gi1/0/4",
-      "description": "Enlace simulado. Capacidad 100 mbps · rol access.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 41
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^sw-sim-09$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Gi1\\/0\\/4 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^sw-sim-09$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Gi1\\/0\\/4 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 80.0
-              },
-              {
-                "color": "red",
-                "value": 95.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 21,
-      "type": "timeseries",
-      "title": "Switch de acceso - Gi1/0/5",
-      "description": "Enlace simulado. Capacidad 1000 mbps · rol access.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 41
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^sw-sim-09$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Gi1\\/0\\/5 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^sw-sim-09$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Gi1\\/0\\/5 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 800.0
-              },
-              {
-                "color": "red",
-                "value": 950.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 22,
-      "type": "timeseries",
-      "title": "Switch de acceso - Gi1/0/6",
-      "description": "Enlace simulado. Capacidad 1000 mbps · rol access.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 41
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^sw-sim-09$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Gi1\\/0\\/6 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^sw-sim-09$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Gi1\\/0\\/6 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 800.0
-              },
-              {
-                "color": "red",
-                "value": 950.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 23,
-      "type": "timeseries",
-      "title": "Switch de acceso - Gi1/0/7",
-      "description": "Enlace simulado. Capacidad 100 mbps · rol access.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 49
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^sw-sim-09$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Gi1\\/0\\/7 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^sw-sim-09$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Gi1\\/0\\/7 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 80.0
-              },
-              {
-                "color": "red",
-                "value": 95.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 24,
-      "type": "timeseries",
-      "title": "Switch de acceso - Gi1/0/8",
-      "description": "Enlace simulado. Capacidad 1000 mbps · rol access.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 49
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^sw-sim-09$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Gi1\\/0\\/8 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^sw-sim-09$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Gi1\\/0\\/8 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 800.0
-              },
-              {
-                "color": "red",
-                "value": 950.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 25,
-      "type": "timeseries",
-      "title": "AP Planta baja - eth0",
-      "description": "Enlace simulado. Capacidad 1000 mbps · rol uplink.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 49
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^ap-sim-04$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada eth0 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^ap-sim-04$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida eth0 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 800.0
-              },
-              {
-                "color": "red",
-                "value": 950.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 26,
-      "type": "timeseries",
-      "title": "AP Planta alta - eth0",
-      "description": "Enlace simulado. Capacidad 1000 mbps · rol uplink.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 57
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^ap-sim-13$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada eth0 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^ap-sim-13$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida eth0 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 800.0
-              },
-              {
-                "color": "red",
-                "value": 950.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 27,
-      "type": "timeseries",
-      "title": "ONU 1 - Eth0",
-      "description": "Enlace simulado. Capacidad 1000 mbps · rol access.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 57
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^onu-sim-06$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Eth0 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^onu-sim-06$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Eth0 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 800.0
-              },
-              {
-                "color": "red",
-                "value": 950.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 28,
-      "type": "timeseries",
-      "title": "ONU 2 - Eth0",
-      "description": "Enlace simulado. Capacidad 1000 mbps · rol access.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 57
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^onu-sim-07$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Eth0 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^onu-sim-07$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Eth0 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 800.0
-              },
-              {
-                "color": "red",
-                "value": 950.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 29,
-      "type": "row",
-      "title": "Servidores y voz",
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 65
-      },
-      "panels": []
-    },
-    {
-      "id": 30,
-      "type": "timeseries",
-      "title": "Servidor 1 - eth0",
-      "description": "Enlace simulado. Capacidad 1000 mbps · rol access.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 66
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^server-sim-03$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada eth0 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^server-sim-03$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida eth0 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 800.0
-              },
-              {
-                "color": "red",
-                "value": 950.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 31,
-      "type": "timeseries",
-      "title": "Servidor 2 - eth0",
-      "description": "Enlace simulado. Capacidad 1000 mbps · rol access.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 66
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^srv-sim-10$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada eth0 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^srv-sim-10$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida eth0 \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 800.0
-              },
-              {
-                "color": "red",
-                "value": 950.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 32,
-      "type": "timeseries",
-      "title": "PBX - Trunk-SIP",
-      "description": "Enlace simulado. Capacidad 100 mbps · rol trunk.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 66
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^pbx-sim-11$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Trunk-SIP \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^pbx-sim-11$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Trunk-SIP \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 80.0
-              },
-              {
-                "color": "red",
-                "value": 95.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 33,
-      "type": "row",
-      "title": "PON",
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 74
-      },
-      "panels": []
-    },
-    {
-      "id": 34,
-      "type": "timeseries",
-      "title": "OLT - Uplink",
-      "description": "Enlace simulado. Capacidad 10000 mbps · rol uplink.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 75
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^olt-sim-01$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico entrada Uplink \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^olt-sim-01$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico salida Uplink \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 8000.0
-              },
-              {
-                "color": "red",
-                "value": 9500.0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 35,
-      "type": "row",
-      "title": "PON y WiFi",
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 83
-      },
-      "panels": []
-    },
-    {
-      "id": 36,
       "type": "bargauge",
-      "title": "Utilizacion por PON (%)",
-      "description": "Porcentaje de la capacidad de cada PON que usa la entrada.",
+      "title": "WiFi",
+      "description": "Clientes asociados a cada radio WiFi.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 84
+        "h": 6,
+        "w": 8,
+        "x": 16,
+        "y": 7
       },
       "targets": [
         {
-          "refId": "P0",
+          "refId": "C0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
             "uid": "zabbix"
@@ -5587,13 +1857,13 @@
             "filter": "/.*/"
           },
           "host": {
-            "filter": "/^olt-sim-01$/"
+            "filter": "/^ap-sim-04$/"
           },
           "application": {
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion 0\\/1\\/1 \\(%\\)$/"
+            "filter": "/^Clientes WiFi 2\\.4GHz/"
           },
           "itemTag": {
             "filter": ""
@@ -5626,7 +1896,7 @@
           }
         },
         {
-          "refId": "P1",
+          "refId": "C1",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
             "uid": "zabbix"
@@ -5639,13 +1909,13 @@
             "filter": "/.*/"
           },
           "host": {
-            "filter": "/^olt-sim-01$/"
+            "filter": "/^ap-sim-04$/"
           },
           "application": {
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion 0\\/1\\/2 \\(%\\)$/"
+            "filter": "/^Clientes WiFi 5GHz/"
           },
           "itemTag": {
             "filter": ""
@@ -5678,7 +1948,7 @@
           }
         },
         {
-          "refId": "P2",
+          "refId": "C2",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
             "uid": "zabbix"
@@ -5691,13 +1961,13 @@
             "filter": "/.*/"
           },
           "host": {
-            "filter": "/^olt-sim-01$/"
+            "filter": "/^ap-sim-13$/"
           },
           "application": {
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion 0\\/1\\/3 \\(%\\)$/"
+            "filter": "/^Clientes WiFi 2\\.4GHz/"
           },
           "itemTag": {
             "filter": ""
@@ -5730,7 +2000,7 @@
           }
         },
         {
-          "refId": "P3",
+          "refId": "C3",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
             "uid": "zabbix"
@@ -5743,13 +2013,13 @@
             "filter": "/.*/"
           },
           "host": {
-            "filter": "/^olt-sim-01$/"
+            "filter": "/^ap-sim-13$/"
           },
           "application": {
             "filter": ""
           },
           "item": {
-            "filter": "/^Utilizacion 0\\/1\\/4 \\(%\\)$/"
+            "filter": "/^Clientes WiFi 5GHz/"
           },
           "itemTag": {
             "filter": ""
@@ -5784,7 +2054,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
+          "unit": "short",
           "min": 0,
           "color": {
             "mode": "thresholds"
@@ -5795,14 +2065,6 @@
               {
                 "color": "green",
                 "value": null
-              },
-              {
-                "color": "orange",
-                "value": 80.0
-              },
-              {
-                "color": "red",
-                "value": 95.0
               }
             ]
           },
@@ -5831,297 +2093,13 @@
           "displayMode": "list",
           "placement": "bottom"
         }
-      }
-    },
-    {
-      "id": 37,
-      "type": "timeseries",
-      "title": "Trafico por radio (Mbps)",
-      "description": "Throughput de cada radio WiFi, por AP y banda.",
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "zabbix"
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 84
-      },
-      "targets": [
+      "links": [
         {
-          "refId": "R0",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^ap-sim-04$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico radio 2\\.4GHz \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "R1",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^ap-sim-04$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico radio 5GHz \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "R2",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^ap-sim-13$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico radio 2\\.4GHz \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "R3",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^ap-sim-13$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Trafico radio 5GHz \\(Mbps\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
+          "title": "Ver detalle de wifi",
+          "url": "/d/trafico-wifi"
         }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Mbps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "sortBy": "Last *",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
+      ]
     }
   ],
   "refresh": "1m",

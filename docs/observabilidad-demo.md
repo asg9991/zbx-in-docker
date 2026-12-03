@@ -614,3 +614,12 @@ Dos cosas que hay que respetar en el lab:
 "Equipos sin respuesta" sale de `hostinterface.get` con `available=2`. El lab
 no fuerza un equipo caído: cuando no hay ninguno, el KPI muestra `0` y el
 detalle muestra "Sin equipos caídos" (no "No Data").
+
+### Hub de tráfico (2026-12-03)
+
+`Tráfico de Red` (`red-capacidad`) pasa a ser un **hub**: una tarjeta por
+dominio (proveedores, nodos y enlaces, acceso, servidores y voz, PON/OLT, WiFi)
+con la utilización de sus enlaces y un link al detalle. Los dashboards
+`trafico-*` tienen un panel por enlace y un link "← Volver a Tráfico de Red";
+no aparecen en el menú (se abren desde el hub). Todo se genera desde el mismo
+inventario `trafico/<sitio>.yml` con `scripts/gen_trafico.py`.

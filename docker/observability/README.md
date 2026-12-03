@@ -127,7 +127,7 @@ El token es de solo lectura (mismo usuario y rol) y no se versiona.
 | Carpeta | Para quién | Contenido |
 | --- | --- | --- |
 | **Cliente** → *Estado de la Red* | Cliente y gerencia | Semáforos por servicio crítico (OK / Degradado / Crítico) y salud de la red: problemas graves, avisos y equipos caídos; tabla de problemas con antigüedad; eventos por gravedad (24 h) y últimos avisos. Sin selector de tiempo |
-| **Cliente** → *Tráfico de Red* | Cliente | Un panel por enlace real: proveedores, núcleo, bocas del switch, PON, radios WiFi y servidores. In/out con umbrales sobre la capacidad contratada |
+| **Cliente** → *Tráfico de Red* | Cliente | Hub resumido: una tarjeta por dominio (proveedores, nodos y enlaces, acceso, servidores y voz, PON/OLT, WiFi) con utilización y link al detalle. Los detalles `trafico-*` muestran un panel por enlace con in/out y umbrales sobre la capacidad contratada, y vuelven al hub |
 | **Cliente** → *Capacidades* | Cliente | Gauges de CPU, memoria y disco por equipo |
 | **Tecnico** → *Logs* | Técnicos | Logs por fuente para análisis: equipos (syslog), firewall, red (switch/AP/OLT) y contenedores del stack |
 | **Tecnico** → *Problemas* | Técnicos | Tablas separadas por gravedad (Alta/Desastre y Media/Aviso) |

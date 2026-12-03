@@ -77,3 +77,16 @@ L2 (2026-12-03): T1-T5 hechas.
 - Todd: 404 dashboards, pero los de tráfico son **páginas** del dashboard
   "Global view" (12 páginas). Diseño y plan en
   `odd/tasks/trafico-red-hub.md`.
+
+L3 (2026-12-03): P1, P2 y P3 del plan de tráfico.
+
+- P1: `check_all.sh` valida cada dashboard con `/api/dashboards/uid/<uid>` y
+  compara el título (detecta provisión atrasada). Probado con un dashboard
+  temporal: reporta 404 y "HAY FALLAS".
+- P2: compara `dev:inodo` del directorio host contra el del contenedor; falla
+  con la orden de recrear si difieren.
+- P3: `gen_trafico.py` ahora genera el hub `red-capacidad` (tarjetas por
+  dominio con link) y los detalles `trafico-proveedores|nucleo|acceso|
+  servicios|pon|wifi`, ocultos del menú, con panel "← Volver". `nav_links.py`
+  oculta los uids con prefijo `trafico-`. Verificado con `/api/ds/query`: las
+  tarjetas devuelven 56.9 / 38.6 / 50 % y check_all valida 17 dashboards.

@@ -75,7 +75,7 @@ detalle → volver) sin las páginas eternas de Todd.
 | --- | --- | --- | --- | --- |
 | P1 | **Hecho 2026-12-03.** `check_all.sh` valida cada dashboard por `/api/dashboards/uid/<uid>` y compara el título (detecta provisión atrasada) | Alta | S | — |
 | P2 | **Hecho 2026-12-03.** Compara dev:inodo del directorio host y del contenedor; si difieren, falla con la orden de recrear | Alta | S | — |
-| P3 | Hub "Tráfico de Red" + detalles generados (Opción A) | Alta | M/L | `gen_trafico.py` |
+| P3 | **Hecho 2026-12-03.** Hub "Tráfico de Red" (`red-capacidad`) con 6 tarjetas + detalles `trafico-*` generados; link de vuelta en cada detalle | Alta | M/L | — |
 | P4 | "VLAN por nodo" como detalle, alimentado por el mapper de VLANs | Media | M | `vlan_mapper.py` |
 | P5 | Siembra del lab reproducible: backfill de logs sobre Loki vacío y opción de equipo caído simulado | Media | S | — |
 | P6 | Logs: variable por equipo y consultas guardadas en Explore (D16) | Baja | S/M | — |

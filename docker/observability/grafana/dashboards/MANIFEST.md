@@ -12,6 +12,12 @@ de drill-down no llevan `nav` y no se listan.
 | --- | --- | --- | --- | --- |
 | Cliente | `estado-servicio` | Estado de la Red | cliente | Generado (`gen_servicios.py`) |
 | Cliente | `red-capacidad` | Tráfico de Red | cliente | Generado (`gen_trafico.py`) |
+| Cliente | `trafico-proveedores` | Tráfico - Proveedores | — (drill-down) | Generado (`gen_trafico.py`) |
+| Cliente | `trafico-nucleo` | Tráfico - Nodos y enlaces | — (drill-down) | Generado (`gen_trafico.py`) |
+| Cliente | `trafico-acceso` | Tráfico - Acceso | — (drill-down) | Generado (`gen_trafico.py`) |
+| Cliente | `trafico-servicios` | Tráfico - Servidores y voz | — (drill-down) | Generado (`gen_trafico.py`) |
+| Cliente | `trafico-pon` | Tráfico - PON / OLT | — (drill-down) | Generado (`gen_trafico.py`) |
+| Cliente | `trafico-wifi` | Tráfico - WiFi | — (drill-down) | Generado (`gen_trafico.py`) |
 | Cliente | `capacidades` | Capacidades | cliente | Local |
 | Tecnico | `tecnico-observabilidad` | Logs | tecnico | Local |
 | Tecnico | `problemas` | Problemas | tecnico | Local |
@@ -22,7 +28,9 @@ de drill-down no llevan `nav` y no se listan.
 | Tecnico | `equipo` | Equipo (drill-down) | — (no listado) | Local |
 
 `Estado de la Red` se genera combinando los semáforos de `servicios.yml` con
-los paneles fijos de `../panels/red-salud.json`.
+los paneles fijos de `../panels/red-salud.json`. `Tráfico de Red` es un hub:
+una tarjeta por dominio que enlaza a los dashboards `trafico-*` (ocultos del
+menú; se abren desde el hub y tienen link de vuelta).
 
 Reglas:
 

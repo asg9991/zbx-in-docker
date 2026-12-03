@@ -31,7 +31,9 @@ NAV_LINKS = [
 ]
 
 # Dashboards que NO se listan: se llega por link directo (drill-down).
+# Los detalles de trafico (trafico-*) se abren desde el hub "Trafico de Red".
 OCULTOS = {"equipo"}
+PREFIJOS_OCULTOS = ("trafico-",)
 AUDIENCIAS = ("cliente", "tecnico", "mapa")
 
 
@@ -43,7 +45,8 @@ def main() -> int:
         dash = json.loads(path.read_text())
         tags = [t for t in dash.get("tags", []) if t != TAG]
         aud = [t for t in tags if t in AUDIENCIAS]
-        oculto = dash.get("uid") in OCULTOS
+        uid = str(dash.get("uid", ""))
+        oculto = uid in OCULTOS or uid.startswith(PREFIJOS_OCULTOS)
 
         if oculto:
             if aud:
