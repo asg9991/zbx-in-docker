@@ -202,8 +202,8 @@
     {
       "id": 3,
       "type": "timeseries",
-      "title": "CPU (6 h)",
-      "description": "Tendencia de cpu por equipo en las ultimas 6 h.",
+      "title": "CPU en el tiempo",
+      "description": "Tendencia de CPU por equipo en el rango de tiempo seleccionado.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
@@ -516,8 +516,8 @@
     {
       "id": 13,
       "type": "timeseries",
-      "title": "Memoria (6 h)",
-      "description": "Tendencia de memoria por equipo en las ultimas 6 h.",
+      "title": "Memoria en el tiempo",
+      "description": "Tendencia de memoria por equipo en el rango de tiempo seleccionado.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
@@ -830,8 +830,8 @@
     {
       "id": 23,
       "type": "timeseries",
-      "title": "Disco (6 h)",
-      "description": "Tendencia de disco por equipo en las ultimas 6 h.",
+      "title": "Disco en el tiempo",
+      "description": "Tendencia de disco por equipo en el rango de tiempo seleccionado.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
@@ -1002,7 +1002,7 @@
     "list": []
   },
   "time": {
-    "from": "now-6h",
+    "from": "now-24h",
     "to": "now"
   },
   "timepicker": {

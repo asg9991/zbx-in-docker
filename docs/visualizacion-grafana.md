@@ -33,7 +33,7 @@ pero el tipo se elige por la pregunta, no por variar:
 | Proveedores (%) | Bar gauge | % de capacidad | Utilización por enlace WAN |
 | Nodos y enlaces (Mbps) | Stat (baldosas) | Mbps de entrada | Tráfico por enlace de núcleo y borde |
 | Switch Acceso (Mbps) | Bar gauge (nombres a la izquierda) | Mbps de entrada | Tráfico por puerto del switch |
-| Servidores y voz (Mbps) | Time series | Mbps de entrada | Tendencia 6 h, una línea por enlace |
+| Servidores y voz (Mbps) | Time series | Mbps de entrada | Tendencia en el rango elegido, una línea por enlace |
 | PON / OLT (%) | Gauge radial | % de utilización del PON | Uso del enlace, no cantidad de usuarios |
 | WiFi (clientes) | Stat + sparkline | clientes (entero) | Clientes por radio |
 
@@ -52,7 +52,8 @@ se aplican por `byName` sobre esos nombres únicos.
 
 El dashboard *Capacidades* usa el mismo criterio: **gauge** para el estado
 actual (valor contra 0-100 %, umbrales 70 % naranja / 85 % rojo) y **time
-series** para la tendencia de 6 h, con una serie por equipo. Las series se
+series** para la tendencia, con una serie por equipo. La ventana la manda el
+selector de tiempo del dashboard: no se escribe en el título. Las series se
 nombran con `setAlias($__zbx_host)`, que el plugin resuelve por host (la
 consulta es de grupo, no de un host fijo).
 

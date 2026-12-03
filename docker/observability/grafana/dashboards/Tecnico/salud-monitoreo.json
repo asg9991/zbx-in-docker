@@ -897,7 +897,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Cola de Zabbix (ultimas 24 h)",
+      "title": "Cola de Zabbix en el tiempo",
       "id": 22,
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
@@ -1051,5 +1051,5 @@
   "uid": "salud-monitoreo",
   "version": 1,
   "weekStart": "",
-  "description": "Que esta pasando en la red y si el monitoreo lo esta viendo: eventos de las ultimas 24 h, logs por severidad, items sin datos, equipos sin respuesta y cola de Zabbix."
+  "description": "Que esta pasando en la red y si el monitoreo lo esta viendo: eventos recientes y logs por severidad, items sin datos, equipos sin respuesta y cola de Zabbix."
 }

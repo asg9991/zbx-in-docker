@@ -453,7 +453,7 @@ def _card(inv, seccion, titulo, grupo, pid, grid):
             return None
         return panel_timeseries(
             f"{titulo} (Mbps)",
-            "Trafico de entrada de servidores y voz (ultimas 6 h).",
+            "Trafico de entrada de servidores y voz en el rango de tiempo seleccionado.",
             t, n, k, pid, grid, links=[detalle])
     if seccion == "pon":
         pons = _pons(inv)

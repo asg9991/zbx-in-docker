@@ -1597,7 +1597,7 @@
       "id": 5,
       "type": "timeseries",
       "title": "Servidores y voz (Mbps)",
-      "description": "Trafico de entrada de servidores y voz (ultimas 6 h).",
+      "description": "Trafico de entrada de servidores y voz en el rango de tiempo seleccionado.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
