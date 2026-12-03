@@ -129,9 +129,9 @@ El token es de solo lectura (mismo usuario y rol) y no se versiona.
 | **Cliente** → *Estado de la Red* | Cliente y gerencia | Semáforos por servicio crítico (OK / Degradado / Crítico) y salud de la red: problemas graves, avisos y equipos caídos; tabla de problemas con antigüedad; eventos por gravedad (24 h) y últimos avisos. Sin selector de tiempo |
 | **Cliente** → *Tráfico de Red* | Cliente | Un panel por enlace real: proveedores, núcleo, bocas del switch, PON, radios WiFi y servidores. In/out con umbrales sobre la capacidad contratada |
 | **Cliente** → *Capacidades* | Cliente | Gauges de CPU, memoria y disco por equipo |
-| **Tecnico** → *Logs* | Técnicos | Logs completos, métricas por host de Zabbix, catálogo de consultas para Explore |
+| **Tecnico** → *Logs* | Técnicos | Logs por fuente para análisis: equipos (syslog), firewall, red (switch/AP/OLT) y contenedores del stack |
 | **Tecnico** → *Problemas* | Técnicos | Tablas separadas por gravedad (Alta/Desastre y Media/Aviso) |
-| **Tecnico** → *Eventos y salud* | Técnicos | Qué está pasando (eventos por severidad y logs) y si el monitoreo lo está viendo (items sin datos, equipos sin respuesta, cola de Zabbix) |
+| **Tecnico** → *Eventos* | Técnicos | Qué está pasando (eventos por severidad y logs) y si el monitoreo lo está viendo (items sin datos, equipos sin respuesta, cola de Zabbix) |
 | **Tecnico** → *General* | Técnicos | Mapa completo del sitio generado desde `maps/*.yml`, con iconos y color por estado (ver `docs/mapas-red.md`) |
 | **Tecnico** → *Access Point* | Técnicos | Recorte del acceso WiFi: switch de acceso y sus APs |
 | **Tecnico** → *Servidores* | Técnicos | Recorte del núcleo y los servidores que atiende |
@@ -139,7 +139,7 @@ El token es de solo lectura (mismo usuario y rol) y no se versiona.
 
 El dashboard de cliente no nombra componentes ni consultas: son los semáforos
 de negocio, una lista de problemas en lenguaje llano y los eventos recientes.
-Lo avanzado vive en la carpeta **Tecnico** (*Eventos y salud*, *Problemas*,
+Lo avanzado vive en la carpeta **Tecnico** (*Eventos*, *Problemas*,
 *Logs*).
 
 ### Acceso por sitio
