@@ -647,6 +647,10 @@ docker exec -i lab-simulator python3 - --horas 24 < scripts/lab_sembrar_logs.py
 Correrlo dos veces duplica líneas. En un Loki vacío, la vía normal es
 `LAB_BACKFILL_DAYS=24` al primer arranque del simulador.
 
+Nota: el datasource de Zabbix cachea metadatos 1 h (`cacheTTL`). Un host,
+item o VLAN nuevos pueden tardar hasta 1 h en aparecer en los paneles;
+reiniciar Grafana limpia la cache.
+
 Consultas sugeridas para guardar en Explore (Loki):
 
 ```logql

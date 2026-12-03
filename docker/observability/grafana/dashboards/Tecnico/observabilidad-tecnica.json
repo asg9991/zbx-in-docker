@@ -216,8 +216,8 @@
           "type": "loki",
           "uid": "loki"
         },
-        "definition": "label_values({job=\"syslog\"}, host)",
-        "query": "label_values({job=\"syslog\"}, host)",
+        "definition": "label_values(host)",
+        "query": "label_values(host)",
         "refresh": 2,
         "includeAll": true,
         "allValue": ".*",
