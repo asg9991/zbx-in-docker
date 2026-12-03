@@ -64,7 +64,7 @@ cerrado el alta.
 
 ### 2.4 Cierre
 
-- Confirmar que aparece en `Tráfico de Red` y en `Eventos y salud` sin
+- Confirmar que aparece en `Tráfico de Red` y en `Eventos` sin
   items sin datos. Si el equipo tiene bocas de red, agregarlas al inventario
   (`docker/observability/trafico/<slug>.yml`): el dashboard se genera de ahí.
   Tras un alta, el plugin de Zabbix tarda hasta 1 h en ver los items nuevos

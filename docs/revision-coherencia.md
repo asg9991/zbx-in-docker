@@ -75,7 +75,7 @@ caídos, tabla, eventos 24 h y logs). Así el cliente entra por una sola pantall
 que responde "¿cómo está todo?" sin elegir entre dos dashboards.
 
 En el mismo pase se unificaron los técnicos **Eventos de red** y **Salud del
-monitoreo** en **Eventos y salud** (`salud-monitoreo`), y se renombraron
+monitoreo** en **Eventos** (`salud-monitoreo`), y se renombraron
 **Tecnico - observabilidad y logs** → **Logs** y los mapas a **General**,
 **Access Point** y **Servidores**.
 

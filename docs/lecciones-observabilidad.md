@@ -111,7 +111,7 @@ Cuando se decida dónde vive esa opción, el lugar natural es:
 
 Mientras no esté definido, **no se agregan links a Zabbix**: un link que a veces
 funciona es peor que ninguno. Lo que el técnico necesita ver ya está replicado en
-Grafana (`Problemas`, `Eventos y salud`, `Logs`).
+Grafana (`Problemas`, `Eventos`, `Logs`).
 
 ---
 

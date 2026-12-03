@@ -15,7 +15,7 @@ de drill-down no llevan `nav` y no se listan.
 | Cliente | `capacidades` | Capacidades | cliente | Local |
 | Tecnico | `tecnico-observabilidad` | Logs | tecnico | Local |
 | Tecnico | `problemas` | Problemas | tecnico | Local |
-| Tecnico | `salud-monitoreo` | Eventos y salud | tecnico | Local |
+| Tecnico | `salud-monitoreo` | Eventos | tecnico | Local |
 | Tecnico | `mapa-lab` | General | mapa | Generado (`gen_map.py`) |
 | Tecnico | `mapa-access-point` | Access Point | mapa | Generado (`gen_map.py`) |
 | Tecnico | `mapa-servidores` | Servidores | mapa | Generado (`gen_map.py`) |
