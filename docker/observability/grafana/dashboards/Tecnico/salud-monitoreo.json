@@ -211,12 +211,12 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "root_selector": "result",
+          "root_selector": "$map([1], function($x){ {\"n\": $count(result)} })",
           "filters": [],
           "url": "http://zabbix-web:8080/api_jsonrpc.php",
           "url_options": {
             "method": "POST",
-            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"hostinterface.get\", \"params\": {\"output\": [\"hostid\", \"error\"], \"selectHosts\": [\"host\"], \"filter\": {\"available\": 2}, \"limit\": 50}, \"id\": 1}",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"hostinterface.get\", \"params\": {\"output\": [\"hostid\"], \"selectHosts\": [\"host\"], \"filter\": {\"available\": 2}, \"limit\": 200}, \"id\": 1}",
             "headers": [
               {
                 "key": "Content-Type",
@@ -226,25 +226,20 @@
           },
           "columns": [
             {
-              "selector": "hosts.0.host",
-              "text": "Equipo",
-              "type": "string"
-            },
-            {
-              "selector": "error",
-              "text": "Motivo",
-              "type": "string"
+              "selector": "n",
+              "text": "n",
+              "type": "number"
             }
           ],
-          "query": "hosts_sin_respuesta"
+          "query": "hosts_sin_respuesta_kpi"
         }
       ],
       "options": {
         "reduceOptions": {
           "calcs": [
-            "count"
+            "lastNotNull"
           ],
-          "fields": "Equipo",
+          "fields": "n",
           "values": false
         },
         "colorMode": "background",
@@ -260,42 +255,21 @@
           "color": {
             "mode": "thresholds"
           },
-          "mappings": [
-            {
-              "type": "range",
-              "options": {
-                "from": null,
-                "to": 0,
-                "result": {
-                  "text": "Todos responden",
-                  "color": "green",
-                  "index": 0
-                }
-              }
-            },
-            {
-              "type": "range",
-              "options": {
-                "from": 1,
-                "to": null,
-                "result": {
-                  "text": "Revisar",
-                  "color": "red",
-                  "index": 1
-                }
-              }
-            }
-          ],
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "text",
+                "color": "semi-dark-green",
                 "value": null
+              },
+              {
+                "color": "semi-dark-red",
+                "value": 1
               }
             ]
           },
-          "noValue": "Sin datos",
+          "noValue": "0",
           "links": [
             {
               "title": "Ver detalle por equipo",
@@ -801,7 +775,8 @@
                 "value": null
               }
             ]
-          }
+          },
+          "noValue": "Sin items sin datos"
         },
         "overrides": [
           {
@@ -914,7 +889,8 @@
                 "value": null
               }
             ]
-          }
+          },
+          "noValue": "Sin equipos caídos"
         },
         "overrides": []
       }
@@ -1071,7 +1047,7 @@
     "hidden": false
   },
   "timezone": "browser",
-  "title": "Eventos y salud",
+  "title": "Eventos",
   "uid": "salud-monitoreo",
   "version": 1,
   "weekStart": "",

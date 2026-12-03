@@ -11,7 +11,7 @@
       "h": 4,
       "w": 8,
       "x": 0,
-      "y": 0
+      "y": 8
     },
     "targets": [
       {
@@ -24,7 +24,7 @@
         "source": "url",
         "format": "table",
         "parser": "backend",
-        "root_selector": "$map(result, function($v){ {\"Equipo\": $v.hosts[0].host, \"Problema\": $v.description, \"Gravedad\": $v.priority, \"Antiguedad\": ($millis() - $number($v.lastchange)*1000) > 86400000 ? $string($round(($millis() - $number($v.lastchange)*1000)/86400000)) & \" d\" : $string($round(($millis() - $number($v.lastchange)*1000)/3600000)) & \" h\"} })",
+        "root_selector": "$map([1], function($x){ {\"n\": $count(result)} })",
         "filters": [],
         "url": "http://zabbix-web:8080/api_jsonrpc.php",
         "url_options": {
@@ -39,35 +39,20 @@
         },
         "columns": [
           {
-            "selector": "Equipo",
-            "text": "Equipo",
-            "type": "string"
-          },
-          {
-            "selector": "Problema",
-            "text": "Problema",
-            "type": "string"
-          },
-          {
-            "selector": "Gravedad",
-            "text": "Gravedad",
-            "type": "string"
-          },
-          {
-            "selector": "Antiguedad",
-            "text": "Antiguedad",
-            "type": "string"
+            "selector": "n",
+            "text": "n",
+            "type": "number"
           }
         ],
-        "query": "problemas_altos_tabla"
+        "query": "problemas_graves"
       }
     ],
     "options": {
       "reduceOptions": {
         "calcs": [
-          "count"
+          "lastNotNull"
         ],
-        "fields": "Equipo",
+        "fields": "n",
         "values": false
       },
       "colorMode": "background",
@@ -84,7 +69,7 @@
           "mode": "thresholds"
         },
         "mappings": [],
-        "noValue": "Sin datos",
+        "noValue": "0",
         "thresholds": {
           "mode": "absolute",
           "steps": [
@@ -121,7 +106,7 @@
       "h": 4,
       "w": 8,
       "x": 8,
-      "y": 0
+      "y": 8
     },
     "targets": [
       {
@@ -134,7 +119,7 @@
         "source": "url",
         "format": "table",
         "parser": "backend",
-        "root_selector": "$map(result, function($v){ {\"Equipo\": $v.hosts[0].host, \"Problema\": $v.description, \"Gravedad\": $v.priority, \"Antiguedad\": ($millis() - $number($v.lastchange)*1000) > 86400000 ? $string($round(($millis() - $number($v.lastchange)*1000)/86400000)) & \" d\" : $string($round(($millis() - $number($v.lastchange)*1000)/3600000)) & \" h\"} })",
+        "root_selector": "$map([1], function($x){ {\"n\": $count(result)} })",
         "filters": [],
         "url": "http://zabbix-web:8080/api_jsonrpc.php",
         "url_options": {
@@ -149,35 +134,20 @@
         },
         "columns": [
           {
-            "selector": "Equipo",
-            "text": "Equipo",
-            "type": "string"
-          },
-          {
-            "selector": "Problema",
-            "text": "Problema",
-            "type": "string"
-          },
-          {
-            "selector": "Gravedad",
-            "text": "Gravedad",
-            "type": "string"
-          },
-          {
-            "selector": "Antiguedad",
-            "text": "Antiguedad",
-            "type": "string"
+            "selector": "n",
+            "text": "n",
+            "type": "number"
           }
         ],
-        "query": "avisos_tabla"
+        "query": "avisos"
       }
     ],
     "options": {
       "reduceOptions": {
         "calcs": [
-          "count"
+          "lastNotNull"
         ],
-        "fields": "Equipo",
+        "fields": "n",
         "values": false
       },
       "colorMode": "background",
@@ -193,7 +163,7 @@
         "color": {
           "mode": "thresholds"
         },
-        "noValue": "Sin datos",
+        "noValue": "0",
         "mappings": [],
         "thresholds": {
           "mode": "absolute",
@@ -231,7 +201,7 @@
       "h": 4,
       "w": 8,
       "x": 16,
-      "y": 0
+      "y": 8
     },
     "targets": [
       {
@@ -244,7 +214,7 @@
         "source": "url",
         "format": "table",
         "parser": "backend",
-        "root_selector": "result",
+        "root_selector": "$map([1], function($x){ {\"n\": $count(result)} })",
         "filters": [],
         "url": "http://zabbix-web:8080/api_jsonrpc.php",
         "url_options": {
@@ -259,9 +229,9 @@
         },
         "columns": [
           {
-            "selector": "hosts.0.host",
-            "text": "Equipo",
-            "type": "string"
+            "selector": "n",
+            "text": "n",
+            "type": "number"
           }
         ],
         "query": "equipos_caidos_kpi"
@@ -270,9 +240,9 @@
     "options": {
       "reduceOptions": {
         "calcs": [
-          "count"
+          "lastNotNull"
         ],
-        "fields": "Equipo",
+        "fields": "n",
         "values": false
       },
       "colorMode": "background",
@@ -289,7 +259,7 @@
           "mode": "thresholds"
         },
         "mappings": [],
-        "noValue": "Sin datos",
+        "noValue": "0",
         "thresholds": {
           "mode": "absolute",
           "steps": [
@@ -337,7 +307,8 @@
               "value": null
             }
           ]
-        }
+        },
+        "noValue": "Sin problemas activos"
       },
       "overrides": [
         {
@@ -453,7 +424,7 @@
       "h": 7,
       "w": 24,
       "x": 0,
-      "y": 5
+      "y": 13
     },
     "id": 20,
     "options": {
@@ -553,7 +524,7 @@
       "h": 7,
       "w": 24,
       "x": 0,
-      "y": 12
+      "y": 20
     },
     "targets": [
       {
@@ -720,7 +691,7 @@
       "h": 8,
       "w": 24,
       "x": 0,
-      "y": 19
+      "y": 27
     },
     "id": 22,
     "options": {

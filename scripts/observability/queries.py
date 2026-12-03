@@ -17,9 +17,6 @@ def _trigger(params, root, columns):
     }
 
 
-COLS_BASICAS = [
-    {"selector": "hosts.0.host", "text": "Equipo", "type": "string"},
-]
 COLS_TABLA = [
     {"selector": "Equipo", "text": "Equipo", "type": "string"},
     {"selector": "Problema", "text": "Problema", "type": "string"},
@@ -35,6 +32,11 @@ _ROOT_TABLA = (
     ': $string($round(($millis() - $number($v.lastchange)*1000)/3600000)) & " h"} })'
 )
 
+# KPI: una sola fila con el conteo, aunque no haya resultados. Sin esto el
+# panel muestra "Sin datos" cuando el numero correcto es 0.
+_KPI_ROOT = '$map([1], function($x){ {"n": $count(result)} })'
+_KPI_COLS = [{"selector": "n", "text": "n", "type": "number"}]
+
 _TRIGGER_COMUN = {
     "output": ["triggerid", "description", "priority", "lastchange"],
     "selectHosts": ["host"],
@@ -46,13 +48,13 @@ _TRIGGER_COMUN = {
 }
 
 QUERIES = {
-    # --- conteos para KPIs (una fila por problema, el panel cuenta) ---
+    # --- conteos para KPIs: siempre devuelven una fila (0 si no hay nada) ---
     "problemas_graves": _trigger(
         dict(_TRIGGER_COMUN, filter={"priority": [4, 5]}),
-        "result", COLS_BASICAS),
+        _KPI_ROOT, _KPI_COLS),
     "avisos": _trigger(
         dict(_TRIGGER_COMUN, filter={"priority": [2, 3]}),
-        "result", COLS_BASICAS),
+        _KPI_ROOT, _KPI_COLS),
     "problemas_altos_tabla": _trigger(
         dict(_TRIGGER_COMUN, filter={"priority": [4, 5]}),
         _ROOT_TABLA, COLS_TABLA),
@@ -89,8 +91,15 @@ QUERIES = {
         "method": "hostinterface.get",
         "params": {"output": ["hostid"], "selectHosts": ["host"],
                    "filter": {"available": 2}, "limit": 200},
-        "root_selector": "result",
-        "columns": COLS_BASICAS,
+        "root_selector": _KPI_ROOT,
+        "columns": _KPI_COLS,
+    },
+    "hosts_sin_respuesta_kpi": {
+        "method": "hostinterface.get",
+        "params": {"output": ["hostid"], "selectHosts": ["host"],
+                   "filter": {"available": 2}, "limit": 200},
+        "root_selector": _KPI_ROOT,
+        "columns": _KPI_COLS,
     },
     "cola": {
         "method": "item.get",
