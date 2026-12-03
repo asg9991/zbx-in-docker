@@ -90,3 +90,15 @@ L3 (2026-12-03): P1, P2 y P3 del plan de tráfico.
   servicios|pon|wifi`, ocultos del menú, con panel "← Volver". `nav_links.py`
   oculta los uids con prefijo `trafico-`. Verificado con `/api/ds/query`: las
   tarjetas devuelven 56.9 / 38.6 / 50 % y check_all valida 17 dashboards.
+
+L4 (2026-12-03): hub con nombres y visualizaciones variadas.
+
+- Series del hub con **host + interfaz** (`Firewall WAN-A`, `Servidor 1 eth0`,
+  `OLT 0/1/1`) vía `displayName` por `byFrameRefID`; se acabó el
+  "Utilizacion LAN (%)" sin dueño.
+- "Acceso" → **"Switch Acceso"**, con solo los puertos del switch.
+- Colores estables por tipo de equipo (paleta Okabe-Ito) en barras y líneas;
+  umbrales en baldosas y agujas.
+- Mix de paneles por dominio: bargauge, stat grid, timeseries, gauge radial y
+  stat con sparkline. Investigación y alternativas en
+  `docs/visualizacion-grafana.md`.

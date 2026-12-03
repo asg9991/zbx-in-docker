@@ -65,7 +65,7 @@
       "id": 2,
       "type": "bargauge",
       "title": "Proveedores",
-      "description": "Utilizacion de los enlaces de la seccion (capacidad contratada).",
+      "description": "Uso de cada enlace WAN sobre la capacidad contratada.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
@@ -260,7 +260,65 @@
           },
           "mappings": []
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U0"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Firewall WAN-A"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D55E00"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U1"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Firewall WAN-B"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D55E00"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Router Gi0/0"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8E44AD"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "displayMode": "gradient",
@@ -293,9 +351,9 @@
     },
     {
       "id": 3,
-      "type": "bargauge",
+      "type": "stat",
       "title": "Nodos y enlaces",
-      "description": "Utilizacion de los enlaces de la seccion (capacidad contratada).",
+      "description": "Uso de cada enlace de nodos y borde.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
@@ -572,6 +630,7 @@
         "defaults": {
           "unit": "percent",
           "min": 0,
+          "max": 100,
           "color": {
             "mode": "thresholds"
           },
@@ -592,14 +651,73 @@
               }
             ]
           },
-          "mappings": []
+          "mappings": [],
+          "noValue": "Sin datos"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U0"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Firewall LAN"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U1"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Router Gi0/1"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Core Te1/1/1"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U3"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Core Te1/1/2"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U4"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Core Po1"
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "displayMode": "gradient",
-        "valueMode": "color",
-        "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -607,16 +725,12 @@
           "fields": "",
           "values": false
         },
-        "showUnfilled": true,
-        "namePlacement": "top",
-        "sizing": "auto",
-        "minVizWidth": 8,
-        "minVizHeight": 16,
-        "legend": {
-          "showLegend": false,
-          "displayMode": "list",
-          "placement": "bottom"
-        }
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": true
       },
       "links": [
         {
@@ -628,8 +742,8 @@
     {
       "id": 4,
       "type": "bargauge",
-      "title": "Acceso",
-      "description": "Utilizacion de los enlaces de la seccion (capacidad contratada).",
+      "title": "Switch Acceso",
+      "description": "Uso de cada puerto del switch de acceso.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
@@ -1056,214 +1170,6 @@
             "useTrends": "default",
             "count": false
           }
-        },
-        {
-          "refId": "U8",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^ap-sim-04$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Utilizacion eth0 \\(%\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "U9",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^ap-sim-13$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Utilizacion eth0 \\(%\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "U10",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^onu-sim-06$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Utilizacion Eth0 \\(%\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
-        },
-        {
-          "refId": "U11",
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "zabbix"
-          },
-          "queryType": "0",
-          "schema": 13,
-          "mode": 0,
-          "resultFormat": "time_series",
-          "group": {
-            "filter": "/.*/"
-          },
-          "host": {
-            "filter": "/^onu-sim-07$/"
-          },
-          "application": {
-            "filter": ""
-          },
-          "item": {
-            "filter": "/^Utilizacion Eth0 \\(%\\)$/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "macro": {
-            "filter": ""
-          },
-          "proxy": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          },
-          "tags": {
-            "filter": ""
-          },
-          "textFilter": "",
-          "itemids": "",
-          "useCaptureGroups": false,
-          "functions": [],
-          "evaltype": "0",
-          "countTriggersBy": "",
-          "options": {
-            "showDisabledItems": false,
-            "skipEmptyValues": false,
-            "disableDataAlignment": false,
-            "useZabbixValueMapping": false,
-            "useTrends": "default",
-            "count": false
-          }
         }
       ],
       "fieldConfig": {
@@ -1292,7 +1198,160 @@
           },
           "mappings": []
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U0"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Switch de acceso Gi1/0/1"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U1"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Switch de acceso Gi1/0/2"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Switch de acceso Gi1/0/3"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U3"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Switch de acceso Gi1/0/4"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U4"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Switch de acceso Gi1/0/5"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U5"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Switch de acceso Gi1/0/6"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U6"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Switch de acceso Gi1/0/7"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U7"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Switch de acceso Gi1/0/8"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "displayMode": "gradient",
@@ -1325,9 +1384,9 @@
     },
     {
       "id": 5,
-      "type": "bargauge",
+      "type": "timeseries",
       "title": "Servidores y voz",
-      "description": "Utilizacion de los enlaces de la seccion (capacidad contratada).",
+      "description": "Uso de los enlaces de servidores y voz (ultimas 6 h).",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
@@ -1500,50 +1559,124 @@
         "defaults": {
           "unit": "percent",
           "min": 0,
+          "max": 100,
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
                 "color": "green",
                 "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U0"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Servidor 1 eth0"
               },
               {
-                "color": "orange",
-                "value": 80.0
-              },
-              {
-                "color": "red",
-                "value": 95.0
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7F8C8D"
+                }
               }
             ]
           },
-          "mappings": []
-        },
-        "overrides": []
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U1"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Servidor 2 eth0"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7F8C8D"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "U2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "PBX Trunk-SIP"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B8860B"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "displayMode": "gradient",
-        "valueMode": "color",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
-        },
-        "showUnfilled": true,
-        "namePlacement": "top",
-        "sizing": "auto",
-        "minVizWidth": 8,
-        "minVizHeight": 16,
-        "legend": {
-          "showLegend": false,
           "displayMode": "list",
-          "placement": "bottom"
+          "placement": "bottom",
+          "showLegend": true,
+          "sortBy": "Last *",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
         }
       },
       "links": [
@@ -1555,9 +1688,9 @@
     },
     {
       "id": 6,
-      "type": "bargauge",
+      "type": "gauge",
       "title": "PON / OLT",
-      "description": "ONUs registradas en cada PON de la OLT.",
+      "description": "Uso de cada PON sobre la capacidad (0-100 %).",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "zabbix"
@@ -1589,7 +1722,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^ONUs online PON 0\\/1\\/1/"
+            "filter": "/^Utilizacion 0\\/1\\/1 \\(%\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -1641,7 +1774,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^ONUs online PON 0\\/1\\/2/"
+            "filter": "/^Utilizacion 0\\/1\\/2 \\(%\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -1693,7 +1826,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^ONUs online PON 0\\/1\\/3/"
+            "filter": "/^Utilizacion 0\\/1\\/3 \\(%\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -1745,7 +1878,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "/^ONUs online PON 0\\/1\\/4/"
+            "filter": "/^Utilizacion 0\\/1\\/4 \\(%\\)$/"
           },
           "itemTag": {
             "filter": ""
@@ -1780,8 +1913,9 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "percent",
           "min": 0,
+          "max": 100,
           "color": {
             "mode": "thresholds"
           },
@@ -1791,17 +1925,72 @@
               {
                 "color": "green",
                 "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80.0
+              },
+              {
+                "color": "red",
+                "value": 95.0
               }
             ]
           },
-          "mappings": []
+          "mappings": [],
+          "noValue": "Sin datos"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "P0"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "OLT 0/1/1"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "P1"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "OLT 0/1/2"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "P2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "OLT 0/1/3"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "P3"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "OLT 0/1/4"
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "displayMode": "gradient",
-        "valueMode": "color",
-        "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -1809,16 +1998,14 @@
           "fields": "",
           "values": false
         },
-        "showUnfilled": true,
-        "namePlacement": "top",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
         "sizing": "auto",
-        "minVizWidth": 8,
-        "minVizHeight": 16,
-        "legend": {
-          "showLegend": false,
-          "displayMode": "list",
-          "placement": "bottom"
-        }
+        "minVizWidth": 75,
+        "minVizHeight": 75,
+        "segmentCount": 1,
+        "orientation": "auto",
+        "textMode": "value_and_name"
       },
       "links": [
         {
@@ -1829,7 +2016,7 @@
     },
     {
       "id": 7,
-      "type": "bargauge",
+      "type": "stat",
       "title": "WiFi",
       "description": "Clientes asociados a cada radio WiFi.",
       "datasource": {
@@ -2055,10 +2242,12 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "min": 0,
           "color": {
-            "mode": "thresholds"
+            "mode": "fixed",
+            "fixedColor": "#56B4E9"
           },
+          "mappings": [],
+          "noValue": "Sin datos",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2067,15 +2256,88 @@
                 "value": null
               }
             ]
-          },
-          "mappings": []
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C0"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "AP Planta baja 2.4GHz"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56B4E9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C1"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "AP Planta baja 5GHz"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56B4E9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "AP Planta alta 2.4GHz"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56B4E9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C3"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "AP Planta alta 5GHz"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56B4E9"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "displayMode": "gradient",
-        "valueMode": "color",
-        "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -2083,16 +2345,12 @@
           "fields": "",
           "values": false
         },
-        "showUnfilled": true,
-        "namePlacement": "top",
-        "sizing": "auto",
-        "minVizWidth": 8,
-        "minVizHeight": 16,
-        "legend": {
-          "showLegend": false,
-          "displayMode": "list",
-          "placement": "bottom"
-        }
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": true
       },
       "links": [
         {

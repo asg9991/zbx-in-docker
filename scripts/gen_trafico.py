@@ -33,6 +33,20 @@ SECCIONES = [
 ]
 
 DS_ZBX = {"type": "alexanderzobnin-zabbix-datasource", "uid": "zabbix"}
+
+# Un color estable por tipo de equipo: el ojo separa firewall de switch de OLT
+# sin leer la leyenda. Paleta de contraste alto (base Okabe-Ito).
+COLOR_KIND = {
+    "firewall": "#D55E00",   # vermellon
+    "router":   "#8E44AD",   # violeta
+    "switch":   "#0072B2",   # azul
+    "olt":      "#009E73",   # verde azulado
+    "ap":       "#56B4E9",   # celeste
+    "onu":      "#E69F00",   # naranja
+    "server":   "#7F8C8D",   # gris
+    "pbx":      "#B8860B",   # ambar
+    "ups":      "#A0522D",   # marron
+}
 NAV = [
     {"type": "dashboards", "title": "Estado General", "tags": ["nav", "cliente"],
      "asDropdown": True, "icon": "user", "includeVars": False,
@@ -149,7 +163,8 @@ def panel_enlace(dev: dict, itf: dict, grupo: str, pid: int,
 
 def panel_barras(titulo: str, descripcion: str, targets: list, unidad: str,
                  pid: int, grid: dict, capacity: float = 0,
-                 links: list | None = None) -> dict:
+                 links: list | None = None,
+                 overrides: list | None = None) -> dict:
     panel = {
         "id": pid,
         "type": "bargauge",
@@ -166,7 +181,7 @@ def panel_barras(titulo: str, descripcion: str, targets: list, unidad: str,
                 "thresholds": umbrales(capacity),
                 "mappings": [],
             },
-            "overrides": [],
+            "overrides": overrides or [],
         },
         "options": {
             "displayMode": "gradient",
@@ -181,6 +196,135 @@ def panel_barras(titulo: str, descripcion: str, targets: list, unidad: str,
             "legend": {"showLegend": False, "displayMode": "list",
                        "placement": "bottom"},
         },
+    }
+    if links:
+        panel["links"] = links
+    return panel
+
+
+def _nombre(dev: dict, itf: dict) -> str:
+    """Nombre legible de una serie: host + interfaz."""
+    return f'{dev.get("label", dev["host"])} {itf["ifname"]}'
+
+
+def _overrides(targets: list, nombres: list, kinds: list | None = None) -> list:
+    """Override por serie: nombre host/interfaz y color por tipo de equipo."""
+    salida = []
+    for n, (t, nombre) in enumerate(zip(targets, nombres)):
+        props = [{"id": "displayName", "value": nombre}]
+        if kinds:
+            props.append({"id": "color", "value": {
+                "mode": "fixed",
+                "fixedColor": COLOR_KIND.get(kinds[n], "#8d8d8d")}})
+        salida.append({"matcher": {"id": "byFrameRefID", "options": t["refId"]},
+                       "properties": props})
+    return salida
+
+
+def panel_stat_grid(titulo, descripcion, targets, nombres, pid, grid, links=None):
+    """Baldosas con nombre y valor; el color sale de los umbrales."""
+    panel = {
+        "id": pid, "type": "stat", "title": titulo, "description": descripcion,
+        "datasource": DS_ZBX, "gridPos": grid, "targets": targets,
+        "fieldConfig": {"defaults": {
+            "unit": "percent", "min": 0, "max": 100,
+            "color": {"mode": "thresholds"}, "thresholds": umbrales(100),
+            "mappings": [], "noValue": "Sin datos"},
+            "overrides": _overrides(targets, nombres)},
+        "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "",
+                              "values": False},
+            "colorMode": "background", "graphMode": "none",
+            "justifyMode": "center", "orientation": "auto",
+            "textMode": "value_and_name", "wideLayout": True},
+    }
+    if links:
+        panel["links"] = links
+    return panel
+
+
+def panel_gauge(titulo, descripcion, targets, nombres, pid, grid, links=None):
+    """Agujas radiales: valor contra 0..100 con umbrales."""
+    panel = {
+        "id": pid, "type": "gauge", "title": titulo, "description": descripcion,
+        "datasource": DS_ZBX, "gridPos": grid, "targets": targets,
+        "fieldConfig": {"defaults": {
+            "unit": "percent", "min": 0, "max": 100,
+            "color": {"mode": "thresholds"}, "thresholds": umbrales(100),
+            "mappings": [], "noValue": "Sin datos"},
+            "overrides": _overrides(targets, nombres)},
+        "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "",
+                              "values": False},
+            "showThresholdLabels": False, "showThresholdMarkers": True,
+            "sizing": "auto", "minVizWidth": 75, "minVizHeight": 75,
+            "segmentCount": 1, "orientation": "auto",
+            "textMode": "value_and_name"},
+    }
+    if links:
+        panel["links"] = links
+    return panel
+
+
+def panel_timeseries(titulo, descripcion, targets, nombres, kinds, pid, grid,
+                     links=None):
+    """Lineas por enlace, color por tipo de equipo."""
+    panel = {
+        "id": pid, "type": "timeseries", "title": titulo,
+        "description": descripcion, "datasource": DS_ZBX, "gridPos": grid,
+        "targets": targets,
+        "fieldConfig": {"defaults": {
+            "unit": "percent", "min": 0, "max": 100,
+            "color": {"mode": "palette-classic"},
+            "custom": {
+                "axisCenteredZero": False, "axisColorMode": "text",
+                "axisPlacement": "auto", "barAlignment": 0,
+                "drawStyle": "line", "fillOpacity": 10, "gradientMode": "none",
+                "hideFrom": {"legend": False, "tooltip": False, "viz": False},
+                "lineInterpolation": "smooth", "lineWidth": 2, "pointSize": 4,
+                "scaleDistribution": {"type": "linear"}, "showPoints": "never",
+                "spanNulls": True, "stacking": {"group": "A", "mode": "none"},
+                "thresholdsStyle": {"mode": "off"}},
+            "mappings": [], "thresholds": {"mode": "absolute", "steps": [
+                {"color": "green", "value": None}]}},
+            "overrides": _overrides(targets, nombres, kinds)},
+        "options": {
+            "legend": {"calcs": ["lastNotNull"], "displayMode": "list",
+                       "placement": "bottom", "showLegend": True,
+                       "sortBy": "Last *", "sortDesc": True},
+            "tooltip": {"mode": "multi", "sort": "desc"}},
+    }
+    if links:
+        panel["links"] = links
+    return panel
+
+
+def panel_stat_spark(titulo, descripcion, targets, nombres, pid, grid,
+                     links=None):
+    """Stat con sparkline: valor actual y tendencia chiquita."""
+    overrides = []
+    for t, nombre in zip(targets, nombres):
+        overrides.append({"matcher": {"id": "byFrameRefID", "options": t["refId"]},
+                          "properties": [
+                              {"id": "displayName", "value": nombre},
+                              {"id": "color", "value": {
+                                  "mode": "fixed",
+                                  "fixedColor": COLOR_KIND.get("ap", "#56B4E9")}}]})
+    panel = {
+        "id": pid, "type": "stat", "title": titulo, "description": descripcion,
+        "datasource": DS_ZBX, "gridPos": grid, "targets": targets,
+        "fieldConfig": {"defaults": {
+            "unit": "short", "color": {"mode": "fixed", "fixedColor": "#56B4E9"},
+            "mappings": [], "noValue": "Sin datos",
+            "thresholds": {"mode": "absolute", "steps": [
+                {"color": "green", "value": None}]}},
+            "overrides": overrides},
+        "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "",
+                              "values": False},
+            "colorMode": "value", "graphMode": "area",
+            "justifyMode": "auto", "orientation": "auto",
+            "textMode": "value_and_name", "wideLayout": True},
     }
     if links:
         panel["links"] = links
@@ -219,36 +363,81 @@ def _dashboard(titulo: str, uid: str, tags: list, paneles: list) -> dict:
     }
 
 
+def _targets_util(inv, seccion, grupo, solo_kind=None):
+    enlaces = _enlaces(inv, seccion)
+    if solo_kind:
+        enlaces = [(d, i) for d, i in enlaces if d.get("kind") == solo_kind]
+    targets, nombres, kinds = [], [], []
+    for n, (d, i) in enumerate(enlaces):
+        targets.append(target(
+            d["host"], f"/^Utilizacion {esc(i['ifname'])} \\(%\\)$/",
+            grupo, f"U{n}"))
+        nombres.append(_nombre(d, i))
+        kinds.append(d.get("kind"))
+    return targets, nombres, kinds
+
+
 def _card(inv, seccion, titulo, grupo, pid, grid):
-    """Tarjeta resumen de una seccion, con link a su dashboard de detalle."""
+    """Tarjeta resumen de una seccion, con link a su dashboard de detalle.
+
+    Cada dominio usa el panel que mejor lo cuenta: barras para comparar
+    enlaces, baldosas para el nucleo, agujas para la capacidad del PON y
+    lineas para la tendencia de servidores.
+    """
     detalle = {"title": f"Ver detalle de {titulo.lower()}",
                "url": f"/d/trafico-{seccion}"}
+    if seccion == "proveedores":
+        t, n, k = _targets_util(inv, seccion, grupo)
+        if not t:
+            return None
+        return panel_barras(
+            titulo, "Uso de cada enlace WAN sobre la capacidad contratada.",
+            t, "percent", pid, grid, capacity=100, links=[detalle],
+            overrides=_overrides(t, n, k))
+    if seccion == "nucleo":
+        t, n, k = _targets_util(inv, seccion, grupo)
+        if not t:
+            return None
+        return panel_stat_grid(
+            titulo, "Uso de cada enlace de nodos y borde.", t, n, pid, grid,
+            links=[detalle])
+    if seccion == "acceso":
+        t, n, k = _targets_util(inv, seccion, grupo, solo_kind="switch")
+        if not t:
+            return None
+        return panel_barras(
+            "Switch Acceso", "Uso de cada puerto del switch de acceso.",
+            t, "percent", pid, grid, capacity=100, links=[detalle],
+            overrides=_overrides(t, n, k))
+    if seccion == "servicios":
+        t, n, k = _targets_util(inv, seccion, grupo)
+        if not t:
+            return None
+        return panel_timeseries(
+            titulo, "Uso de los enlaces de servidores y voz (ultimas 6 h).",
+            t, n, k, pid, grid, links=[detalle])
     if seccion == "pon":
         pons = _pons(inv)
         if not pons:
             return None
-        return panel_barras(
-            titulo, "ONUs registradas en cada PON de la OLT.",
-            [target(d["host"], f"/^ONUs online PON {esc(i['ifname'])}/", grupo,
-                    f"P{n}") for n, (d, i) in enumerate(pons)],
-            "short", pid, grid, links=[detalle])
+        t = [target(d["host"],
+                    f"/^Utilizacion {esc(i['ifname'])} \\(%\\)$/",
+                    grupo, f"P{n}") for n, (d, i) in enumerate(pons)]
+        n = [_nombre(d, i) for d, i in pons]
+        return panel_gauge(
+            titulo, "Uso de cada PON sobre la capacidad (0-100 %).",
+            t, n, pid, grid, links=[detalle])
     if seccion == "wifi":
         radios = _radios(inv)
         if not radios:
             return None
-        return panel_barras(
+        t = [target(d["host"], f"/^Clientes WiFi {esc(i['band'])}/", grupo,
+                    f"C{n}") for n, (d, i) in enumerate(radios)]
+        n = [_nombre(d, i) for d, i in radios]
+        return panel_stat_spark(
             titulo, "Clientes asociados a cada radio WiFi.",
-            [target(d["host"], f"/^Clientes WiFi {esc(i['band'])}/", grupo,
-                    f"C{n}") for n, (d, i) in enumerate(radios)],
-            "short", pid, grid, links=[detalle])
-    enlaces = _enlaces(inv, seccion)
-    if not enlaces:
-        return None
-    return panel_barras(
-        titulo, "Utilizacion de los enlaces de la seccion (capacidad contratada).",
-        [target(d["host"], f"/^Utilizacion {esc(i['ifname'])} \\(%\\)$/", grupo,
-                f"U{n}") for n, (d, i) in enumerate(enlaces)],
-        "percent", pid, grid, capacity=100, links=[detalle])
+            t, n, pid, grid, links=[detalle])
+    return None
 
 
 def _panel_volver(hub_uid: str) -> dict:

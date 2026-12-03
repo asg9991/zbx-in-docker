@@ -137,6 +137,9 @@ El token es de solo lectura (mismo usuario y rol) y no se versiona.
 | **Tecnico** → *Servidores* | Técnicos | Recorte del núcleo y los servidores que atiende |
 | **Tecnico** → *Equipo* | Drill-down | Problemas, tráfico por interfaz y logs de un equipo (se llega desde el mapa) |
 
+Criterio de elección de paneles y alternativas de visualización (colores por
+tipo de equipo, stat/gauge/timeseries): `docs/visualizacion-grafana.md`.
+
 El dashboard de cliente no nombra componentes ni consultas: son los semáforos
 de negocio, una lista de problemas en lenguaje llano y los eventos recientes.
 Lo avanzado vive en la carpeta **Tecnico** (*Eventos*, *Problemas*,
