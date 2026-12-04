@@ -191,7 +191,10 @@ Zabbix (`host.get` con `selectInventory` y `selectTriggers`):
 - La ubicacion sale de `location_lat` / `location_lon` del host (Inventario).
 - El color del marcador es la severidad maxima de los problemas activos
   (verde = sin problemas, azul/amarillo/naranja/rojo/rojo oscuro = 1..5).
-- El clic abre `/d/equipo?var-host=<host>`.
+- El clic abre `/d/equipo?var-host=<host>&var-hostid=<id>` (el detalle
+  filtra problemas y trafico por ambos).
+- La vista inicial es fija (centro del lab, zoom 17) para que no se aleje en
+  cada refresco; en un sitio se ajusta el centro a su ubicacion.
 
 Es el mismo criterio que el widget Geomap de Zabbix: los hosts sin coordenadas
 no se dibujan. En el lab los equipos simulados ya tienen coordenadas; en un

@@ -161,7 +161,12 @@ def main() -> int:
     # Union de patrones de las clases CON regla: una clase sin regla se trata
     # como desconocida, igual que en digest.py.
     patrones_conocidos = [p for r in base.values() for p in r["patrones"]]
-    paneles, estados, overrides = [], [], []
+    # Separador visual: los servicios de negocio van arriba, con tarjetas
+    # grandes; los problemas/avisos van en otra fila, mas compactos.
+    paneles = [{"id": 100, "type": "row", "title": "Servicios críticos",
+                "collapsed": False,
+                "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0}, "panels": []}]
+    estados, overrides = [], []
     for i, s in enumerate(servicios):
         reglas = {}
         for cid, r in base.items():
@@ -173,7 +178,8 @@ def main() -> int:
         paneles.append({
             "type": "stat", "title": s["nombre"], "id": i + 1,
             "datasource": {"type": "yesoreyeram-infinity-datasource", "uid": "zabbix-api"},
-            "gridPos": {"h": 4, "w": 8, "x": (i % 3) * 8, "y": (i // 3) * 4},
+            "gridPos": {"h": 5, "w": 8, "x": (i % 3) * 8,
+                        "y": 1 + (i // 3) * 5},
             "targets": [estado_target(s["hostids"], i, reglas,
                                       patrones_conocidos, regla_desconocido)],
             "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": f"e_{i}",
@@ -193,7 +199,7 @@ def main() -> int:
         })
 
     # Salud de la red debajo de los semaforos: paneles fijos del fragmento.
-    y_red = (len(servicios) + 2) // 3 * 4
+    y_red = 1 + (len(servicios) + 2) // 3 * 5
     for panel in json.loads(PANELES_RED.read_text()):
         panel["gridPos"]["y"] += y_red
         paneles.append(panel)

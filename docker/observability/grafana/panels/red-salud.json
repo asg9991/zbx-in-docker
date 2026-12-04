@@ -1,5 +1,18 @@
 [
   {
+    "id": 9,
+    "type": "row",
+    "title": "Problemas y avisos",
+    "collapsed": false,
+    "gridPos": {
+      "h": 1,
+      "w": 24,
+      "x": 0,
+      "y": 0
+    },
+    "panels": []
+  },
+  {
     "type": "stat",
     "title": "Problemas graves",
     "id": 10,
@@ -11,7 +24,7 @@
       "h": 4,
       "w": 8,
       "x": 0,
-      "y": 8
+      "y": 1
     },
     "targets": [
       {
@@ -55,11 +68,11 @@
         "fields": "n",
         "values": false
       },
-      "colorMode": "background",
+      "colorMode": "value",
       "graphMode": "none",
-      "justifyMode": "center",
+      "justifyMode": "auto",
       "orientation": "auto",
-      "textMode": "value",
+      "textMode": "value_and_name",
       "wideLayout": true
     },
     "fieldConfig": {
@@ -106,7 +119,7 @@
       "h": 4,
       "w": 8,
       "x": 8,
-      "y": 8
+      "y": 1
     },
     "targets": [
       {
@@ -150,11 +163,11 @@
         "fields": "n",
         "values": false
       },
-      "colorMode": "background",
+      "colorMode": "value",
       "graphMode": "none",
-      "justifyMode": "center",
+      "justifyMode": "auto",
       "orientation": "auto",
-      "textMode": "value",
+      "textMode": "value_and_name",
       "wideLayout": true
     },
     "fieldConfig": {
@@ -201,7 +214,7 @@
       "h": 4,
       "w": 8,
       "x": 16,
-      "y": 8
+      "y": 1
     },
     "targets": [
       {
@@ -245,11 +258,11 @@
         "fields": "n",
         "values": false
       },
-      "colorMode": "background",
+      "colorMode": "value",
       "graphMode": "none",
-      "justifyMode": "center",
+      "justifyMode": "auto",
       "orientation": "auto",
-      "textMode": "value",
+      "textMode": "value_and_name",
       "wideLayout": true
     },
     "fieldConfig": {
@@ -424,7 +437,7 @@
       "h": 7,
       "w": 24,
       "x": 0,
-      "y": 13
+      "y": 6
     },
     "id": 20,
     "options": {
@@ -524,7 +537,7 @@
       "h": 7,
       "w": 24,
       "x": 0,
-      "y": 20
+      "y": 13
     },
     "targets": [
       {
@@ -691,7 +704,7 @@
       "h": 8,
       "w": 24,
       "x": 0,
-      "y": 27
+      "y": 20
     },
     "id": 22,
     "options": {

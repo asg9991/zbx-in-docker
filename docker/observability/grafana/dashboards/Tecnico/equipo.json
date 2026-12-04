@@ -140,7 +140,7 @@
           "color": {
             "mode": "thresholds"
           },
-          "noValue": "Sin datos",
+          "noValue": "0",
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
@@ -253,7 +253,8 @@
                 "value": null
               }
             ]
-          }
+          },
+          "noValue": "Sin problemas activos"
         },
         "overrides": [
           {

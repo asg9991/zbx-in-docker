@@ -49,6 +49,19 @@
   ],
   "panels": [
     {
+      "id": 100,
+      "type": "row",
+      "title": "Servicios críticos",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "panels": []
+    },
+    {
       "type": "stat",
       "title": "Internet",
       "id": 1,
@@ -57,10 +70,10 @@
         "uid": "zabbix-api"
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 8,
         "x": 0,
-        "y": 0
+        "y": 1
       },
       "targets": [
         {
@@ -186,10 +199,10 @@
         "uid": "zabbix-api"
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 8,
         "x": 8,
-        "y": 0
+        "y": 1
       },
       "targets": [
         {
@@ -315,10 +328,10 @@
         "uid": "zabbix-api"
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 8,
         "x": 16,
-        "y": 0
+        "y": 1
       },
       "targets": [
         {
@@ -444,10 +457,10 @@
         "uid": "zabbix-api"
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 8,
         "x": 0,
-        "y": 4
+        "y": 6
       },
       "targets": [
         {
@@ -573,10 +586,10 @@
         "uid": "zabbix-api"
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 8,
         "x": 8,
-        "y": 4
+        "y": 6
       },
       "targets": [
         {
@@ -694,6 +707,19 @@
       }
     },
     {
+      "id": 9,
+      "type": "row",
+      "title": "Problemas y avisos",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 11
+      },
+      "panels": []
+    },
+    {
       "type": "stat",
       "title": "Problemas graves",
       "id": 10,
@@ -705,7 +731,7 @@
         "h": 4,
         "w": 8,
         "x": 0,
-        "y": 16
+        "y": 12
       },
       "targets": [
         {
@@ -749,11 +775,11 @@
           "fields": "n",
           "values": false
         },
-        "colorMode": "background",
+        "colorMode": "value",
         "graphMode": "none",
-        "justifyMode": "center",
+        "justifyMode": "auto",
         "orientation": "auto",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "wideLayout": true
       },
       "fieldConfig": {
@@ -800,7 +826,7 @@
         "h": 4,
         "w": 8,
         "x": 8,
-        "y": 16
+        "y": 12
       },
       "targets": [
         {
@@ -844,11 +870,11 @@
           "fields": "n",
           "values": false
         },
-        "colorMode": "background",
+        "colorMode": "value",
         "graphMode": "none",
-        "justifyMode": "center",
+        "justifyMode": "auto",
         "orientation": "auto",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "wideLayout": true
       },
       "fieldConfig": {
@@ -895,7 +921,7 @@
         "h": 4,
         "w": 8,
         "x": 16,
-        "y": 16
+        "y": 12
       },
       "targets": [
         {
@@ -939,11 +965,11 @@
           "fields": "n",
           "values": false
         },
-        "colorMode": "background",
+        "colorMode": "value",
         "graphMode": "none",
-        "justifyMode": "center",
+        "justifyMode": "auto",
         "orientation": "auto",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "wideLayout": true
       },
       "fieldConfig": {
@@ -1118,7 +1144,7 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 21
+        "y": 17
       },
       "id": 20,
       "options": {
@@ -1218,7 +1244,7 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 28
+        "y": 24
       },
       "targets": [
         {
@@ -1385,7 +1411,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 35
+        "y": 31
       },
       "id": 22,
       "options": {

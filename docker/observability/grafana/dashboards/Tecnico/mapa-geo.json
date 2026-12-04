@@ -74,7 +74,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "root_selector": "$map(result[$exists(inventory.location_lat) and $length(inventory.location_lat) > 0 and $exists(inventory.location_lon) and $length(inventory.location_lon) > 0], function($h){{\"host\": $h.host, \"name\": $h.name, \"lat\": $number($h.inventory.location_lat), \"lon\": $number($h.inventory.location_lon), \"sev\": $max($append([0], $map($h.triggers[$number(value) = 1 and $number(status) = 0], function($t){ $number($t.priority) })))} })",
+          "root_selector": "$map(result[$exists(inventory.location_lat) and $length(inventory.location_lat) > 0 and $exists(inventory.location_lon) and $length(inventory.location_lon) > 0], function($h){{\"host\": $h.host, \"hostid\": $h.hostid, \"name\": $h.name, \"lat\": $number($h.inventory.location_lat), \"lon\": $number($h.inventory.location_lon), \"sev\": $max($append([0], $map($h.triggers[$number(value) = 1 and $number(status) = 0], function($t){ $number($t.priority) })))} })",
           "filters": [],
           "url": "http://zabbix-web:8080/api_jsonrpc.php",
           "url_options": {
@@ -91,6 +91,11 @@
             {
               "selector": "host",
               "text": "host",
+              "type": "string"
+            },
+            {
+              "selector": "hostid",
+              "text": "hostid",
               "type": "string"
             },
             {
@@ -118,9 +123,10 @@
       ],
       "options": {
         "view": {
-          "id": "fit",
-          "allLayers": true,
-          "maxZoom": 16
+          "id": "coords",
+          "lat": -34.6037,
+          "lon": -58.3816,
+          "zoom": 17
         },
         "controls": {
           "showZoom": true,
@@ -267,7 +273,7 @@
                 "value": [
                   {
                     "title": "Ver equipo",
-                    "url": "/d/equipo?var-host=${__value.text}",
+                    "url": "/d/equipo?var-host=${__value.text}&var-hostid=${__data.fields[\"hostid\"]}",
                     "targetBlank": false
                   }
                 ]
@@ -285,7 +291,7 @@
                 "value": [
                   {
                     "title": "Ver equipo",
-                    "url": "/d/equipo?var-host=${__value.text}",
+                    "url": "/d/equipo?var-host=${__value.text}&var-hostid=${__data.fields[\"hostid\"]}",
                     "targetBlank": false
                   }
                 ]
