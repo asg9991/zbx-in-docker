@@ -224,8 +224,7 @@ def main() -> int:
                  "properties": [{"id": "displayName", "value": "Problemas"},
                                 {"id": "custom.width", "value": 110}]},
                 {"matcher": {"id": "byName", "options": "detalle"},
-                 "properties": [{"id": "displayName", "value": "Detalle"},
-                                {"id": "custom.width", "value": 1000}]},
+                 "properties": [{"id": "displayName", "value": "Detalle"}]},
             ]},
     })
 

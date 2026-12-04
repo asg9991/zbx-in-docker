@@ -459,10 +459,6 @@
               {
                 "id": "displayName",
                 "value": "Detalle"
-              },
-              {
-                "id": "custom.width",
-                "value": 1000
               }
             ]
           }
