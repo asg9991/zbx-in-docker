@@ -114,7 +114,8 @@ def raiz_estado(idx: int, reglas_servicio: dict, patrones_conocidos,
     desconocido_alto = f"{altos} > {altos_conocidos}"
     crit = f"({crit}) or {desconocido_alto}" if crit else desconocido_alto
 
-    return (f'$map([1], function($x){{ {{"e_{idx}": {crit} ? 2 : ({degr} ? 1 : 0), '
+    return (f'$map([1], function($x){{ {{"e_{idx}": ({crit}) ? 2 : ({degr} ? 1 : 0), '
+            f'"estado_{idx}": ({crit}) ? "Crítico" : ({degr} ? "Degradado" : "OK"), '
             f'"n_{idx}": $string($count(result)) & " problemas"}} }})')
 
 
@@ -132,6 +133,7 @@ def estado_target(hostids, idx: int, reglas: dict, patrones_conocidos,
                         "headers": [{"key": "Content-Type", "value": "application/json-rpc"}]},
         "columns": [
             {"selector": f"e_{idx}", "text": f"e_{idx}", "type": "number"},
+            {"selector": f"estado_{idx}", "text": f"estado_{idx}", "type": "string"},
             {"selector": f"n_{idx}", "text": f"n_{idx}", "type": "string"},
         ],
     })
@@ -166,7 +168,7 @@ def main() -> int:
     paneles = [{"id": 100, "type": "row", "title": "Servicios críticos",
                 "collapsed": False,
                 "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0}, "panels": []}]
-    estados, overrides = [], []
+    targets, elementos = [], []
     for i, s in enumerate(servicios):
         reglas = {}
         for cid, r in base.items():
@@ -174,36 +176,57 @@ def main() -> int:
             reglas[cid] = {"patrones": r["patrones"],
                            "critico": int(override["critico"]) if override else r["critico"],
                            "degradado": int(override["degradado"]) if override else r["degradado"]}
-        estados.append(reglas)
-        paneles.append({
-            "type": "stat", "title": "", "id": i + 1,
-            "datasource": {"type": "yesoreyeram-infinity-datasource", "uid": "zabbix-api"},
-            "gridPos": {"h": 5, "w": 8, "x": (i % 3) * 8,
-                        "y": 1 + (i // 3) * 5},
-            "targets": [estado_target(s["hostids"], i, reglas,
-                                      patrones_conocidos, regla_desconocido)],
-            "options": {"reduceOptions": {"calcs": ["lastNotNull"],
-                                          "fields": s["nombre"],
-                                          "values": False},
-                        "colorMode": "background", "graphMode": "none",
-                        "justifyMode": "center", "orientation": "auto",
-                        "textMode": "value_and_name", "wideLayout": True},
-            "fieldConfig": {"defaults": {
-                "unit": "short", "noValue": "Sin datos",
-                "mappings": [
-                    {"type": "value", "options": {"0": {"text": "OK", "color": "semi-dark-green", "index": 0}}},
-                    {"type": "value", "options": {"1": {"text": "Degradado", "color": "semi-dark-orange", "index": 1}}},
-                    {"type": "value", "options": {"2": {"text": "Crítico", "color": "semi-dark-red", "index": 2}}}],
-                "thresholds": {"mode": "absolute", "steps": [{"color": "text", "value": None}]}},
-                "overrides": [
-                    {"matcher": {"id": "byName", "options": f"e_{i}"},
-                     "properties": [{"id": "displayName", "value": s["nombre"]}]},
-                    {"matcher": {"id": "byName", "options": f"n_{i}"},
-                     "properties": [{"id": "custom.hidden", "value": True}]}]},
+        targets.append(estado_target(s["hostids"], i, reglas,
+                                     patrones_conocidos, regla_desconocido))
+        fila_i, col = divmod(i, 3)
+        x, y = 10 + col * 520, 10 + fila_i * 140
+        elementos.append({
+            "type": "text", "name": f"bg_{i}",
+            "placement": {"left": x, "top": y, "width": 500, "height": 120},
+            "config": {"text": {"mode": "fixed", "fixed": " "}, "size": 1,
+                       "align": "center", "valign": "middle"},
+            "background": {"color": {"field": f"e_{i}"}},
+        })
+        elementos.append({
+            "type": "text", "name": f"nm_{i}",
+            "placement": {"left": x + 20, "top": y + 18, "width": 460, "height": 26},
+            "config": {"text": {"mode": "fixed", "fixed": s["nombre"]},
+                       "size": 18, "align": "left", "valign": "middle",
+                       "color": {"fixed": "#ffffff"}},
+        })
+        elementos.append({
+            "type": "text", "name": f"st_{i}",
+            "placement": {"left": x + 20, "top": y + 50, "width": 460, "height": 50},
+            "config": {"text": {"mode": "field", "field": f"estado_{i}"},
+                       "size": 34, "align": "left", "valign": "middle",
+                       "color": {"fixed": "#ffffff"}},
         })
 
+    paneles.append({
+        "id": 1, "type": "canvas", "title": "",
+        "description": ("Estado de negocio por servicio: nombre y estado en la "
+                        "misma tarjeta, fondo por color de estado."),
+        "datasource": {"type": "yesoreyeram-infinity-datasource", "uid": "zabbix-api"},
+        "gridPos": {"h": 11, "w": 24, "x": 0, "y": 1},
+        "targets": targets,
+        "fieldConfig": {"defaults": {}, "overrides": [
+            {"matcher": {"id": "byName", "options": f"e_{i}"},
+             "properties": [
+                 {"id": "color", "value": {"mode": "thresholds"}},
+                 {"id": "thresholds", "value": {"mode": "absolute", "steps": [
+                     {"color": "green", "value": None},
+                     {"color": "orange", "value": 1},
+                     {"color": "red", "value": 2}]}}]}
+            for i in range(len(servicios))]},
+        "options": {"inlineEditing": False, "panZoom": False,
+                    "showAdvancedTypes": False, "zoomToContent": True,
+                    "root": {"name": "root", "type": "frame",
+                             "elements": elementos},
+                    "tooltip": {"mode": "single"}},
+    })
+
     # Salud de la red debajo de los semaforos: paneles fijos del fragmento.
-    y_red = 1 + (len(servicios) + 2) // 3 * 5
+    y_red = 12
     for panel in json.loads(PANELES_RED.read_text()):
         panel["gridPos"]["y"] += y_red
         paneles.append(panel)
