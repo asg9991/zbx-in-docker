@@ -118,7 +118,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "e_0",
+          "fields": "Internet",
           "values": false
         },
         "colorMode": "background",
@@ -259,7 +259,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "e_1",
+          "fields": "Red de acceso",
           "values": false
         },
         "colorMode": "background",
@@ -400,7 +400,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "e_2",
+          "fields": "Servidores",
           "values": false
         },
         "colorMode": "background",
@@ -541,7 +541,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "e_3",
+          "fields": "Telefonía",
           "values": false
         },
         "colorMode": "background",
@@ -682,7 +682,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "e_4",
+          "fields": "Energía",
           "values": false
         },
         "colorMode": "background",
