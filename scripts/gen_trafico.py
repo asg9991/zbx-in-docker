@@ -538,20 +538,31 @@ def _panel_radios(inv, grupo, pid, grid):
 
 
 def generar_hub(inv: dict) -> dict:
-    """Dashboard resumen: una tarjeta por dominio, sin series largas."""
+    """Dashboard resumen: una tarjeta por dominio, sin series largas.
+
+    Las tarjetas van de a tres por fila (w8). La ultima fila se reparte el
+    ancho completo: con una sola tarjeta queda w24 (asi WiFi ocupa todo el
+    espacio de la derecha), con dos quedan w12.
+    """
     grupo = "/.*/"
     paneles = [fila("Resumen", 1, 0)]
-    pid, x, y = 2, 0, 1
+    tarjetas = []
+    pid = 2
     for seccion, titulo in SECCIONES:
-        card = _card(inv, seccion, titulo, grupo, pid, {"h": 6, "w": 8, "x": x, "y": y})
+        card = _card(inv, seccion, titulo, grupo, pid, {"h": 6, "w": 8, "x": 0, "y": 0})
         if card is None:
             continue
-        paneles.append(card)
+        tarjetas.append(card)
         pid += 1
-        x += 8
-        if x >= 24:
-            x = 0
-            y += 6
+    total = len(tarjetas)
+    for i, card in enumerate(tarjetas):
+        fila_n = i // 3
+        col = i % 3
+        en_fila = min(3, total - fila_n * 3)
+        ancho = 24 // en_fila
+        card["gridPos"] = {"h": 6, "w": ancho, "x": col * ancho,
+                           "y": 1 + fila_n * 6}
+        paneles.append(card)
     return _dashboard(inv.get("title", "Trafico de Red"), inv["uid"],
                       ["nav", "cliente", "red", "trafico"], paneles)
 
