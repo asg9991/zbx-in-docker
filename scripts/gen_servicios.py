@@ -117,7 +117,8 @@ def raiz_estado(idx: int, reglas_servicio: dict, patrones_conocidos,
 
     return (f'$map([1], function($x){{ {{"servicio": {nombre}, '
             f'"estado": ({crit}) ? "Crítico" : ({degr} ? "Degradado" : "OK"), '
-            f'"problemas": $string($count(result)) & " problemas"}} }})')
+            f'"problemas": $string($count(result)) & " problemas", '
+            f'"detalle": $count(result) > 0 ? $join($map(result, function($v){{ $v.name }}), " · ") : ""}} }})')
 
 
 def estado_target(hostids, idx: int, reglas: dict, patrones_conocidos,
@@ -136,6 +137,7 @@ def estado_target(hostids, idx: int, reglas: dict, patrones_conocidos,
             {"selector": "servicio", "text": "servicio", "type": "string"},
             {"selector": "estado", "text": "estado", "type": "string"},
             {"selector": "problemas", "text": "problemas", "type": "string"},
+            {"selector": "detalle", "text": "detalle", "type": "string"},
         ],
     })
     return t
@@ -192,7 +194,8 @@ def main() -> int:
             {"id": "merge", "options": {}},
             {"id": "organize", "options": {
                 "excludeByName": {},
-                "indexByName": {"servicio": 0, "estado": 1, "problemas": 2},
+                "indexByName": {"servicio": 0, "estado": 1, "problemas": 2,
+                                "detalle": 3},
                 "renameByName": {}}}],
         "options": {"cellHeight": "md", "showHeader": True,
                     "footer": {"countRows": False, "fields": "",
@@ -207,7 +210,7 @@ def main() -> int:
             "overrides": [
                 {"matcher": {"id": "byName", "options": "servicio"},
                  "properties": [{"id": "displayName", "value": "Servicio"},
-                                {"id": "custom.width", "value": 280}]},
+                                {"id": "custom.width", "value": 190}]},
                 {"matcher": {"id": "byName", "options": "estado"},
                  "properties": [
                      {"id": "displayName", "value": "Estado"},
@@ -216,10 +219,13 @@ def main() -> int:
                          {"type": "value", "options": {"Degradado": {"text": "Degradado", "color": "semi-dark-orange", "index": 1}}},
                          {"type": "value", "options": {"Crítico": {"text": "Crítico", "color": "semi-dark-red", "index": 2}}}]},
                      {"id": "custom.cellOptions", "value": {"type": "color-background"}},
-                     {"id": "custom.width", "value": 180}]},
+                     {"id": "custom.width", "value": 140}]},
                 {"matcher": {"id": "byName", "options": "problemas"},
                  "properties": [{"id": "displayName", "value": "Problemas"},
-                                {"id": "custom.width", "value": 180}]},
+                                {"id": "custom.width", "value": 110}]},
+                {"matcher": {"id": "byName", "options": "detalle"},
+                 "properties": [{"id": "displayName", "value": "Detalle"},
+                                {"id": "custom.width", "value": 1000}]},
             ]},
     })
 
