@@ -89,6 +89,7 @@ color: no se depende solo del color.
 | State timeline | Estado up/down o semáforo por enlace en el tiempo | Medio (mapear umbrales a estados) |
 | Pie / donut | Reparto de tráfico por proveedor o tipo | Bajo (requiere reducir series) |
 | Canvas / node graph | Topología clicable (ya se usa en los mapas) | Alto |
+| Geomap | Equipos distribuidos geográficamente, color por severidad y clic al detalle | Alto |
 
 Las que hoy no están en el hub (table, heatmap, state timeline, pie) quedan
 como alternativas por sitio: se agregan cuando el cliente pide ese ángulo, no

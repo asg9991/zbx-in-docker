@@ -181,7 +181,23 @@ al mapa es agregar la línea y volver a correr el generador.
 
 ---
 
-## 6. Problemas conocidos
+## 6. Geomap (coordenadas)
+
+Ademas de los mapas Canvas generados, la pestana **Mapas** puede incluir un
+dashboard **Geomap** (`mapa-geo`) con los equipos ubicados por coordenadas.
+El panel usa la capa de marcadores de Grafana y consulta el inventario de
+Zabbix (`host.get` con `selectInventory` y `selectTriggers`):
+
+- La ubicacion sale de `location_lat` / `location_lon` del host (Inventario).
+- El color del marcador es la severidad maxima de los problemas activos
+  (verde = sin problemas, azul/amarillo/naranja/rojo/rojo oscuro = 1..5).
+- El clic abre `/d/equipo?var-host=<host>`.
+
+Es el mismo criterio que el widget Geomap de Zabbix: los hosts sin coordenadas
+no se dibujan. En el lab los equipos simulados ya tienen coordenadas; en un
+sitio se cargan al dar de alta el equipo.
+
+## 7. Problemas conocidos
 
 | Síntoma | Causa | Solución |
 | --- | --- | --- |

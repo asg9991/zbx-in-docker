@@ -133,7 +133,7 @@ El token es de solo lectura (mismo usuario y rol) y no se versiona.
 | **Tecnico** → *Problemas* | Técnicos | Tablas separadas por gravedad (Alta/Desastre y Media/Aviso) |
 | **Tecnico** → *Eventos* | Técnicos | Qué está pasando (eventos por severidad y logs) y si el monitoreo lo está viendo (items sin datos, equipos sin respuesta, cola de Zabbix) |
 | **Tecnico** → *General* | Técnicos | Mapa completo del sitio generado desde `maps/*.yml`, con iconos y color por estado (ver `docs/mapas-red.md`) |
-| **Tecnico** → *Access Point* | Técnicos | Recorte del acceso WiFi: switch de acceso y sus APs |
+| **Tecnico** → *Geomap* | Técnicos | Equipos ubicados en el mapa con las coordenadas del inventario de Zabbix; color por severidad del problema activo y clic al detalle del equipo |
 | **Tecnico** → *Servidores* | Técnicos | Recorte del núcleo y los servidores que atiende |
 | **Tecnico** → *Equipo* | Drill-down | Problemas, tráfico por interfaz y logs de un equipo (se llega desde el mapa) |
 

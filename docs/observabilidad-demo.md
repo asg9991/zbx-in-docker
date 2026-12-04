@@ -567,8 +567,8 @@ dashboard por archivo con `uid = mapa-<slug>` y los enlaza entre sí. El insumo
 es un prompt con el orden por niveles (ver `docs/mapas-red.md`), y los `hostid`
 se resuelven contra la API con `--resolve`.
 
-Demo en el lab: `mapa-lab` (General, 13 nodos), `mapa-access-point`
-(Access Point, 3 nodos) y `mapa-servidores` (Servidores, 3 nodos).
+Demo en el lab: `mapa-lab` (General, 13 nodos), `mapa-geo` (Geomap, equipos
+con coordenadas) y `mapa-servidores` (Servidores, 3 nodos).
 Cada tarjeta muestra estado y tráfico de entrada; el clic abre el detalle del
 equipo (problemas, tráfico y logs) o el panel de tráfico completo.
 
@@ -659,3 +659,21 @@ Consultas sugeridas para guardar en Explore (Loki):
 {job="syslog", host="fw-sim-08"}
 {job="docker"}
 ```
+
+
+### Geomap (2026-12-04)
+
+Se agrego **Geomap** a la pestana Mapas (uid `mapa-geo`) en lugar del mapa
+Access Point. Usa las coordenadas `location_lat` / `location_lon` del
+inventario de Zabbix de cada equipo (las mismas que usa el widget Geomap de
+Zabbix en municipalidad), colorea el marcador por la severidad del problema
+activo y abre el detalle del equipo (`/d/equipo?var-host=<host>`) al hacer
+clic. El panel es un **Geomap** de Grafana con capa de marcadores (basemap
+por defecto), no un Canvas.
+
+En el lab las coordenadas estan cargadas para los 13 equipos simulados
+(alrededor de -34.6037, -58.3816); se recargan con
+`docker exec -i zabbix-postgres psql -U zabbix -d zabbix < scripts/lab_geo_inventory.sql`. En un sitio real se completan en
+Inventario del host (latitud/longitud); los hosts sin coordenadas no se
+dibujan. Los mapas General y Servidores siguen siendo Canvas generados con
+`gen_map.py`.

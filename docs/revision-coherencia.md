@@ -77,7 +77,7 @@ que responde "¿cómo está todo?" sin elegir entre dos dashboards.
 En el mismo pase se unificaron los técnicos **Eventos de red** y **Salud del
 monitoreo** en **Eventos** (`salud-monitoreo`), y se renombraron
 **Tecnico - observabilidad y logs** → **Logs** y los mapas a **General**,
-**Access Point** y **Servidores**.
+**Access Point** y **Servidores** (Access Point se reemplazo luego por **Geomap**).
 
 ### 5.2 Alcance del "context pack"
 

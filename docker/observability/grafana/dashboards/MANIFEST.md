@@ -24,7 +24,7 @@ de drill-down no llevan `nav` y no se listan.
 | Tecnico | `problemas` | Problemas | tecnico | Local |
 | Tecnico | `salud-monitoreo` | Eventos | tecnico | Local |
 | Tecnico | `mapa-lab` | General | mapa | Generado (`gen_map.py`) |
-| Tecnico | `mapa-access-point` | Access Point | mapa | Generado (`gen_map.py`) |
+| Tecnico | `mapa-geo` | Geomap | mapa | Local |
 | Tecnico | `mapa-servidores` | Servidores | mapa | Generado (`gen_map.py`) |
 | Tecnico | `equipo` | Equipo (drill-down) | — (no listado) | Local |
 
