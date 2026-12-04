@@ -176,7 +176,7 @@ def main() -> int:
                            "degradado": int(override["degradado"]) if override else r["degradado"]}
         estados.append(reglas)
         paneles.append({
-            "type": "stat", "title": s["nombre"], "id": i + 1,
+            "type": "stat", "title": "", "id": i + 1,
             "datasource": {"type": "yesoreyeram-infinity-datasource", "uid": "zabbix-api"},
             "gridPos": {"h": 5, "w": 8, "x": (i % 3) * 8,
                         "y": 1 + (i // 3) * 5},
@@ -186,7 +186,7 @@ def main() -> int:
                                           "values": False},
                         "colorMode": "background", "graphMode": "none",
                         "justifyMode": "center", "orientation": "auto",
-                        "textMode": "auto", "wideLayout": True},
+                        "textMode": "value_and_name", "wideLayout": True},
             "fieldConfig": {"defaults": {
                 "unit": "short", "noValue": "Sin datos",
                 "mappings": [
@@ -194,8 +194,11 @@ def main() -> int:
                     {"type": "value", "options": {"1": {"text": "Degradado", "color": "semi-dark-orange", "index": 1}}},
                     {"type": "value", "options": {"2": {"text": "Crítico", "color": "semi-dark-red", "index": 2}}}],
                 "thresholds": {"mode": "absolute", "steps": [{"color": "text", "value": None}]}},
-                "overrides": [{"matcher": {"id": "byName", "options": f"n_{i}"},
-                               "properties": [{"id": "custom.hidden", "value": True}]}]},
+                "overrides": [
+                    {"matcher": {"id": "byName", "options": f"e_{i}"},
+                     "properties": [{"id": "displayName", "value": s["nombre"]}]},
+                    {"matcher": {"id": "byName", "options": f"n_{i}"},
+                     "properties": [{"id": "custom.hidden", "value": True}]}]},
         })
 
     # Salud de la red debajo de los semaforos: paneles fijos del fragmento.

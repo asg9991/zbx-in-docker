@@ -72,7 +72,7 @@
       "graphMode": "none",
       "justifyMode": "auto",
       "orientation": "auto",
-      "textMode": "value_and_name",
+      "textMode": "value",
       "wideLayout": true
     },
     "fieldConfig": {
@@ -167,7 +167,7 @@
       "graphMode": "none",
       "justifyMode": "auto",
       "orientation": "auto",
-      "textMode": "value_and_name",
+      "textMode": "value",
       "wideLayout": true
     },
     "fieldConfig": {
@@ -262,7 +262,7 @@
       "graphMode": "none",
       "justifyMode": "auto",
       "orientation": "auto",
-      "textMode": "value_and_name",
+      "textMode": "value",
       "wideLayout": true
     },
     "fieldConfig": {

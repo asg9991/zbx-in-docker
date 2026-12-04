@@ -63,7 +63,7 @@
     },
     {
       "type": "stat",
-      "title": "Internet",
+      "title": "",
       "id": 1,
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -125,7 +125,7 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "textMode": "auto",
+        "textMode": "value_and_name",
         "wideLayout": true
       },
       "fieldConfig": {
@@ -178,6 +178,18 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "e_0"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Internet"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "n_0"
             },
             "properties": [
@@ -192,7 +204,7 @@
     },
     {
       "type": "stat",
-      "title": "Red de acceso",
+      "title": "",
       "id": 2,
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -254,7 +266,7 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "textMode": "auto",
+        "textMode": "value_and_name",
         "wideLayout": true
       },
       "fieldConfig": {
@@ -307,6 +319,18 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "e_1"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Red de acceso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "n_1"
             },
             "properties": [
@@ -321,7 +345,7 @@
     },
     {
       "type": "stat",
-      "title": "Servidores",
+      "title": "",
       "id": 3,
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -383,7 +407,7 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "textMode": "auto",
+        "textMode": "value_and_name",
         "wideLayout": true
       },
       "fieldConfig": {
@@ -436,6 +460,18 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "e_2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Servidores"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "n_2"
             },
             "properties": [
@@ -450,7 +486,7 @@
     },
     {
       "type": "stat",
-      "title": "Telefonía",
+      "title": "",
       "id": 4,
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -512,7 +548,7 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "textMode": "auto",
+        "textMode": "value_and_name",
         "wideLayout": true
       },
       "fieldConfig": {
@@ -565,6 +601,18 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "e_3"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Telefonía"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "n_3"
             },
             "properties": [
@@ -579,7 +627,7 @@
     },
     {
       "type": "stat",
-      "title": "Energía",
+      "title": "",
       "id": 5,
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -641,7 +689,7 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "textMode": "auto",
+        "textMode": "value_and_name",
         "wideLayout": true
       },
       "fieldConfig": {
@@ -691,6 +739,18 @@
           }
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "e_4"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Energía"
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
@@ -779,7 +839,7 @@
         "graphMode": "none",
         "justifyMode": "auto",
         "orientation": "auto",
-        "textMode": "value_and_name",
+        "textMode": "value",
         "wideLayout": true
       },
       "fieldConfig": {
@@ -874,7 +934,7 @@
         "graphMode": "none",
         "justifyMode": "auto",
         "orientation": "auto",
-        "textMode": "value_and_name",
+        "textMode": "value",
         "wideLayout": true
       },
       "fieldConfig": {
@@ -969,7 +1029,7 @@
         "graphMode": "none",
         "justifyMode": "auto",
         "orientation": "auto",
-        "textMode": "value_and_name",
+        "textMode": "value",
         "wideLayout": true
       },
       "fieldConfig": {
