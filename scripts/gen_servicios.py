@@ -94,12 +94,12 @@ def condicion(sev: int, patrones) -> str:
 
 
 def raiz_estado(idx: int, reglas_servicio: dict, patrones_conocidos,
-                regla_desconocido: dict) -> str:
+                regla_desconocido: dict, servicio: str) -> str:
     """Estado del servicio: reglas por clase + desconocidos de severidad Alta+.
 
     Un problema que no matchea ninguna clase no puede dejar el servicio en
     verde si su severidad es Alta o superior. Los avisos desconocidos no
-    mueven el semáforo (control de ruido), igual que en `digest.py`.
+    mueven el semaforo (control de ruido), igual que en `digest.py`.
     """
     ramas_critico = [condicion(r["critico"], r["patrones"])
                      for r in reglas_servicio.values()]
@@ -113,14 +113,15 @@ def raiz_estado(idx: int, reglas_servicio: dict, patrones_conocidos,
     altos_conocidos = condicion(sev_desc, patrones_conocidos)
     desconocido_alto = f"{altos} > {altos_conocidos}"
     crit = f"({crit}) or {desconocido_alto}" if crit else desconocido_alto
+    nombre = json.dumps(servicio, ensure_ascii=False)
 
-    return (f'$map([1], function($x){{ {{"e_{idx}": ({crit}) ? 2 : ({degr} ? 1 : 0), '
-            f'"estado_{idx}": ({crit}) ? "Crítico" : ({degr} ? "Degradado" : "OK"), '
-            f'"n_{idx}": $string($count(result)) & " problemas"}} }})')
+    return (f'$map([1], function($x){{ {{"servicio": {nombre}, '
+            f'"estado": ({crit}) ? "Crítico" : ({degr} ? "Degradado" : "OK"), '
+            f'"problemas": $string($count(result)) & " problemas"}} }})')
 
 
 def estado_target(hostids, idx: int, reglas: dict, patrones_conocidos,
-                  regla_desconocido: dict) -> dict:
+                  regla_desconocido: dict, servicio: str) -> dict:
     t = queries.target("problemas_host")
     body = {"jsonrpc": "2.0", "method": "problem.get", "params": {
         "output": ["eventid", "name", "severity"],
@@ -128,13 +129,13 @@ def estado_target(hostids, idx: int, reglas: dict, patrones_conocidos,
     t.update({
         "refId": f"s{idx}",
         "root_selector": raiz_estado(idx, reglas, patrones_conocidos,
-                                     regla_desconocido),
+                                     regla_desconocido, servicio),
         "url_options": {"method": "POST", "data": json.dumps(body),
                         "headers": [{"key": "Content-Type", "value": "application/json-rpc"}]},
         "columns": [
-            {"selector": f"e_{idx}", "text": f"e_{idx}", "type": "number"},
-            {"selector": f"estado_{idx}", "text": f"estado_{idx}", "type": "string"},
-            {"selector": f"n_{idx}", "text": f"n_{idx}", "type": "string"},
+            {"selector": "servicio", "text": "servicio", "type": "string"},
+            {"selector": "estado", "text": "estado", "type": "string"},
+            {"selector": "problemas", "text": "problemas", "type": "string"},
         ],
     })
     return t
@@ -168,66 +169,62 @@ def main() -> int:
     paneles = [{"id": 100, "type": "row", "title": "Servicios críticos",
                 "collapsed": False,
                 "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0}, "panels": []}]
-    targets, elementos = [], []
-    for i, s in enumerate(servicios):
+    targets = []
+    for i, srv in enumerate(servicios):
         reglas = {}
         for cid, r in base.items():
-            override = (s.get("reglas") or {}).get(cid)
+            override = (srv.get("reglas") or {}).get(cid)
             reglas[cid] = {"patrones": r["patrones"],
                            "critico": int(override["critico"]) if override else r["critico"],
                            "degradado": int(override["degradado"]) if override else r["degradado"]}
-        targets.append(estado_target(s["hostids"], i, reglas,
-                                     patrones_conocidos, regla_desconocido))
-        # 5 tarjetas en una sola fila: ocupan todo el ancho y no dejan
-        # huecos ni una segunda fila a medio llenar.
-        x, y = 10 + i * 315, 10
-        elementos.append({
-            "type": "text", "name": f"bg_{i}",
-            "placement": {"left": x, "top": y, "width": 300, "height": 120},
-            "config": {"text": {"mode": "fixed", "fixed": " "}, "size": 1,
-                       "align": "center", "valign": "middle"},
-            "background": {"color": {"field": f"e_{i}"}},
-        })
-        elementos.append({
-            "type": "text", "name": f"nm_{i}",
-            "placement": {"left": x + 16, "top": y + 16, "width": 268, "height": 26},
-            "config": {"text": {"mode": "fixed", "fixed": s["nombre"]},
-                       "size": 18, "align": "left", "valign": "middle",
-                       "color": {"fixed": "#ffffff"}},
-        })
-        elementos.append({
-            "type": "text", "name": f"st_{i}",
-            "placement": {"left": x + 16, "top": y + 46, "width": 268, "height": 58},
-            "config": {"text": {"mode": "field", "field": f"estado_{i}"},
-                       "size": 32, "align": "left", "valign": "middle",
-                       "color": {"fixed": "#ffffff"}},
-        })
+        targets.append(estado_target(srv["hostids"], i, reglas,
+                                     patrones_conocidos, regla_desconocido,
+                                     srv["nombre"]))
 
     paneles.append({
-        "id": 1, "type": "canvas", "title": "",
-        "description": ("Estado de negocio por servicio: nombre y estado en la "
-                        "misma tarjeta, fondo por color de estado."),
+        "id": 1, "type": "table", "title": "",
+        "description": ("Estado de negocio por servicio: nombre, estado y "
+                        "cantidad de problemas, con el estado coloreado."),
         "datasource": {"type": "yesoreyeram-infinity-datasource", "uid": "zabbix-api"},
-        "gridPos": {"h": 6, "w": 24, "x": 0, "y": 1},
+        "gridPos": {"h": 7, "w": 24, "x": 0, "y": 1},
         "targets": targets,
-        "fieldConfig": {"defaults": {}, "overrides": [
-            {"matcher": {"id": "byName", "options": f"e_{i}"},
-             "properties": [
-                 {"id": "color", "value": {"mode": "thresholds"}},
-                 {"id": "thresholds", "value": {"mode": "absolute", "steps": [
-                     {"color": "green", "value": None},
-                     {"color": "orange", "value": 1},
-                     {"color": "red", "value": 2}]}}]}
-            for i in range(len(servicios))]},
-        "options": {"inlineEditing": False, "panZoom": False,
-                    "showAdvancedTypes": False, "zoomToContent": True,
-                    "root": {"name": "root", "type": "frame",
-                             "elements": elementos},
-                    "tooltip": {"mode": "single"}},
+        "transformations": [
+            {"id": "merge", "options": {}},
+            {"id": "organize", "options": {
+                "excludeByName": {},
+                "indexByName": {"servicio": 0, "estado": 1, "problemas": 2},
+                "renameByName": {}}}],
+        "options": {"cellHeight": "md", "showHeader": True,
+                    "footer": {"countRows": False, "fields": "",
+                               "reducer": ["count"], "show": False},
+                    "sortBy": []},
+        "fieldConfig": {"defaults": {
+            "custom": {"align": "auto", "cellOptions": {"type": "auto"},
+                       "inspect": False},
+            "mappings": [],
+            "thresholds": {"mode": "absolute", "steps": [
+                {"color": "green", "value": None}]}},
+            "overrides": [
+                {"matcher": {"id": "byName", "options": "servicio"},
+                 "properties": [{"id": "displayName", "value": "Servicio"},
+                                {"id": "custom.width", "value": 280}]},
+                {"matcher": {"id": "byName", "options": "estado"},
+                 "properties": [
+                     {"id": "displayName", "value": "Estado"},
+                     {"id": "mappings", "value": [
+                         {"type": "value", "options": {"OK": {"text": "OK", "color": "semi-dark-green", "index": 0}}},
+                         {"type": "value", "options": {"Degradado": {"text": "Degradado", "color": "semi-dark-orange", "index": 1}}},
+                         {"type": "value", "options": {"Crítico": {"text": "Crítico", "color": "semi-dark-red", "index": 2}}}]},
+                     {"id": "custom.cellOptions", "value": {"type": "color-background"}},
+                     {"id": "custom.width", "value": 180}]},
+                {"matcher": {"id": "byName", "options": "problemas"},
+                 "properties": [{"id": "displayName", "value": "Problemas"},
+                                {"id": "custom.width", "value": 180}]},
+            ]},
     })
 
     # Salud de la red debajo de los semaforos: paneles fijos del fragmento.
-    y_red = 7
+    y_red = 8
     for panel in json.loads(PANELES_RED.read_text()):
         panel["gridPos"]["y"] += y_red
         paneles.append(panel)
