@@ -178,27 +178,28 @@ def main() -> int:
                            "degradado": int(override["degradado"]) if override else r["degradado"]}
         targets.append(estado_target(s["hostids"], i, reglas,
                                      patrones_conocidos, regla_desconocido))
-        fila_i, col = divmod(i, 3)
-        x, y = 10 + col * 520, 10 + fila_i * 140
+        # 5 tarjetas en una sola fila: ocupan todo el ancho y no dejan
+        # huecos ni una segunda fila a medio llenar.
+        x, y = 10 + i * 315, 10
         elementos.append({
             "type": "text", "name": f"bg_{i}",
-            "placement": {"left": x, "top": y, "width": 500, "height": 120},
+            "placement": {"left": x, "top": y, "width": 300, "height": 120},
             "config": {"text": {"mode": "fixed", "fixed": " "}, "size": 1,
                        "align": "center", "valign": "middle"},
             "background": {"color": {"field": f"e_{i}"}},
         })
         elementos.append({
             "type": "text", "name": f"nm_{i}",
-            "placement": {"left": x + 20, "top": y + 18, "width": 460, "height": 26},
+            "placement": {"left": x + 16, "top": y + 16, "width": 268, "height": 26},
             "config": {"text": {"mode": "fixed", "fixed": s["nombre"]},
                        "size": 18, "align": "left", "valign": "middle",
                        "color": {"fixed": "#ffffff"}},
         })
         elementos.append({
             "type": "text", "name": f"st_{i}",
-            "placement": {"left": x + 20, "top": y + 50, "width": 460, "height": 50},
+            "placement": {"left": x + 16, "top": y + 46, "width": 268, "height": 58},
             "config": {"text": {"mode": "field", "field": f"estado_{i}"},
-                       "size": 34, "align": "left", "valign": "middle",
+                       "size": 32, "align": "left", "valign": "middle",
                        "color": {"fixed": "#ffffff"}},
         })
 
@@ -207,7 +208,7 @@ def main() -> int:
         "description": ("Estado de negocio por servicio: nombre y estado en la "
                         "misma tarjeta, fondo por color de estado."),
         "datasource": {"type": "yesoreyeram-infinity-datasource", "uid": "zabbix-api"},
-        "gridPos": {"h": 11, "w": 24, "x": 0, "y": 1},
+        "gridPos": {"h": 6, "w": 24, "x": 0, "y": 1},
         "targets": targets,
         "fieldConfig": {"defaults": {}, "overrides": [
             {"matcher": {"id": "byName", "options": f"e_{i}"},
@@ -226,7 +227,7 @@ def main() -> int:
     })
 
     # Salud de la red debajo de los semaforos: paneles fijos del fragmento.
-    y_red = 12
+    y_red = 7
     for panel in json.loads(PANELES_RED.read_text()):
         panel["gridPos"]["y"] += y_red
         paneles.append(panel)
