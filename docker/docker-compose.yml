@@ -278,6 +278,8 @@ services:
 
     volumes:
       - ./simulator/scenarios.yml:/etc/lab-sim/scenarios.yml:ro
+      # Inventario de red: lo comparten el simulador y gen_trafico.py.
+      - ./observability/trafico/lab.yml:/etc/lab-sim/trafico.yml:ro
 
     networks:
       - backend

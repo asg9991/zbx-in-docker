@@ -1,0 +1,32 @@
+# Vista de servidores del laboratorio: el core y los servidores que atiende.
+# Reemplaza al viejo mapa "nucleo y servidores".
+
+slug: servidores
+title: Servidores
+folder: Tecnico
+
+layout:
+  node_w: 180
+  node_h: 72
+  icon_size: 26
+  x_gap: 260
+  y_gap: 40
+  origin_x: 30
+  origin_y: 80
+  zone_pad: 22
+  zone_color: "#111a24"
+  line_color: "#3c5168"
+  line_size: 1.6
+
+zones:
+  - {title: "Nucleo",     from: 0, to: 0, color: "#152634"}
+  - {title: "Servidores", from: 1, to: 1, color: "#12202b"}
+
+nodes:
+  - {name: core-sim-05,   label: Core,       hostid: "10660", level: 0, icon: sitemap}
+  - {name: server-sim-03, label: Servidor 1, hostid: "10653", level: 1, icon: server}
+  - {name: srv-sim-10,    label: Servidor 2, hostid: "10667", level: 1, icon: server}
+
+edges:
+  - [core-sim-05, server-sim-03]
+  - [core-sim-05, srv-sim-10]

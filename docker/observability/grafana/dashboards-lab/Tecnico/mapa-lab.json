@@ -1,0 +1,4250 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Estado General",
+      "tags": [
+        "nav",
+        "cliente"
+      ],
+      "asDropdown": true,
+      "icon": "user",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "type": "dashboards",
+      "title": "Técnico",
+      "tags": [
+        "nav",
+        "tecnico"
+      ],
+      "asDropdown": true,
+      "icon": "wrench",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "type": "dashboards",
+      "title": "Mapas",
+      "tags": [
+        "nav",
+        "mapa"
+      ],
+      "asDropdown": true,
+      "icon": "sitemap",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ],
+  "panels": [
+    {
+      "type": "canvas",
+      "title": "General",
+      "description": "Verde = sin problemas activos. Rojo = tiene problemas. El trafico es la entrada total del equipo. Cada equipo consulta su propio estado y trafico.",
+      "id": 1,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "zabbix-api"
+      },
+      "gridPos": {
+        "h": 22,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "q0",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"c_0\": $count(result) > 0 ? 1 : 0, \"s_0\": $count(result) > 0 ? $string($count(result)) & \" problemas\" : \"OK\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10665\"], \"recent\": false, \"limit\": 100}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "c_0",
+              "text": "c_0",
+              "type": "number"
+            },
+            {
+              "selector": "s_0",
+              "text": "s_0",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "tr0",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"t_0\": $count(result) = 0 ? \"-\" : $string($round($sum($map(result, function($v){$number($v.lastvalue)})))) & \" Mbps\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"item.get\", \"params\": {\"output\": [\"lastvalue\"], \"hostids\": [\"10665\"], \"search\": {\"key_\": \"lab.net.if.in[\"}, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "t_0",
+              "text": "t_0",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "q1",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"c_1\": $count(result) > 0 ? 1 : 0, \"s_1\": $count(result) > 0 ? $string($count(result)) & \" problemas\" : \"OK\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10652\"], \"recent\": false, \"limit\": 100}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "c_1",
+              "text": "c_1",
+              "type": "number"
+            },
+            {
+              "selector": "s_1",
+              "text": "s_1",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "tr1",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"t_1\": $count(result) = 0 ? \"-\" : $string($round($sum($map(result, function($v){$number($v.lastvalue)})))) & \" Mbps\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"item.get\", \"params\": {\"output\": [\"lastvalue\"], \"hostids\": [\"10652\"], \"search\": {\"key_\": \"lab.net.if.in[\"}, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "t_1",
+              "text": "t_1",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "q2",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"c_2\": $count(result) > 0 ? 1 : 0, \"s_2\": $count(result) > 0 ? $string($count(result)) & \" problemas\" : \"OK\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10660\"], \"recent\": false, \"limit\": 100}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "c_2",
+              "text": "c_2",
+              "type": "number"
+            },
+            {
+              "selector": "s_2",
+              "text": "s_2",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "tr2",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"t_2\": $count(result) = 0 ? \"-\" : $string($round($sum($map(result, function($v){$number($v.lastvalue)})))) & \" Mbps\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"item.get\", \"params\": {\"output\": [\"lastvalue\"], \"hostids\": [\"10660\"], \"search\": {\"key_\": \"lab.net.if.in[\"}, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "t_2",
+              "text": "t_2",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "q3",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"c_3\": $count(result) > 0 ? 1 : 0, \"s_3\": $count(result) > 0 ? $string($count(result)) & \" problemas\" : \"OK\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10666\"], \"recent\": false, \"limit\": 100}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "c_3",
+              "text": "c_3",
+              "type": "number"
+            },
+            {
+              "selector": "s_3",
+              "text": "s_3",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "tr3",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"t_3\": $count(result) = 0 ? \"-\" : $string($round($sum($map(result, function($v){$number($v.lastvalue)})))) & \" Mbps\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"item.get\", \"params\": {\"output\": [\"lastvalue\"], \"hostids\": [\"10666\"], \"search\": {\"key_\": \"lab.net.if.in[\"}, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "t_3",
+              "text": "t_3",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "q4",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"c_4\": $count(result) > 0 ? 1 : 0, \"s_4\": $count(result) > 0 ? $string($count(result)) & \" problemas\" : \"OK\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10651\"], \"recent\": false, \"limit\": 100}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "c_4",
+              "text": "c_4",
+              "type": "number"
+            },
+            {
+              "selector": "s_4",
+              "text": "s_4",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "tr4",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"t_4\": $count(result) = 0 ? \"-\" : $string($round($sum($map(result, function($v){$number($v.lastvalue)})))) & \" Mbps\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"item.get\", \"params\": {\"output\": [\"lastvalue\"], \"hostids\": [\"10651\"], \"search\": {\"key_\": \"lab.net.if.in[\"}, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "t_4",
+              "text": "t_4",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "q5",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"c_5\": $count(result) > 0 ? 1 : 0, \"s_5\": $count(result) > 0 ? $string($count(result)) & \" problemas\" : \"OK\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10654\"], \"recent\": false, \"limit\": 100}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "c_5",
+              "text": "c_5",
+              "type": "number"
+            },
+            {
+              "selector": "s_5",
+              "text": "s_5",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "tr5",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"t_5\": $count(result) = 0 ? \"-\" : $string($round($sum($map(result, function($v){$number($v.lastvalue)})))) & \" Mbps\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"item.get\", \"params\": {\"output\": [\"lastvalue\"], \"hostids\": [\"10654\"], \"search\": {\"key_\": \"lab.net.if.in[\"}, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "t_5",
+              "text": "t_5",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "q6",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"c_6\": $count(result) > 0 ? 1 : 0, \"s_6\": $count(result) > 0 ? $string($count(result)) & \" problemas\" : \"OK\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10670\"], \"recent\": false, \"limit\": 100}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "c_6",
+              "text": "c_6",
+              "type": "number"
+            },
+            {
+              "selector": "s_6",
+              "text": "s_6",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "tr6",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"t_6\": $count(result) = 0 ? \"-\" : $string($round($sum($map(result, function($v){$number($v.lastvalue)})))) & \" Mbps\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"item.get\", \"params\": {\"output\": [\"lastvalue\"], \"hostids\": [\"10670\"], \"search\": {\"key_\": \"lab.net.if.in[\"}, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "t_6",
+              "text": "t_6",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "q7",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"c_7\": $count(result) > 0 ? 1 : 0, \"s_7\": $count(result) > 0 ? $string($count(result)) & \" problemas\" : \"OK\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10653\"], \"recent\": false, \"limit\": 100}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "c_7",
+              "text": "c_7",
+              "type": "number"
+            },
+            {
+              "selector": "s_7",
+              "text": "s_7",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "tr7",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"t_7\": $count(result) = 0 ? \"-\" : $string($round($sum($map(result, function($v){$number($v.lastvalue)})))) & \" Mbps\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"item.get\", \"params\": {\"output\": [\"lastvalue\"], \"hostids\": [\"10653\"], \"search\": {\"key_\": \"lab.net.if.in[\"}, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "t_7",
+              "text": "t_7",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "q8",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"c_8\": $count(result) > 0 ? 1 : 0, \"s_8\": $count(result) > 0 ? $string($count(result)) & \" problemas\" : \"OK\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10667\"], \"recent\": false, \"limit\": 100}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "c_8",
+              "text": "c_8",
+              "type": "number"
+            },
+            {
+              "selector": "s_8",
+              "text": "s_8",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "tr8",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"t_8\": $count(result) = 0 ? \"-\" : $string($round($sum($map(result, function($v){$number($v.lastvalue)})))) & \" Mbps\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"item.get\", \"params\": {\"output\": [\"lastvalue\"], \"hostids\": [\"10667\"], \"search\": {\"key_\": \"lab.net.if.in[\"}, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "t_8",
+              "text": "t_8",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "q9",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"c_9\": $count(result) > 0 ? 1 : 0, \"s_9\": $count(result) > 0 ? $string($count(result)) & \" problemas\" : \"OK\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10661\"], \"recent\": false, \"limit\": 100}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "c_9",
+              "text": "c_9",
+              "type": "number"
+            },
+            {
+              "selector": "s_9",
+              "text": "s_9",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "tr9",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"t_9\": $count(result) = 0 ? \"-\" : $string($round($sum($map(result, function($v){$number($v.lastvalue)})))) & \" Mbps\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"item.get\", \"params\": {\"output\": [\"lastvalue\"], \"hostids\": [\"10661\"], \"search\": {\"key_\": \"lab.net.if.in[\"}, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "t_9",
+              "text": "t_9",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "q10",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"c_10\": $count(result) > 0 ? 1 : 0, \"s_10\": $count(result) > 0 ? $string($count(result)) & \" problemas\" : \"OK\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10662\"], \"recent\": false, \"limit\": 100}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "c_10",
+              "text": "c_10",
+              "type": "number"
+            },
+            {
+              "selector": "s_10",
+              "text": "s_10",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "tr10",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"t_10\": $count(result) = 0 ? \"-\" : $string($round($sum($map(result, function($v){$number($v.lastvalue)})))) & \" Mbps\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"item.get\", \"params\": {\"output\": [\"lastvalue\"], \"hostids\": [\"10662\"], \"search\": {\"key_\": \"lab.net.if.in[\"}, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "t_10",
+              "text": "t_10",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "q11",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"c_11\": $count(result) > 0 ? 1 : 0, \"s_11\": $count(result) > 0 ? $string($count(result)) & \" problemas\" : \"OK\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10668\"], \"recent\": false, \"limit\": 100}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "c_11",
+              "text": "c_11",
+              "type": "number"
+            },
+            {
+              "selector": "s_11",
+              "text": "s_11",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "tr11",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"t_11\": $count(result) = 0 ? \"-\" : $string($round($sum($map(result, function($v){$number($v.lastvalue)})))) & \" Mbps\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"item.get\", \"params\": {\"output\": [\"lastvalue\"], \"hostids\": [\"10668\"], \"search\": {\"key_\": \"lab.net.if.in[\"}, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "t_11",
+              "text": "t_11",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "q12",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"c_12\": $count(result) > 0 ? 1 : 0, \"s_12\": $count(result) > 0 ? $string($count(result)) & \" problemas\" : \"OK\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\"], \"hostids\": [\"10669\"], \"recent\": false, \"limit\": 100}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "c_12",
+              "text": "c_12",
+              "type": "number"
+            },
+            {
+              "selector": "s_12",
+              "text": "s_12",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "refId": "tr12",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map([1], function($x){ {\"t_12\": $count(result) = 0 ? \"-\" : $string($round($sum($map(result, function($v){$number($v.lastvalue)})))) & \" Mbps\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"item.get\", \"params\": {\"output\": [\"lastvalue\"], \"hostids\": [\"10669\"], \"search\": {\"key_\": \"lab.net.if.in[\"}, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "t_12",
+              "text": "t_12",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "c_0"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "c_1"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "c_2"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "c_3"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "c_4"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "c_5"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "c_6"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "c_7"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "c_8"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "c_9"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "c_10"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "c_11"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "c_12"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "inlineEditing": false,
+        "panZoom": true,
+        "showAdvancedTypes": false,
+        "zoomToContent": true,
+        "root": {
+          "name": "root",
+          "type": "frame",
+          "elements": [
+            {
+              "type": "text",
+              "name": "zone_0",
+              "placement": {
+                "left": 8,
+                "top": 46,
+                "width": 224,
+                "height": 490
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#0e1822"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "name": "ztitle_0",
+              "placement": {
+                "left": 20,
+                "top": 48,
+                "width": 200,
+                "height": 20
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Internet / Proveedores"
+                },
+                "size": 13,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#8aa0b8"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "name": "zone_1",
+              "placement": {
+                "left": 248,
+                "top": 46,
+                "width": 224,
+                "height": 490
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#12202c"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "name": "ztitle_1",
+              "placement": {
+                "left": 260,
+                "top": 48,
+                "width": 200,
+                "height": 20
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Borde"
+                },
+                "size": 13,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#8aa0b8"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "name": "zone_2",
+              "placement": {
+                "left": 488,
+                "top": 46,
+                "width": 224,
+                "height": 490
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#152634"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "name": "ztitle_2",
+              "placement": {
+                "left": 500,
+                "top": 48,
+                "width": 200,
+                "height": 20
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Nucleo"
+                },
+                "size": 13,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#8aa0b8"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "name": "zone_3",
+              "placement": {
+                "left": 728,
+                "top": 46,
+                "width": 224,
+                "height": 490
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#12202b"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "name": "ztitle_3",
+              "placement": {
+                "left": 740,
+                "top": 48,
+                "width": 200,
+                "height": 20
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Acceso"
+                },
+                "size": 13,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#8aa0b8"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "name": "zone_4",
+              "placement": {
+                "left": 968,
+                "top": 46,
+                "width": 464,
+                "height": 490
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#0f1a24"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "name": "ztitle_4",
+              "placement": {
+                "left": 980,
+                "top": 48,
+                "width": 440,
+                "height": 20
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Usuarios y servicios"
+                },
+                "size": 13,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#8aa0b8"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "name": "leyenda",
+              "placement": {
+                "left": 30,
+                "top": 8,
+                "width": 1400,
+                "height": 20
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Verde = sin problemas · Rojo = con problemas activos · Clic en un equipo = problemas, trafico y logs"
+                },
+                "size": 12,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#93a4b8"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "name": "bg_fw-sim-08",
+              "placement": {
+                "left": 30,
+                "top": 272,
+                "width": 180,
+                "height": 72
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#16202c"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#2b3a4b"
+                },
+                "width": 1
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de fw-sim-08",
+                  "url": "/d/equipo?var-host=fw-sim-08&var-hostid=10665"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ],
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "bg_router-sim-02",
+                  "path": "straight",
+                  "color": {
+                    "fixed": "#3c5168"
+                  },
+                  "size": {
+                    "fixed": 1.6,
+                    "min": 1,
+                    "max": 3
+                  },
+                  "lineStyle": {
+                    "fill": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "icon",
+              "name": "ic_fw-sim-08",
+              "placement": {
+                "left": 40,
+                "top": 284,
+                "width": 26,
+                "height": 26
+              },
+              "config": {
+                "path": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/unicons/shield.svg"
+                },
+                "fill": {
+                  "field": "c_0"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de fw-sim-08",
+                  "url": "/d/equipo?var-host=fw-sim-08&var-hostid=10665"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "nm_fw-sim-08",
+              "placement": {
+                "left": 74,
+                "top": 282,
+                "width": 126,
+                "height": 24
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Firewall"
+                },
+                "size": 14,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#e6edf3"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de fw-sim-08",
+                  "url": "/d/equipo?var-host=fw-sim-08&var-hostid=10665"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "st_fw-sim-08",
+              "placement": {
+                "left": 74,
+                "top": 304,
+                "width": 126,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "s_0"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#9fb3c8"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de fw-sim-08",
+                  "url": "/d/equipo?var-host=fw-sim-08&var-hostid=10665"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "tr_fw-sim-08",
+              "placement": {
+                "left": 40,
+                "top": 322,
+                "width": 160,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "t_0"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#7cc4ff"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de fw-sim-08",
+                  "url": "/d/equipo?var-host=fw-sim-08&var-hostid=10665"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "bg_router-sim-02",
+              "placement": {
+                "left": 270,
+                "top": 272,
+                "width": 180,
+                "height": 72
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#16202c"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#2b3a4b"
+                },
+                "width": 1
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de router-sim-02",
+                  "url": "/d/equipo?var-host=router-sim-02&var-hostid=10652"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ],
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "bg_core-sim-05",
+                  "path": "straight",
+                  "color": {
+                    "fixed": "#3c5168"
+                  },
+                  "size": {
+                    "fixed": 1.6,
+                    "min": 1,
+                    "max": 3
+                  },
+                  "lineStyle": {
+                    "fill": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "icon",
+              "name": "ic_router-sim-02",
+              "placement": {
+                "left": 280,
+                "top": 284,
+                "width": 26,
+                "height": 26
+              },
+              "config": {
+                "path": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/unicons/exchange.svg"
+                },
+                "fill": {
+                  "field": "c_1"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de router-sim-02",
+                  "url": "/d/equipo?var-host=router-sim-02&var-hostid=10652"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "nm_router-sim-02",
+              "placement": {
+                "left": 314,
+                "top": 282,
+                "width": 126,
+                "height": 24
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Router"
+                },
+                "size": 14,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#e6edf3"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de router-sim-02",
+                  "url": "/d/equipo?var-host=router-sim-02&var-hostid=10652"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "st_router-sim-02",
+              "placement": {
+                "left": 314,
+                "top": 304,
+                "width": 126,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "s_1"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#9fb3c8"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de router-sim-02",
+                  "url": "/d/equipo?var-host=router-sim-02&var-hostid=10652"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "tr_router-sim-02",
+              "placement": {
+                "left": 280,
+                "top": 322,
+                "width": 160,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "t_1"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#7cc4ff"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de router-sim-02",
+                  "url": "/d/equipo?var-host=router-sim-02&var-hostid=10652"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "bg_core-sim-05",
+              "placement": {
+                "left": 510,
+                "top": 272,
+                "width": 180,
+                "height": 72
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#16202c"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#2b3a4b"
+                },
+                "width": 1
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de core-sim-05",
+                  "url": "/d/equipo?var-host=core-sim-05&var-hostid=10660"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ],
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "bg_sw-sim-09",
+                  "path": "straight",
+                  "color": {
+                    "fixed": "#3c5168"
+                  },
+                  "size": {
+                    "fixed": 1.6,
+                    "min": 1,
+                    "max": 3
+                  },
+                  "lineStyle": {
+                    "fill": "solid"
+                  }
+                },
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "bg_olt-sim-01",
+                  "path": "straight",
+                  "color": {
+                    "fixed": "#3c5168"
+                  },
+                  "size": {
+                    "fixed": 1.6,
+                    "min": 1,
+                    "max": 3
+                  },
+                  "lineStyle": {
+                    "fill": "solid"
+                  }
+                },
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "bg_ap-sim-04",
+                  "path": "straight",
+                  "color": {
+                    "fixed": "#3c5168"
+                  },
+                  "size": {
+                    "fixed": 1.6,
+                    "min": 1,
+                    "max": 3
+                  },
+                  "lineStyle": {
+                    "fill": "solid"
+                  }
+                },
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "bg_ap-sim-13",
+                  "path": "straight",
+                  "color": {
+                    "fixed": "#3c5168"
+                  },
+                  "size": {
+                    "fixed": 1.6,
+                    "min": 1,
+                    "max": 3
+                  },
+                  "lineStyle": {
+                    "fill": "solid"
+                  }
+                },
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "bg_server-sim-03",
+                  "path": "straight",
+                  "color": {
+                    "fixed": "#3c5168"
+                  },
+                  "size": {
+                    "fixed": 1.6,
+                    "min": 1,
+                    "max": 3
+                  },
+                  "lineStyle": {
+                    "fill": "solid"
+                  }
+                },
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "bg_srv-sim-10",
+                  "path": "straight",
+                  "color": {
+                    "fixed": "#3c5168"
+                  },
+                  "size": {
+                    "fixed": 1.6,
+                    "min": 1,
+                    "max": 3
+                  },
+                  "lineStyle": {
+                    "fill": "solid"
+                  }
+                },
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "bg_pbx-sim-11",
+                  "path": "straight",
+                  "color": {
+                    "fixed": "#3c5168"
+                  },
+                  "size": {
+                    "fixed": 1.6,
+                    "min": 1,
+                    "max": 3
+                  },
+                  "lineStyle": {
+                    "fill": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "icon",
+              "name": "ic_core-sim-05",
+              "placement": {
+                "left": 520,
+                "top": 284,
+                "width": 26,
+                "height": 26
+              },
+              "config": {
+                "path": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/unicons/sitemap.svg"
+                },
+                "fill": {
+                  "field": "c_2"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de core-sim-05",
+                  "url": "/d/equipo?var-host=core-sim-05&var-hostid=10660"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "nm_core-sim-05",
+              "placement": {
+                "left": 554,
+                "top": 282,
+                "width": 126,
+                "height": 24
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Core"
+                },
+                "size": 14,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#e6edf3"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de core-sim-05",
+                  "url": "/d/equipo?var-host=core-sim-05&var-hostid=10660"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "st_core-sim-05",
+              "placement": {
+                "left": 554,
+                "top": 304,
+                "width": 126,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "s_2"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#9fb3c8"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de core-sim-05",
+                  "url": "/d/equipo?var-host=core-sim-05&var-hostid=10660"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "tr_core-sim-05",
+              "placement": {
+                "left": 520,
+                "top": 322,
+                "width": 160,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "t_2"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#7cc4ff"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de core-sim-05",
+                  "url": "/d/equipo?var-host=core-sim-05&var-hostid=10660"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "bg_sw-sim-09",
+              "placement": {
+                "left": 750,
+                "top": 128,
+                "width": 180,
+                "height": 72
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#16202c"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#2b3a4b"
+                },
+                "width": 1
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de sw-sim-09",
+                  "url": "/d/equipo?var-host=sw-sim-09&var-hostid=10666"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "icon",
+              "name": "ic_sw-sim-09",
+              "placement": {
+                "left": 760,
+                "top": 140,
+                "width": 26,
+                "height": 26
+              },
+              "config": {
+                "path": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/unicons/exchange.svg"
+                },
+                "fill": {
+                  "field": "c_3"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de sw-sim-09",
+                  "url": "/d/equipo?var-host=sw-sim-09&var-hostid=10666"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "nm_sw-sim-09",
+              "placement": {
+                "left": 794,
+                "top": 138,
+                "width": 126,
+                "height": 24
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Switch acceso"
+                },
+                "size": 14,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#e6edf3"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de sw-sim-09",
+                  "url": "/d/equipo?var-host=sw-sim-09&var-hostid=10666"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "st_sw-sim-09",
+              "placement": {
+                "left": 794,
+                "top": 160,
+                "width": 126,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "s_3"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#9fb3c8"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de sw-sim-09",
+                  "url": "/d/equipo?var-host=sw-sim-09&var-hostid=10666"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "tr_sw-sim-09",
+              "placement": {
+                "left": 760,
+                "top": 178,
+                "width": 160,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "t_3"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#7cc4ff"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de sw-sim-09",
+                  "url": "/d/equipo?var-host=sw-sim-09&var-hostid=10666"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "bg_olt-sim-01",
+              "placement": {
+                "left": 750,
+                "top": 224,
+                "width": 180,
+                "height": 72
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#16202c"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#2b3a4b"
+                },
+                "width": 1
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de olt-sim-01",
+                  "url": "/d/equipo?var-host=olt-sim-01&var-hostid=10651"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ],
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "bg_onu-sim-06",
+                  "path": "straight",
+                  "color": {
+                    "fixed": "#3c5168"
+                  },
+                  "size": {
+                    "fixed": 1.6,
+                    "min": 1,
+                    "max": 3
+                  },
+                  "lineStyle": {
+                    "fill": "solid"
+                  }
+                },
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "bg_onu-sim-07",
+                  "path": "straight",
+                  "color": {
+                    "fixed": "#3c5168"
+                  },
+                  "size": {
+                    "fixed": 1.6,
+                    "min": 1,
+                    "max": 3
+                  },
+                  "lineStyle": {
+                    "fill": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "icon",
+              "name": "ic_olt-sim-01",
+              "placement": {
+                "left": 760,
+                "top": 236,
+                "width": 26,
+                "height": 26
+              },
+              "config": {
+                "path": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/unicons/bolt.svg"
+                },
+                "fill": {
+                  "field": "c_4"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de olt-sim-01",
+                  "url": "/d/equipo?var-host=olt-sim-01&var-hostid=10651"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "nm_olt-sim-01",
+              "placement": {
+                "left": 794,
+                "top": 234,
+                "width": 126,
+                "height": 24
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "OLT"
+                },
+                "size": 14,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#e6edf3"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de olt-sim-01",
+                  "url": "/d/equipo?var-host=olt-sim-01&var-hostid=10651"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "st_olt-sim-01",
+              "placement": {
+                "left": 794,
+                "top": 256,
+                "width": 126,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "s_4"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#9fb3c8"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de olt-sim-01",
+                  "url": "/d/equipo?var-host=olt-sim-01&var-hostid=10651"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "tr_olt-sim-01",
+              "placement": {
+                "left": 760,
+                "top": 274,
+                "width": 160,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "t_4"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#7cc4ff"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de olt-sim-01",
+                  "url": "/d/equipo?var-host=olt-sim-01&var-hostid=10651"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "bg_ap-sim-04",
+              "placement": {
+                "left": 750,
+                "top": 320,
+                "width": 180,
+                "height": 72
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#16202c"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#2b3a4b"
+                },
+                "width": 1
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de ap-sim-04",
+                  "url": "/d/equipo?var-host=ap-sim-04&var-hostid=10654"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "icon",
+              "name": "ic_ap-sim-04",
+              "placement": {
+                "left": 760,
+                "top": 332,
+                "width": 26,
+                "height": 26
+              },
+              "config": {
+                "path": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/unicons/wifi.svg"
+                },
+                "fill": {
+                  "field": "c_5"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de ap-sim-04",
+                  "url": "/d/equipo?var-host=ap-sim-04&var-hostid=10654"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "nm_ap-sim-04",
+              "placement": {
+                "left": 794,
+                "top": 330,
+                "width": 126,
+                "height": 24
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "AP planta baja"
+                },
+                "size": 14,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#e6edf3"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de ap-sim-04",
+                  "url": "/d/equipo?var-host=ap-sim-04&var-hostid=10654"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "st_ap-sim-04",
+              "placement": {
+                "left": 794,
+                "top": 352,
+                "width": 126,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "s_5"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#9fb3c8"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de ap-sim-04",
+                  "url": "/d/equipo?var-host=ap-sim-04&var-hostid=10654"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "tr_ap-sim-04",
+              "placement": {
+                "left": 760,
+                "top": 370,
+                "width": 160,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "t_5"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#7cc4ff"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de ap-sim-04",
+                  "url": "/d/equipo?var-host=ap-sim-04&var-hostid=10654"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "bg_ap-sim-13",
+              "placement": {
+                "left": 750,
+                "top": 416,
+                "width": 180,
+                "height": 72
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#16202c"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#2b3a4b"
+                },
+                "width": 1
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de ap-sim-13",
+                  "url": "/d/equipo?var-host=ap-sim-13&var-hostid=10670"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "icon",
+              "name": "ic_ap-sim-13",
+              "placement": {
+                "left": 760,
+                "top": 428,
+                "width": 26,
+                "height": 26
+              },
+              "config": {
+                "path": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/unicons/wifi.svg"
+                },
+                "fill": {
+                  "field": "c_6"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de ap-sim-13",
+                  "url": "/d/equipo?var-host=ap-sim-13&var-hostid=10670"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "nm_ap-sim-13",
+              "placement": {
+                "left": 794,
+                "top": 426,
+                "width": 126,
+                "height": 24
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "AP planta alta"
+                },
+                "size": 14,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#e6edf3"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de ap-sim-13",
+                  "url": "/d/equipo?var-host=ap-sim-13&var-hostid=10670"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "st_ap-sim-13",
+              "placement": {
+                "left": 794,
+                "top": 448,
+                "width": 126,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "s_6"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#9fb3c8"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de ap-sim-13",
+                  "url": "/d/equipo?var-host=ap-sim-13&var-hostid=10670"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "tr_ap-sim-13",
+              "placement": {
+                "left": 760,
+                "top": 466,
+                "width": 160,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "t_6"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#7cc4ff"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de ap-sim-13",
+                  "url": "/d/equipo?var-host=ap-sim-13&var-hostid=10670"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "bg_server-sim-03",
+              "placement": {
+                "left": 990,
+                "top": 80,
+                "width": 180,
+                "height": 72
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#16202c"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#2b3a4b"
+                },
+                "width": 1
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de server-sim-03",
+                  "url": "/d/equipo?var-host=server-sim-03&var-hostid=10653"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ],
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "bg_ups-sim-12",
+                  "path": "straight",
+                  "color": {
+                    "fixed": "#3c5168"
+                  },
+                  "size": {
+                    "fixed": 1.6,
+                    "min": 1,
+                    "max": 3
+                  },
+                  "lineStyle": {
+                    "fill": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "icon",
+              "name": "ic_server-sim-03",
+              "placement": {
+                "left": 1000,
+                "top": 92,
+                "width": 26,
+                "height": 26
+              },
+              "config": {
+                "path": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/unicons/server.svg"
+                },
+                "fill": {
+                  "field": "c_7"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de server-sim-03",
+                  "url": "/d/equipo?var-host=server-sim-03&var-hostid=10653"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "nm_server-sim-03",
+              "placement": {
+                "left": 1034,
+                "top": 90,
+                "width": 126,
+                "height": 24
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Servidor 1"
+                },
+                "size": 14,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#e6edf3"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de server-sim-03",
+                  "url": "/d/equipo?var-host=server-sim-03&var-hostid=10653"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "st_server-sim-03",
+              "placement": {
+                "left": 1034,
+                "top": 112,
+                "width": 126,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "s_7"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#9fb3c8"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de server-sim-03",
+                  "url": "/d/equipo?var-host=server-sim-03&var-hostid=10653"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "tr_server-sim-03",
+              "placement": {
+                "left": 1000,
+                "top": 130,
+                "width": 160,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "t_7"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#7cc4ff"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de server-sim-03",
+                  "url": "/d/equipo?var-host=server-sim-03&var-hostid=10653"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "bg_srv-sim-10",
+              "placement": {
+                "left": 990,
+                "top": 176,
+                "width": 180,
+                "height": 72
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#16202c"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#2b3a4b"
+                },
+                "width": 1
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de srv-sim-10",
+                  "url": "/d/equipo?var-host=srv-sim-10&var-hostid=10667"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "icon",
+              "name": "ic_srv-sim-10",
+              "placement": {
+                "left": 1000,
+                "top": 188,
+                "width": 26,
+                "height": 26
+              },
+              "config": {
+                "path": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/unicons/server.svg"
+                },
+                "fill": {
+                  "field": "c_8"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de srv-sim-10",
+                  "url": "/d/equipo?var-host=srv-sim-10&var-hostid=10667"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "nm_srv-sim-10",
+              "placement": {
+                "left": 1034,
+                "top": 186,
+                "width": 126,
+                "height": 24
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Servidor 2"
+                },
+                "size": 14,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#e6edf3"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de srv-sim-10",
+                  "url": "/d/equipo?var-host=srv-sim-10&var-hostid=10667"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "st_srv-sim-10",
+              "placement": {
+                "left": 1034,
+                "top": 208,
+                "width": 126,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "s_8"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#9fb3c8"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de srv-sim-10",
+                  "url": "/d/equipo?var-host=srv-sim-10&var-hostid=10667"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "tr_srv-sim-10",
+              "placement": {
+                "left": 1000,
+                "top": 226,
+                "width": 160,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "t_8"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#7cc4ff"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de srv-sim-10",
+                  "url": "/d/equipo?var-host=srv-sim-10&var-hostid=10667"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "bg_onu-sim-06",
+              "placement": {
+                "left": 990,
+                "top": 272,
+                "width": 180,
+                "height": 72
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#16202c"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#2b3a4b"
+                },
+                "width": 1
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de onu-sim-06",
+                  "url": "/d/equipo?var-host=onu-sim-06&var-hostid=10661"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "icon",
+              "name": "ic_onu-sim-06",
+              "placement": {
+                "left": 1000,
+                "top": 284,
+                "width": 26,
+                "height": 26
+              },
+              "config": {
+                "path": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/unicons/plug.svg"
+                },
+                "fill": {
+                  "field": "c_9"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de onu-sim-06",
+                  "url": "/d/equipo?var-host=onu-sim-06&var-hostid=10661"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "nm_onu-sim-06",
+              "placement": {
+                "left": 1034,
+                "top": 282,
+                "width": 126,
+                "height": 24
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "ONU 1"
+                },
+                "size": 14,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#e6edf3"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de onu-sim-06",
+                  "url": "/d/equipo?var-host=onu-sim-06&var-hostid=10661"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "st_onu-sim-06",
+              "placement": {
+                "left": 1034,
+                "top": 304,
+                "width": 126,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "s_9"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#9fb3c8"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de onu-sim-06",
+                  "url": "/d/equipo?var-host=onu-sim-06&var-hostid=10661"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "tr_onu-sim-06",
+              "placement": {
+                "left": 1000,
+                "top": 322,
+                "width": 160,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "t_9"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#7cc4ff"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de onu-sim-06",
+                  "url": "/d/equipo?var-host=onu-sim-06&var-hostid=10661"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "bg_onu-sim-07",
+              "placement": {
+                "left": 990,
+                "top": 368,
+                "width": 180,
+                "height": 72
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#16202c"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#2b3a4b"
+                },
+                "width": 1
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de onu-sim-07",
+                  "url": "/d/equipo?var-host=onu-sim-07&var-hostid=10662"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "icon",
+              "name": "ic_onu-sim-07",
+              "placement": {
+                "left": 1000,
+                "top": 380,
+                "width": 26,
+                "height": 26
+              },
+              "config": {
+                "path": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/unicons/plug.svg"
+                },
+                "fill": {
+                  "field": "c_10"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de onu-sim-07",
+                  "url": "/d/equipo?var-host=onu-sim-07&var-hostid=10662"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "nm_onu-sim-07",
+              "placement": {
+                "left": 1034,
+                "top": 378,
+                "width": 126,
+                "height": 24
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "ONU 2"
+                },
+                "size": 14,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#e6edf3"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de onu-sim-07",
+                  "url": "/d/equipo?var-host=onu-sim-07&var-hostid=10662"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "st_onu-sim-07",
+              "placement": {
+                "left": 1034,
+                "top": 400,
+                "width": 126,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "s_10"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#9fb3c8"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de onu-sim-07",
+                  "url": "/d/equipo?var-host=onu-sim-07&var-hostid=10662"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "tr_onu-sim-07",
+              "placement": {
+                "left": 1000,
+                "top": 418,
+                "width": 160,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "t_10"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#7cc4ff"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de onu-sim-07",
+                  "url": "/d/equipo?var-host=onu-sim-07&var-hostid=10662"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "bg_pbx-sim-11",
+              "placement": {
+                "left": 990,
+                "top": 464,
+                "width": 180,
+                "height": 72
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#16202c"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#2b3a4b"
+                },
+                "width": 1
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de pbx-sim-11",
+                  "url": "/d/equipo?var-host=pbx-sim-11&var-hostid=10668"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "icon",
+              "name": "ic_pbx-sim-11",
+              "placement": {
+                "left": 1000,
+                "top": 476,
+                "width": 26,
+                "height": 26
+              },
+              "config": {
+                "path": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/unicons/monitor.svg"
+                },
+                "fill": {
+                  "field": "c_11"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de pbx-sim-11",
+                  "url": "/d/equipo?var-host=pbx-sim-11&var-hostid=10668"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "nm_pbx-sim-11",
+              "placement": {
+                "left": 1034,
+                "top": 474,
+                "width": 126,
+                "height": 24
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "PBX"
+                },
+                "size": 14,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#e6edf3"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de pbx-sim-11",
+                  "url": "/d/equipo?var-host=pbx-sim-11&var-hostid=10668"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "st_pbx-sim-11",
+              "placement": {
+                "left": 1034,
+                "top": 496,
+                "width": 126,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "s_11"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#9fb3c8"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de pbx-sim-11",
+                  "url": "/d/equipo?var-host=pbx-sim-11&var-hostid=10668"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "tr_pbx-sim-11",
+              "placement": {
+                "left": 1000,
+                "top": 514,
+                "width": 160,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "t_11"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#7cc4ff"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de pbx-sim-11",
+                  "url": "/d/equipo?var-host=pbx-sim-11&var-hostid=10668"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "bg_ups-sim-12",
+              "placement": {
+                "left": 1230,
+                "top": 272,
+                "width": 180,
+                "height": 72
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": " "
+                },
+                "size": 1,
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "#16202c"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#2b3a4b"
+                },
+                "width": 1
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de ups-sim-12",
+                  "url": "/d/equipo?var-host=ups-sim-12&var-hostid=10669"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "icon",
+              "name": "ic_ups-sim-12",
+              "placement": {
+                "left": 1240,
+                "top": 284,
+                "width": 26,
+                "height": 26
+              },
+              "config": {
+                "path": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/unicons/bolt.svg"
+                },
+                "fill": {
+                  "field": "c_12"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de ups-sim-12",
+                  "url": "/d/equipo?var-host=ups-sim-12&var-hostid=10669"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "nm_ups-sim-12",
+              "placement": {
+                "left": 1274,
+                "top": 282,
+                "width": 126,
+                "height": 24
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "UPS"
+                },
+                "size": 14,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#e6edf3"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de ups-sim-12",
+                  "url": "/d/equipo?var-host=ups-sim-12&var-hostid=10669"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "st_ups-sim-12",
+              "placement": {
+                "left": 1274,
+                "top": 304,
+                "width": 126,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "s_12"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#9fb3c8"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de ups-sim-12",
+                  "url": "/d/equipo?var-host=ups-sim-12&var-hostid=10669"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "tr_ups-sim-12",
+              "placement": {
+                "left": 1240,
+                "top": 322,
+                "width": 160,
+                "height": 18
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "t_12"
+                },
+                "size": 11,
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#7cc4ff"
+                }
+              },
+              "links": [
+                {
+                  "title": "Problemas, trafico y logs de ups-sim-12",
+                  "url": "/d/equipo?var-host=ups-sim-12&var-hostid=10669"
+                },
+                {
+                  "title": "Panel de trafico completo",
+                  "url": "/d/red-capacidad"
+                }
+              ]
+            }
+          ]
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Problemas de los equipos del mapa",
+      "id": 2,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "zabbix-api"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "zabbix-api"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "root_selector": "$map(result, function($v){ {\"Problema\": $v.name, \"Gravedad\": $string($v.severity), \"Antiguedad\": ($millis() - $number($v.clock)*1000) > 86400000 ? $string($round(($millis() - $number($v.clock)*1000)/86400000)) & \" d\" : $string($round(($millis() - $number($v.clock)*1000)/3600000)) & \" h\"} })",
+          "filters": [],
+          "url": "http://zabbix-web:8080/api_jsonrpc.php",
+          "url_options": {
+            "method": "POST",
+            "data": "{\"jsonrpc\": \"2.0\", \"method\": \"problem.get\", \"params\": {\"output\": [\"eventid\", \"name\", \"severity\", \"clock\"], \"hostids\": [\"10665\", \"10652\", \"10660\", \"10666\", \"10651\", \"10654\", \"10670\", \"10653\", \"10667\", \"10661\", \"10662\", \"10668\", \"10669\"], \"recent\": false, \"limit\": 200}, \"id\": 1}",
+            "headers": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-rpc"
+              }
+            ]
+          },
+          "columns": [
+            {
+              "selector": "Problema",
+              "text": "Problema",
+              "type": "string"
+            },
+            {
+              "selector": "Gravedad",
+              "text": "Gravedad",
+              "type": "string"
+            },
+            {
+              "selector": "Antiguedad",
+              "text": "Antiguedad",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "footer": {
+          "countRows": true,
+          "fields": "",
+          "reducer": [
+            "count"
+          ],
+          "show": true
+        },
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Gravedad"
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gravedad"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Sin clasificar",
+                        "color": "text",
+                        "index": 0
+                      }
+                    }
+                  },
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "Informacion",
+                        "color": "blue",
+                        "index": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "value",
+                    "options": {
+                      "2": {
+                        "text": "Aviso",
+                        "color": "semi-dark-yellow",
+                        "index": 2
+                      }
+                    }
+                  },
+                  {
+                    "type": "value",
+                    "options": {
+                      "3": {
+                        "text": "Media",
+                        "color": "semi-dark-orange",
+                        "index": 3
+                      }
+                    }
+                  },
+                  {
+                    "type": "value",
+                    "options": {
+                      "4": {
+                        "text": "Alta",
+                        "color": "semi-dark-red",
+                        "index": 4
+                      }
+                    }
+                  },
+                  {
+                    "type": "value",
+                    "options": {
+                      "5": {
+                        "text": "Desastre",
+                        "color": "dark-red",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Antiguedad"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "tags": [
+    "nav",
+    "mapa",
+    "red"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": false
+  },
+  "timezone": "browser",
+  "title": "General",
+  "uid": "mapa-lab",
+  "version": 1,
+  "weekStart": ""
+}

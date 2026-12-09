@@ -102,3 +102,96 @@ zabbix_export:
               opdata: 'Estado: {?last(/Lab Simulado/lab.link.status)}'
               priority: HIGH
               description: 'El link simulado reporta down. Ventana de incidente definida en scenarios.yml.'
+      # Interfaces descubiertas (una por boca/enlace real). Es el mismo esquema
+      # que usa un template SNMP: el simulador manda el JSON de discovery y los
+      # prototipos crean un item por interfaz con su nombre (WAN-A, Gi1/0/3...).
+      # El inventario vive en docker/observability/trafico/lab.yml.
+      discovery_rules:
+        - uuid: 1c9e7a4b2d5f43e8a1b6c3d9e0f2a4b7
+          name: 'Interfaces de red'
+          type: TRAP
+          key: lab.if.discovery
+          description: 'Interfaces que reporta el simulador (nombre real por boca).'
+          item_prototypes:
+            - uuid: 2d0f8b5c3e6a44f9b2c7d4e0f1a3b5c8
+              name: 'Trafico entrada {#IFNAME} (Mbps)'
+              type: TRAP
+              key: 'lab.net.if.in[{#IFNAME}]'
+              value_type: FLOAT
+              units: Mbps
+              history: 7d
+              trends: 30d
+            - uuid: ff54ea06bc2241f6ada0598a2804cb3d
+              name: 'Trafico salida {#IFNAME} (Mbps)'
+              type: TRAP
+              key: 'lab.net.if.out[{#IFNAME}]'
+              value_type: FLOAT
+              units: Mbps
+              history: 7d
+              trends: 30d
+            - uuid: a42e6bca55744cfea10a8554a62a78e7
+              name: 'Utilizacion {#IFNAME} (%)'
+              type: TRAP
+              key: 'lab.net.if.util[{#IFNAME}]'
+              value_type: FLOAT
+              units: '%'
+              history: 7d
+              trends: 30d
+              description: 'Porcentaje de la capacidad anunciada que usa la entrada del enlace.'
+              trigger_prototypes:
+                - uuid: 53d3e62b6db64c28b55321eee88bad68
+                  expression: 'avg(/Lab Simulado/lab.net.if.util[{#IFNAME}],5m)>80'
+                  name: 'Utilizacion alta en {#IFNAME} (>80%)'
+                  event_name: 'Enlace cargado: {#IFNAME} al {ITEM.LASTVALUE1}% en {HOST.NAME}'
+                  opdata: 'UTIL: {?avg(/Lab Simulado/lab.net.if.util[{#IFNAME}],5m)}%'
+                  priority: WARNING
+                  description: 'El enlace supera el 80% de su capacidad durante 5 min.'
+                - uuid: 2cae287304f9477496dc1b968fc8e966
+                  expression: 'avg(/Lab Simulado/lab.net.if.util[{#IFNAME}],5m)>95'
+                  name: 'Enlace saturado en {#IFNAME} (>95%)'
+                  event_name: 'Enlace saturado: {#IFNAME} al {ITEM.LASTVALUE1}% en {HOST.NAME}'
+                  opdata: 'UTIL: {?avg(/Lab Simulado/lab.net.if.util[{#IFNAME}],5m)}%'
+                  priority: HIGH
+                  description: 'El enlace esta al limite de su capacidad durante 5 min.'
+            - uuid: 7c5e3a1b8d0f4914a7b2c9d5e6f8a0b3
+              name: 'Errores {#IFNAME} (por min)'
+              type: TRAP
+              key: 'lab.net.if.errors[{#IFNAME}]'
+              value_type: UNSIGNED
+              units: 'errors/min'
+              history: 7d
+              trends: 30d
+
+        - uuid: 990bbecc068e4293a89cb9f5b4f79fc3
+          name: 'Radios WiFi'
+          type: TRAP
+          key: lab.wifi.discovery
+          item_prototypes:
+            - uuid: 72aa86d358e94409be3533299617c9cb
+              name: 'Clientes WiFi {#BANDA}'
+              type: TRAP
+              key: 'lab.wifi.clients[{#BANDA}]'
+              value_type: UNSIGNED
+              history: 7d
+              trends: 30d
+            - uuid: 7315224f9ea646fa83569441167dc54a
+              name: 'Trafico radio {#BANDA} (Mbps)'
+              type: TRAP
+              key: 'lab.wifi.throughput[{#BANDA}]'
+              value_type: FLOAT
+              units: Mbps
+              history: 7d
+              trends: 30d
+
+        - uuid: 32ca6c04e075414da86bba903b4d71ca
+          name: 'PONs de la OLT'
+          type: TRAP
+          key: lab.pon.discovery
+          item_prototypes:
+            - uuid: c73eb52de5ca4da6a82a4e9514bec75b
+              name: 'ONUs online PON {#PON}'
+              type: TRAP
+              key: 'lab.pon.onu.online[{#PON}]'
+              value_type: UNSIGNED
+              history: 7d
+              trends: 30d
