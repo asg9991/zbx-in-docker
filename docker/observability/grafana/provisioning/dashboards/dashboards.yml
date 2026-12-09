@@ -1,6 +1,10 @@
 # Provider de dashboards: solo los curados del repo, montados :ro (ADR D4).
 # Nada se descarga de grafana.com; el JSON se revisa como cualquier codigo.
 #
+# Dos sets:
+#   /var/lib/grafana/dashboards       -> genéricos (site-agnostic) del repo
+#   /var/lib/grafana/dashboards-site  -> generados del sitio (lab o cliente)
+#
 # Carpetas por estructura de directorios:
 #   Cliente/  -> vista simple para el cliente
 #   Tecnico/  -> vista completa para tecnicos
@@ -11,7 +15,7 @@
 apiVersion: 1
 
 providers:
-  - name: zbx-in-docker
+  - name: zbx-generic
     orgId: 1
     type: file
     # false: si un dashboard se quita del repo, provisioning lo borra.
@@ -21,4 +25,14 @@ providers:
     updateIntervalSeconds: 60
     options:
       path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: true
+
+  - name: zbx-site
+    orgId: 1
+    type: file
+    disableDeletion: false
+    allowUiUpdates: false
+    updateIntervalSeconds: 60
+    options:
+      path: /var/lib/grafana/dashboards-site
       foldersFromFilesStructure: true

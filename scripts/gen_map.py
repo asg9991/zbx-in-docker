@@ -10,7 +10,8 @@ Layout: columnas por `level` (0 = izquierda), bandas por zona y tarjetas con
 icono, nombre, estado y trafico. Cada nodo enlaza a su detalle (problemas,
 trafico y logs) y al panel de trafico completo.
 
-Uso: python3 scripts/gen_map.py [topology.yml] [--resolve]
+Uso: python3 scripts/gen_map.py [topology.yml]... [--resolve] [--check]
+     [--mapas <dir>] [--salida <dir>]
 """
 
 import json
@@ -66,7 +67,7 @@ def _texto(nombre: str, pos: dict, config: dict, **extra) -> dict:
     return el
 
 
-def generar(topo_path: Path, resolve: bool) -> dict:
+def generar(topo_path: Path, resolve: bool, salida: Path, check: bool) -> dict:
     cfg = yaml.safe_load(topo_path.read_text())
     nodes = cfg["nodes"]
     edges = cfg.get("edges", [])
@@ -285,24 +286,63 @@ def generar(topo_path: Path, resolve: bool) -> dict:
         "title": cfg.get("title", "Mapa de red"), "uid": uid, "version": 1,
         "weekStart": "",
     }
-    destino = ROOT / "docker/observability/grafana/dashboards" / cfg.get(
-        "folder", "Tecnico") / f"mapa-{slug}.json"
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_text(json.dumps(dash, indent=2, ensure_ascii=False) + "\n")
+    destino = salida / cfg.get("folder", "Tecnico") / f"mapa-{slug}.json"
+    texto = json.dumps(dash, indent=2, ensure_ascii=False) + "\n"
+    cambio = False
+    if check:
+        actual = destino.read_text() if destino.exists() else ""
+        cambio = actual != texto
+    else:
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_text(texto)
     return {"uid": uid, "title": dash["title"], "destino": destino,
-            "nodos": len(nodes), "aristas": len(edges), "zonas": len(zones)}
+            "nodos": len(nodes), "aristas": len(edges), "zonas": len(zones),
+            "cambio": cambio}
 
 
 def main() -> int:
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    resolve = "--resolve" in sys.argv
-    archivos = [Path(a) for a in args] if args else sorted(
-        (ROOT / "docker/observability/maps").glob("*.yml"))
-
+    argv = sys.argv[1:]
+    resolve = "--resolve" in argv
+    check = "--check" in argv
+    mapas = ROOT / "docker/observability/maps"
+    salida = ROOT / "docker/observability/grafana/dashboards-lab"
+    pos = []
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--mapas":
+            mapas = Path(argv[i + 1])
+            i += 2
+            continue
+        if a.startswith("--mapas="):
+            mapas = Path(a.split("=", 1)[1])
+            i += 1
+            continue
+        if a == "--salida":
+            salida = Path(argv[i + 1])
+            i += 2
+            continue
+        if a.startswith("--salida="):
+            salida = Path(a.split("=", 1)[1])
+            i += 1
+            continue
+        if not a.startswith("--"):
+            pos.append(a)
+        i += 1
+    archivos = [Path(a) for a in pos] if pos else sorted(mapas.glob("*.yml"))
+    cambios = 0
     for f in archivos:
-        r = generar(f, resolve)
-        print(f"{r['destino'].relative_to(ROOT)}: {r['nodos']} nodos, "
-              f"{r['aristas']} aristas, {r['zonas']} zonas -> {r['uid']}")
+        r = generar(f, resolve, salida, check)
+        if r.get("cambio"):
+            cambios += 1
+            print(f"desactualizado: {r['destino'].relative_to(ROOT)}")
+        else:
+            print(f"{r['destino'].relative_to(ROOT)}: {r['nodos']} nodos, "
+                  f"{r['aristas']} aristas, {r['zonas']} zonas -> {r['uid']}")
+    if check and cambios:
+        print(f"{cambios} mapa(s) desactualizados: corré gen_map.py")
+        return 1
+    print(f"{'ok' if check else 'listo'}: {len(archivos)} mapa(s)")
     return 0
 
 

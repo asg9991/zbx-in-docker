@@ -237,7 +237,11 @@ services:
 
     volumes:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      # Genéricos (site-agnostic) del repo.
       - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      # Generados del sitio. En el lab es dashboards-lab/; un cliente lo
+      # reemplaza con un override en client/ (docs/alta-observabilidad-sitio.md).
+      - ./observability/grafana/dashboards-lab:/var/lib/grafana/dashboards-site:ro
       - ${DATA_DIR:-/opt/monitoring/data}/grafana:/var/lib/grafana
 
     # backend para Loki y zabbix-web; frontend para que nginx la alcance.

@@ -1,7 +1,7 @@
 """Invariantes estáticos de la capa de observabilidad.
 
 No necesita el stack levantado (salvo el bloque de compose, que usa `docker
-compose config`). Lo corre `scripts/check_all.sh`.
+compose config`). Lo corre `scripts/check_all.sh` (lab) y `check_site.sh`.
 
     python3 -m unittest tests.test_observabilidad -v
 """
@@ -15,11 +15,27 @@ import tempfile
 import sys
 import unittest
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-CLIENTE = ROOT / "docker/observability/grafana/dashboards/Cliente"
-PROHIBIDO = [re.compile(p) for p in (r"\$grupo", r"Lab/Simulados", r"172\.28\.")]
+import yaml
 
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+GENERICOS = ROOT / "docker/observability/grafana/dashboards"
+GENERADOS = ROOT / "docker/observability/grafana/dashboards-lab"
+CLIENTE = GENERICOS / "Cliente"
+PROHIBIDO = [re.compile(p) for p in (r"\$grupo", r"Lab/Simulados", r"172\.28\.")]
 SERVICIOS = ("rsyslog", "rsyslog-retention", "loki", "alloy", "grafana")
+
+# Set genérico (site-agnostic) y set del lab (generado). Un cliente reemplaza
+# el segundo con client/docker/observability/grafana/dashboards.
+UID_GENERICOS = {
+    "capacidades", "tecnico-observabilidad", "problemas", "salud-monitoreo",
+    "equipo",
+}
+UID_GENERADOS = {
+    "estado-servicio", "red-capacidad",
+    "trafico-acceso", "trafico-nucleo", "trafico-pon", "trafico-proveedores",
+    "trafico-servicios", "trafico-vlan", "trafico-wifi",
+    "mapa-geo", "mapa-lab", "mapa-servidores",
+}
 
 
 def a_bytes(valor):
@@ -39,6 +55,25 @@ def targets(paneles):
         yield from targets(p.get("panels", []))
 
 
+def compose_services():
+    # Proyecto temporal: compose exige un .env (los servicios lo declaran con
+    # env_file) y el repo no versiona secretos. Con valores dummy el test corre
+    # en cualquier clone, sin el .env del sitio.
+    if not shutil.which("docker"):
+        raise unittest.SkipTest("docker no disponible")
+    with tempfile.TemporaryDirectory() as tmp:
+        pathlib.Path(tmp, ".env").write_text(
+            "GF_ADMIN_PASSWORD=dummy\nTZ=UTC\nPOSTGRES_DB=zabbix\n"
+            "POSTGRES_USER=zabbix\nPOSTGRES_PASSWORD=dummy\n")
+        out = subprocess.check_output(
+            ["docker", "compose", "--project-directory", tmp,
+             "-f", str(ROOT / "docker/docker-compose.yml"),
+             "-f", str(ROOT / "docker/docker-compose.observability.yml"),
+             "--profile", "observability", "config", "--format", "json"],
+            text=True, stderr=subprocess.DEVNULL)
+    return json.loads(out)["services"]
+
+
 class DashboardsDeCliente(unittest.TestCase):
     def test_sin_valores_de_sitio(self):
         for f in sorted(CLIENTE.glob("*.json")):
@@ -55,27 +90,51 @@ class DashboardsDeCliente(unittest.TestCase):
         self.assertEqual(filtros, {"/.*/"})
 
 
-class LimitesDeMemoria(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        if not shutil.which("docker"):
-            raise unittest.SkipTest("docker no disponible")
+class SetsDeDashboards(unittest.TestCase):
+    def uids(self, base):
+        return {json.loads(f.read_text())["uid"] for f in sorted(base.rglob("*.json"))}
 
+    def test_genericos(self):
+        self.assertEqual(self.uids(GENERICOS), UID_GENERICOS)
+
+    def test_generados_en_lab(self):
+        self.assertEqual(self.uids(GENERADOS), UID_GENERADOS)
+
+
+class ProvisioningDeDashboards(unittest.TestCase):
+    def test_dos_providers(self):
+        cfg = yaml.safe_load((
+            ROOT / "docker/observability/grafana/provisioning/dashboards/dashboards.yml"
+        ).read_text())
+        paths = {p["options"]["path"] for p in cfg["providers"]}
+        self.assertEqual(
+            paths, {"/var/lib/grafana/dashboards", "/var/lib/grafana/dashboards-site"})
+
+
+class MontajesDeDashboards(unittest.TestCase):
+    def test_dos_sets(self):
+        svc = compose_services()
+        targets_ = {v.get("target") for v in svc["grafana"].get("volumes", [])
+                    if isinstance(v, dict)}
+        self.assertIn("/var/lib/grafana/dashboards", targets_)
+        self.assertIn("/var/lib/grafana/dashboards-site", targets_)
+
+
+class GeneradoresDelLab(unittest.TestCase):
+    def check(self, *args):
+        return subprocess.run([sys.executable, *args], cwd=ROOT,
+                              capture_output=True).returncode
+
+    def test_trafico(self):
+        self.assertEqual(self.check("scripts/gen_trafico.py", "--check"), 0)
+
+    def test_mapas(self):
+        self.assertEqual(self.check("scripts/gen_map.py", "--check"), 0)
+
+
+class LimitesDeMemoria(unittest.TestCase):
     def config(self):
-        # Proyecto temporal: compose exige un .env (los servicios lo declaran
-        # con env_file) y el repo no versiona secretos. Con valores dummy el
-        # test corre en cualquier clone, sin el .env del sitio.
-        with tempfile.TemporaryDirectory() as tmp:
-            pathlib.Path(tmp, ".env").write_text(
-                "GF_ADMIN_PASSWORD=dummy\nTZ=UTC\nPOSTGRES_DB=zabbix\n"
-                "POSTGRES_USER=zabbix\nPOSTGRES_PASSWORD=dummy\n")
-            out = subprocess.check_output(
-                ["docker", "compose", "--project-directory", tmp,
-                 "-f", str(ROOT / "docker/docker-compose.yml"),
-                 "-f", str(ROOT / "docker/docker-compose.observability.yml"),
-                 "--profile", "observability", "config", "--format", "json"],
-                text=True, stderr=subprocess.DEVNULL)
-        return json.loads(out)["services"]
+        return compose_services()
 
     def test_todos_tienen_mem_limit(self):
         svc = self.config()

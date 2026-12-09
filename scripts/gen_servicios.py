@@ -10,7 +10,7 @@ Los paneles de salud son fijos y viven en
 `docker/observability/grafana/panels/red-salud.json`; este script los coloca
 debajo de los semaforos.
 
-Uso: python3 scripts/gen_servicios.py [servicios.yml] [--resolve]
+Uso: python3 scripts/gen_servicios.py [servicios.yml] [--resolve] [--check] [--salida <dir>]
 """
 
 import json
@@ -28,7 +28,7 @@ import queries  # noqa: E402
 
 API_URL = os.getenv("ZBX_API_URL", "http://127.0.0.1/api_jsonrpc.php")
 CLASES = ROOT / "docker/observability/clases/clases.yaml"
-SALIDA = ROOT / "docker/observability/grafana/dashboards/Cliente/estado-servicio.json"
+DEFAULT_SALIDA = ROOT / "docker/observability/grafana/dashboards-lab/Cliente/estado-servicio.json"
 PANELES_RED = ROOT / "docker/observability/grafana/panels/red-salud.json"
 
 NAV = [
@@ -144,9 +144,26 @@ def estado_target(hostids, idx: int, reglas: dict, patrones_conocidos,
 
 
 def main() -> int:
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    resolve = "--resolve" in sys.argv
-    src = Path(args[0]) if args else \
+    argv = sys.argv[1:]
+    check = "--check" in argv
+    resolve = "--resolve" in argv
+    salida = DEFAULT_SALIDA
+    pos = []
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--salida":
+            salida = Path(argv[i + 1]) / "Cliente/estado-servicio.json"
+            i += 2
+            continue
+        if a.startswith("--salida="):
+            salida = Path(a.split("=", 1)[1]) / "Cliente/estado-servicio.json"
+            i += 1
+            continue
+        if not a.startswith("--"):
+            pos.append(a)
+        i += 1
+    src = Path(pos[0]) if pos else \
         ROOT / "docker/observability/clases/servicios-lab.yml"
     cfg = yaml.safe_load(src.read_text())
     servicios = cfg["servicios"]
@@ -242,9 +259,17 @@ def main() -> int:
         "timepicker": {"hidden": True}, "timezone": "browser",
         "title": "Estado de la Red", "uid": "estado-servicio", "version": 1, "weekStart": "",
     }
-    SALIDA.parent.mkdir(parents=True, exist_ok=True)
-    SALIDA.write_text(json.dumps(dash, indent=2, ensure_ascii=False) + "\n")
-    print(f"{SALIDA.relative_to(ROOT)}: {len(servicios)} servicios + salud de red "
+    texto = json.dumps(dash, indent=2, ensure_ascii=False) + "\n"
+    if check:
+        actual = salida.read_text() if salida.exists() else ""
+        if actual != texto:
+            print(f"desactualizado: {salida.relative_to(ROOT)} (corré gen_servicios.py)")
+            return 1
+        print(f"ok: {salida.relative_to(ROOT)} ({len(servicios)} servicios)")
+        return 0
+    salida.parent.mkdir(parents=True, exist_ok=True)
+    salida.write_text(texto)
+    print(f"{salida.relative_to(ROOT)}: {len(servicios)} servicios + salud de red "
           f"-> uid estado-servicio")
     return 0
 

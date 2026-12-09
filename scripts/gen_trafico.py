@@ -2,14 +2,15 @@
 """Genera el dashboard "Trafico de Red" desde el inventario de enlaces.
 
 Entrada: docker/observability/trafico/<slug>.yml (equipos e interfaces).
-Salida:  docker/observability/grafana/dashboards/<folder>/<uid>.json
+Salida:  el set del sitio (--salida; por defecto dashboards-lab/): un JSON por
+         dashboard generado.
 
 Un panel por enlace (in/out con umbrales sobre la capacidad contratada), una
 fila por seccion del inventario y resumenes de PON y WiFi. Ningun panel filtra
 `/.*/`: cada uno consulta un host y un item exactos, asi el dashboard no mezcla
 equipos. El mismo inventario alimenta al simulador.
 
-Uso: python3 scripts/gen_trafico.py [--check]
+Uso: python3 scripts/gen_trafico.py [--inventario <dir>] [--salida <dir>] [--check]
 """
 
 import json
@@ -20,8 +21,8 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-INVENTARIOS = ROOT / "docker/observability/trafico"
-DASH = ROOT / "docker/observability/grafana/dashboards"
+INVENTARIO_DEFAULT = ROOT / "docker/observability/trafico"
+SALIDA_DEFAULT = ROOT / "docker/observability/grafana/dashboards-lab"
 
 SECCIONES = [
     ("proveedores", "Proveedores"),
@@ -654,17 +655,40 @@ def _salidas(inv: dict) -> list:
 
 
 def main() -> int:
-    check = "--check" in sys.argv
-    archivos = sorted(INVENTARIOS.glob("*.yml"))
+    argv = sys.argv[1:]
+    check = "--check" in argv
+    inventario = INVENTARIO_DEFAULT
+    salida = SALIDA_DEFAULT
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--inventario":
+            inventario = Path(argv[i + 1])
+            i += 2
+            continue
+        if a.startswith("--inventario="):
+            inventario = Path(a.split("=", 1)[1])
+            i += 1
+            continue
+        if a == "--salida":
+            salida = Path(argv[i + 1])
+            i += 2
+            continue
+        if a.startswith("--salida="):
+            salida = Path(a.split("=", 1)[1])
+            i += 1
+            continue
+        i += 1
+    archivos = sorted(inventario.glob("*.yml"))
     if not archivos:
-        print(f"ERROR: no hay inventarios en {INVENTARIOS.relative_to(ROOT)}")
+        print(f"ERROR: no hay inventarios en {inventario}")
         return 1
     cambios = 0
     esperados = set()
     for path in archivos:
         inv = yaml.safe_load(path.read_text())
         for rel, dash in _salidas(inv):
-            destino = DASH / rel
+            destino = salida / rel
             esperados.add(destino)
             texto = json.dumps(dash, indent=2, ensure_ascii=False) + "\n"
             actual = destino.read_text() if destino.exists() else ""
@@ -679,7 +703,7 @@ def main() -> int:
                 print(f"sin cambios: {destino.relative_to(ROOT)}")
     # Un detalle que dejo de corresponder (seccion vacia o inventario cambiado)
     # se borra: el dashboard es un artefacto generado, no una fuente.
-    for path in sorted(DASH.rglob("trafico-*.json")):
+    for path in sorted(salida.rglob("trafico-*.json")):
         if path not in esperados:
             cambios += 1
             if not check:
