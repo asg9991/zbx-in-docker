@@ -30,7 +30,8 @@ Etiquetas visibles (si el host de Zabbix no se entiende):
 
 ### Contrato del agente
 
-1. Crear `docker/observability/maps/<slug>.yml` con:
+1. Crear `client/docker/observability/maps/<slug>.yml` en el repo del cliente
+   (el genérico no lleva mapas de sitio) con:
    - `slug`, `title`, `folder: Tecnico`
    - `layout` (ver defaults abajo)
    - `nodes`: `name` (host en Zabbix), `label`, `level`, `icon`
@@ -157,10 +158,12 @@ se actualiza sin tocar el resto.
 
 ```bash
 # todos los mapas del directorio, resolviendo hostid por nombre
-python3 scripts/gen_map.py --resolve
+python3 scripts/gen_map.py --resolve --mapas client/docker/observability/maps \
+  --salida client/docker/observability/grafana/dashboards
 
 # uno solo
-python3 scripts/gen_map.py --resolve docker/observability/maps/cliente-norte.yml
+python3 scripts/gen_map.py --resolve client/docker/observability/maps/cliente-norte.yml \
+  --salida client/docker/observability/grafana/dashboards
 ```
 
 Requiere `ZBX_API_TOKEN` (en `docker/.env` o en el entorno) y `ZBX_API_URL`

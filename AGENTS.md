@@ -25,7 +25,9 @@ bash scripts/check_all.sh
 
 En el genérico verifica además que **no haya datos de cliente** en el historial
 (`scripts/auditar_pii_repo.py`). En un checkout de cliente verifica que **solo
-difiera `client/`** del genérico (`scripts/revisar_drift.sh`).
+difiera `client/`** del genérico (`scripts/revisar_drift.sh`); en ese caso
+`check_all.sh` delega en `scripts/check_site.sh` (deriva + set del sitio +
+generadores del sitio).
 
 ## Antes de pushear
 

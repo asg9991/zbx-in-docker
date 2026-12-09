@@ -18,6 +18,9 @@ docker compose -f docker-compose.yml -f docker-compose.lab.yml \
   -f docker-compose.observability.yml --profile observability up -d
 ```
 
+En un sitio **no** se usa `docker-compose.lab.yml`; se agregan los overrides de
+`client/` (TLS y set de dashboards). Ver `docs/alta-observabilidad-sitio.md`.
+
 ## Requisitos previos (una vez por sitio)
 
 Variables nuevas en `.env` (ver `.env.example`): `SITE`, `LOKI_RETENTION`,
@@ -169,7 +172,8 @@ sitio, no un requisito.
 - Drill de restauración de Grafana probado (el respaldo ya es consistente:
   `sudo scripts/backup_observability.sh`).
 - En un cliente: usuario Zabbix de solo lectura propio, service account de
-  Grafana (`GF_READ_TOKEN`) y `GRAFANA_ROOT_URL` con el nombre real del sitio.
+  Grafana (`GF_READ_TOKEN`), `GRAFANA_ROOT_URL` con el nombre real del sitio y
+  el set del sitio en `client/docker/observability/` (`check_site.sh`).
 
 ## Navegación
 
@@ -184,8 +188,10 @@ python3 scripts/nav_links.py --check  # verifica
 
 ## Inventario de red (tráfico por boca)
 
-`docker/observability/trafico/<slug>.yml` es la fuente única de los enlaces:
-nombre de la boca, capacidad, rol, tráfico base y ventana de saturación.
+`docker/observability/trafico/<slug>.yml` (lab) o
+`client/docker/observability/trafico/<sitio>.yml` (sitio) es la fuente única de
+los enlaces: nombre de la boca, capacidad, rol, tráfico base y ventana de
+saturación.
 
 - `scripts/gen_trafico.py` genera el dashboard (un panel por enlace). `--check`
   está en `check_all.sh`.
@@ -199,17 +205,28 @@ nombre de la boca, capacidad, rol, tráfico base y ventana de saturación.
 - En un cliente real el inventario se completa con lo que existe; el simulador
   no se usa.
 
-## Set de dashboards por cliente
+## Set de dashboards por sitio
 
-Los dashboards son **archivos**: el repo del cliente incluye solo los que
-aplican y ese es su set. No hay dashboards "ocultos por permisos".
+Dos sets, unidos por el provisioning de Grafana:
+
+- **Genérico** (`docker/observability/grafana/dashboards/`): dashboards
+  site-agnostic que llegan por merge. Carpetas `Cliente/` y `Tecnico/`.
+- **Del sitio** (lab: `docker/observability/grafana/dashboards-lab/`; cliente:
+  `client/docker/observability/grafana/dashboards/`): los generados
+  (`estado-servicio`, `red-capacidad`, `trafico-*`, `mapa-*`, `mapa-geo`).
+
+El compose monta el genérico en `/var/lib/grafana/dashboards` y el del sitio en
+`/var/lib/grafana/dashboards-site`; `provisioning/dashboards/dashboards.yml`
+declara un provider por set. El lab usa `dashboards-lab/`; un cliente lo
+reemplaza con un override en `client/` (ver `docs/alta-observabilidad-sitio.md`).
 
 - La **carpeta** define dónde se provisiona; la **etiqueta** define el menú:
   `nav` + `cliente`, `tecnico` o `mapa`.
-- Un cliente sin mapas: no incluye `maps/*.yml` ni los `mapa-*.json`.
-- Un cliente sin servicios de negocio definidos: no incluye `servicios.yml`
-  (su *Estado de la Red* muestra solo la salud de la red).
+- Un cliente sin mapas: no genera los `mapa-*.json` en su set.
+- Un cliente sin servicios de negocio definidos: no usa `servicios.yml` (su
+  *Estado de la Red* muestra solo la salud de la red).
 - Los generadores son por sitio (`gen_map.py`, `gen_trafico.py`,
-  `gen_servicios.py`); el resto de los dashboards es genérico.
+  `gen_servicios.py`) y aceptan `--salida`/`--inventario`/`--mapas`.
 
-Verificación: `bash scripts/check_all.sh` recorre los dashboards presentes.
+Verificación: `bash scripts/check_all.sh` (lab/público) o
+`bash scripts/check_site.sh` (cliente; `check_all` delega si existe `client/`).

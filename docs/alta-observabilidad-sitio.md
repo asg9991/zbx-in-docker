@@ -47,14 +47,22 @@ número, no con el modelo del servidor.
 
 ## 2. Traer el código
 
+El merge se hace en un clon temporal de la laptop (o en el server y se
+transfiere por bundle), **no** directo en el server: la deploy key de `origin`
+es read-only. Después el server se alinea:
+
 ```bash
-cd /opt/monitoring/zbx-in-docker
-git remote -v                    # origin = repo del cliente, upstream = genérico
+# en el clon temporal de la laptop
 git fetch upstream && git merge upstream/main
+git push origin main
+# en el server del sitio
+cd /opt/monitoring/zbx-in-docker
+git fetch origin && git merge --ff-only origin/main
 ```
 
-Los dashboards, consultas y mapas llegan por merge. No se copian a mano: un
-archivo copiado se desactualiza y nadie se entera.
+Detalle en `ops/docs/repos-clientes.md`. Los dashboards, consultas y mapas
+genéricos llegan por merge; los del sitio los genera `scripts/` en `client/`.
+No se copian a mano: un archivo copiado se desactualiza y nadie se entera.
 
 ## 3. Configurar `.env` del sitio
 
@@ -134,43 +142,52 @@ tail -f "$DATA_DIR"/rsyslog/*.log | head    # llegan líneas de ese equipo
 
 ## 7. Cargar el contexto del sitio
 
-En el repo del cliente:
+En el repo del cliente, bajo `client/` (el genérico queda intacto):
 
 1. `client/servicios.yml` — qué es crítico y cómo se llama para el cliente
    (esquema en `docs/clases-de-incidente.md`).
-2. `docker/observability/trafico/<sitio>.yml` — inventario de enlaces y bocas.
-3. `docker/observability/maps/<sitio>.yml` — topología de los mapas.
+2. `client/docker/observability/trafico/<sitio>.yml` — inventario de enlaces y bocas.
+3. `client/docker/observability/maps/<sitio>.yml` — topología de los mapas.
+4. `client/docker/observability/grafana/dashboards/` — salida de los generadores.
+5. `client/docker/docker-compose.obs-<sitio>.yml` — monta ese set en Grafana
+   (`grafana.volumes: !override` con el directorio del sitio en
+   `/var/lib/grafana/dashboards-site`).
 
 Después, regenerar y verificar:
 
 ```bash
-python3 scripts/gen_servicios.py client/servicios.yml --resolve
-python3 scripts/gen_trafico.py
-python3 scripts/gen_map.py --resolve
-bash scripts/check_all.sh
+S=client/docker/observability
+python3 scripts/gen_servicios.py client/servicios.yml --resolve --salida "$S/grafana/dashboards"
+python3 scripts/gen_trafico.py --inventario "$S/trafico" --salida "$S/grafana/dashboards"
+python3 scripts/gen_map.py --resolve --mapas "$S/maps" --salida "$S/grafana/dashboards"
+bash scripts/check_site.sh       # o check_all.sh, que delega si existe client/
 ```
 
+Los generadores escriben en el set del sitio, **no** en `docker/observability/…`.
 `gen_servicios.py` **exige** la ruta del YAML y `--resolve`: sin argumentos usa
 el fixture del laboratorio y falla por falta de `hostids`. `gen_trafico.py`
-toma todos los inventarios de `docker/observability/trafico/*.yml` y genera un
-dashboard por sitio: los nombres de host de ese dashboard son del sitio **a
-propósito** (es un artefacto generado, no un valor escrito a mano).
+toma todos los inventarios del directorio y genera un dashboard por sitio: los
+nombres de host de ese dashboard son del sitio **a propósito** (es un artefacto
+generado, no un valor escrito a mano).
 
 ## 8. Levantar el stack
 
 ```bash
 cd docker
 docker compose -f docker-compose.yml -f docker-compose.observability.yml \
+  -f ../client/docker/docker-compose.cf-flexible.yml \
+  -f ../client/docker/docker-compose.obs-<sitio>.yml \
   --profile observability up -d
 ```
 
-En un sitio **no** se usa `docker-compose.lab.yml` (ese es del laboratorio).
+En un sitio **no** se usa `docker-compose.lab.yml` (ese es del laboratorio). Los
+overrides de `client/` son los del sitio (TLS y set de dashboards).
 
 ## 9. Verificar (no opcional)
 
 | Qué | Cómo |
 | --- | --- |
-| Coherencia general | `bash scripts/check_all.sh` → `TODO OK` |
+| Coherencia general | `bash scripts/check_site.sh` → `TODO OK` (o `check_all.sh`, que delega) |
 | Dashboards con datos | abrir `Estado de la Red` (semáforos + salud) y `Tráfico de Red` |
 | Logs llegando | `python3 scripts/preguntar.py "buscar <texto conocido>"` |
 | Digest | `python3 scripts/digest.py` |
