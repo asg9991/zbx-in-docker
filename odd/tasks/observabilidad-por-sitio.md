@@ -1,4 +1,4 @@
-# Observabilidad por sitio — parametrización (T1–T2)
+# Observabilidad por sitio — parametrización (T1–T3)
 
 **Objetivo:** extender el contrato de capas a la capa de observabilidad: el
 genérico trae los dashboards *site-agnostic*, los generadores y el compose;
@@ -48,6 +48,10 @@ no se ensucia.
   `sin monitoreo` y queda fuera de la tabla de problemas. `trafico: false`
   (topológico) omite la línea de tráfico cuando la convención del simulador no
   aplica.
+- **S9 — URL de la API del sitio.** `gen_servicios.py` y `gen_map.py` toman
+  `ZBX_API_URL` del entorno y, si no está, de `docker/.env`; el default sigue
+  siendo `http://127.0.0.1/api_jsonrpc.php`. Así el generador funciona cuando el
+  nginx del sitio no escucha en loopback (bind a la IP pública por Cloudflare).
 
 ## Tasks
 
@@ -77,6 +81,12 @@ no se ensucia.
   *Check:* `check_all` TODO OK.
 - [ ] **T2.5 — Entrega.** Commit/push de `develop`; release a `main` pendiente de
   OK explícito. *Check:* push; `check_all` en el commit publicado.
+- [x] **T3.1 — URL de la API.** `api_url()`/`_api_url()` en `gen_servicios.py`
+  y `gen_map.py`: entorno, `docker/.env`, default loopback. *Check:* tests.
+- [x] **T3.2 — Documentación.** Runbook de alta (`.env`) y este registro.
+  *Check:* `check_all` TODO OK.
+- [ ] **T3.3 — Entrega.** Commit/push de `develop`; release a `main` con OK
+  explícito; merge en el repo del cliente. *Check:* push; `check_all`.
 
 ## Log
 
@@ -108,3 +118,9 @@ no se ensucia.
   nodos `hostless`; el set del lab quedó byte-idéntico (los `--check` siguen
   verdes). `check_all` TODO OK con 14 tests. Commit/push de `develop`; release
   a `main` pendiente de OK.
+- **L6 (2026-12-10):** el `check_site` de un sitio con nginx bindeado a la IP
+  pública (Cloudflare) falló al resolver hosts: los generadores solo leían
+  `ZBX_API_URL` del entorno y el default `127.0.0.1` no escucha. T3: `api_url()`
+  y `_api_url()` leen el entorno y, si falta, `docker/.env`; el default no
+  cambia. `check_all` TODO OK con 16 tests. Commit/push de `develop`; release
+  a `main` pendiente de OK explícito.

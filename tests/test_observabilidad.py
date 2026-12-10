@@ -7,6 +7,7 @@ compose config`). Lo corre `scripts/check_all.sh` (lab) y `check_site.sh`.
 """
 
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -14,6 +15,7 @@ import subprocess
 import tempfile
 import sys
 import unittest
+from unittest import mock
 
 import yaml
 
@@ -191,6 +193,41 @@ class GeneradoresDeSitio(unittest.TestCase):
                 d["panels"][1]["targets"][0]["url_options"]["data"]
             )["params"]["hostids"]
             self.assertEqual(hostids, ["1"])
+
+
+class ApiUrlDelSitio(unittest.TestCase):
+    """La URL de la API sale del entorno o del docker/.env del sitio."""
+
+    def modulos(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        try:
+            import gen_servicios
+            import gen_map
+        finally:
+            sys.path.pop(0)
+        return gen_servicios, gen_map
+
+    def test_entorno_gana_al_env(self):
+        gs, gm = self.modulos()
+        with mock.patch.dict(os.environ, {"ZBX_API_URL": "http://api.test/"},
+                             clear=False):
+            self.assertEqual(gs.api_url(), "http://api.test/")
+            self.assertEqual(gm._api_url(), "http://api.test/")
+
+    def test_lee_docker_env_del_sitio(self):
+        gs, gm = self.modulos()
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp, "docker")
+            d.mkdir()
+            (d / ".env").write_text("ZBX_API_URL=http://file.test/\n")
+            viejos = (gs.ROOT, gm.ROOT)
+            gs.ROOT = gm.ROOT = pathlib.Path(tmp)
+            try:
+                with mock.patch.dict(os.environ, {}, clear=True):
+                    self.assertEqual(gs.api_url(), "http://file.test/")
+                    self.assertEqual(gm._api_url(), "http://file.test/")
+            finally:
+                gs.ROOT, gm.ROOT = viejos
 
 
 class LimitesDeMemoria(unittest.TestCase):
