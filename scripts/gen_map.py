@@ -28,7 +28,17 @@ sys.path.insert(0, str(ROOT / "scripts/observability"))
 import queries  # noqa: E402
 
 
-API_URL = os.getenv("ZBX_API_URL", "http://127.0.0.1/api_jsonrpc.php")
+def _api_url() -> str:
+    """URL de la API: entorno, docker/.env del sitio, o loopback del lab."""
+    url = os.getenv("ZBX_API_URL", "")
+    if url:
+        return url
+    env = ROOT / "docker/.env"
+    if env.exists():
+        for line in env.read_text().splitlines():
+            if line.startswith("ZBX_API_URL="):
+                return line.split("=", 1)[1].strip()
+    return "http://127.0.0.1/api_jsonrpc.php"
 
 
 def _token() -> str:
@@ -51,7 +61,7 @@ def resolver_hostids(nombres) -> dict:
     body = {"jsonrpc": "2.0", "method": "host.get",
             "params": {"output": ["hostid", "host"],
                        "filter": {"host": list(nombres)}}, "id": 1}
-    req = urllib.request.Request(API_URL, data=json.dumps(body).encode(),
+    req = urllib.request.Request(_api_url(), data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json-rpc",
                  "Authorization": f"Bearer {tok}"})
     with urllib.request.urlopen(req, timeout=20) as resp:

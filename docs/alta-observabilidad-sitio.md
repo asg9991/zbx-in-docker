@@ -79,6 +79,7 @@ Mínimo a revisar en `docker/.env` (plantilla en `.env.example`):
 | `GF_ADMIN_USER` / `GF_ADMIN_PASSWORD` | administración de Grafana |
 | `GF_ZABBIX_USER` / `GF_ZABBIX_PASSWORD` | usuario Zabbix de **solo lectura** |
 | `ZBX_API_TOKEN` | token para el datasource Infinity (tablas en español) |
+| `ZBX_API_URL` | URL de la API (default `http://127.0.0.1/api_jsonrpc.php`). Si el nginx del sitio está bindeado a la IP pública, poné la URL pública o la del contenedor |
 | `TZ` | zona horaria que usan rsyslog y Grafana |
 
 Ninguna de esas claves se versiona.

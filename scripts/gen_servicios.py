@@ -26,7 +26,6 @@ sys.path.insert(0, str(ROOT / "scripts/observability"))
 import clases as cat  # noqa: E402
 import queries  # noqa: E402
 
-API_URL = os.getenv("ZBX_API_URL", "http://127.0.0.1/api_jsonrpc.php")
 CLASES = ROOT / "docker/observability/clases/clases.yaml"
 DEFAULT_SALIDA = ROOT / "docker/observability/grafana/dashboards-lab/Cliente/estado-servicio.json"
 PANELES_RED = ROOT / "docker/observability/grafana/panels/red-salud.json"
@@ -56,11 +55,24 @@ def token() -> str:
     return ""
 
 
+def api_url() -> str:
+    """URL de la API: entorno, docker/.env del sitio, o loopback del lab."""
+    url = os.getenv("ZBX_API_URL", "")
+    if url:
+        return url
+    env = ROOT / "docker/.env"
+    if env.exists():
+        for line in env.read_text().splitlines():
+            if line.startswith("ZBX_API_URL="):
+                return line.split("=", 1)[1].strip()
+    return "http://127.0.0.1/api_jsonrpc.php"
+
+
 def resolver(nombres):
     body = {"jsonrpc": "2.0", "method": "host.get",
             "params": {"output": ["hostid", "host"],
                        "filter": {"host": list(nombres)}}, "id": 1}
-    req = urllib.request.Request(API_URL, data=json.dumps(body).encode(),
+    req = urllib.request.Request(api_url(), data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json-rpc",
                  "Authorization": f"Bearer {token()}"})
     with urllib.request.urlopen(req, timeout=20) as r:
