@@ -67,6 +67,25 @@ def esc(texto: str) -> str:
     return re.sub(r"([.*+?^${}()|[\]\\/])", r"\\\1", texto)
 
 
+def _rel(path: Path) -> str:
+    """Ruta legible aunque `--salida` apunte fuera del repo."""
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
+def _item(itf: dict, clave: str, default: str) -> str:
+    """Nombre exacto del item en Zabbix, o el default del simulador."""
+    return itf.get(clave) or default
+
+
+def _cap(itf: dict, unidad: str) -> float:
+    """Capacidad en la unidad del panel (Mbps por defecto; bps si se pide)."""
+    cap = float(itf.get("capacity") or 0)
+    return cap * 1_000_000 if unidad == "bps" else cap
+
+
 def target(host: str, item_regex: str, grupo: str, refid: str = "A",
            alias: str | None = None) -> dict:
     """Target del datasource Zabbix con host e item exactos.
@@ -119,32 +138,35 @@ def umbrales(capacity: float) -> dict:
 
 
 def panel_enlace(dev: dict, itf: dict, grupo: str, pid: int,
-                 grid: dict) -> dict:
+                 grid: dict, unidad: str = "Mbps",
+                 simulated: bool = True) -> dict:
     nombre = f'{dev["label"]} - {itf["ifname"]}'
-    capacidad = float(itf.get("capacity") or 0)
+    capacidad = _cap(itf, unidad)
     detalle = []
     if itf.get("provider"):
         detalle.append(f'proveedor {itf["provider"]}')
-    if capacidad:
-        detalle.append(f'capacidad {capacidad:g} Mbps')
+    if itf.get("capacity"):
+        detalle.append(f'capacidad {itf["capacity"]:g} Mbps')
     if itf.get("role"):
         detalle.append(f'rol {itf["role"]}')
+    item_in = _item(itf, "item_in", f"Trafico entrada {itf['ifname']} (Mbps)")
+    item_out = _item(itf, "item_out", f"Trafico salida {itf['ifname']} (Mbps)")
+    descripcion = ("Enlace simulado. " if simulated else "Enlace. ") \
+        + " · ".join(detalle).capitalize() + "."
     return {
         "id": pid,
         "type": "timeseries",
         "title": nombre,
-        "description": "Enlace simulado. " + " · ".join(detalle).capitalize() + ".",
+        "description": descripcion,
         "datasource": DS_ZBX,
         "gridPos": grid,
         "targets": [
-            target(dev["host"], f"/^Trafico entrada {esc(itf['ifname'])} \\(Mbps\\)$/",
-                   grupo, "A"),
-            target(dev["host"], f"/^Trafico salida {esc(itf['ifname'])} \\(Mbps\\)$/",
-                   grupo, "B"),
+            target(dev["host"], f"/^{esc(item_in)}$/", grupo, "A"),
+            target(dev["host"], f"/^{esc(item_out)}$/", grupo, "B"),
         ],
         "fieldConfig": {
             "defaults": {
-                "unit": "Mbps",
+                "unit": unidad,
                 "color": {"mode": "palette-classic"},
                 "custom": {
                     "axisCenteredZero": False, "axisColorMode": "text",
@@ -391,10 +413,9 @@ def _targets_mbps(inv, seccion, grupo, solo_kind=None, alias_ifname=False):
     targets, nombres, kinds = [], [], []
     for n, (d, i) in enumerate(enlaces):
         nombre = i["ifname"] if alias_ifname else _nombre(d, i)
+        item_in = _item(i, "item_in", f"Trafico entrada {i['ifname']} (Mbps)")
         targets.append(target(
-            d["host"],
-            f"/^Trafico entrada {esc(i['ifname'])} \\(Mbps\\)$/",
-            grupo, f"U{n}", alias=nombre))
+            d["host"], f"/^{esc(item_in)}$/", grupo, f"U{n}", alias=nombre))
         nombres.append(nombre)
         kinds.append(d.get("kind"))
     return targets, nombres, kinds
@@ -405,10 +426,9 @@ def _targets_util(inv, seccion, grupo):
     targets, nombres, kinds = [], [], []
     for n, (d, i) in enumerate(_enlaces(inv, seccion)):
         nombre = _nombre(d, i)
+        item_util = _item(i, "item_util", f"Utilizacion {i['ifname']} (%)")
         targets.append(target(
-            d["host"],
-            f"/^Utilizacion {esc(i['ifname'])} \\(%\\)$/",
-            grupo, f"U{n}", alias=nombre))
+            d["host"], f"/^{esc(item_util)}$/", grupo, f"U{n}", alias=nombre))
         nombres.append(nombre)
         kinds.append(d.get("kind"))
     return targets, nombres, kinds
@@ -422,6 +442,7 @@ def _card(inv, seccion, titulo, grupo, pid, grid):
     """
     detalle = {"title": f"Ver detalle de {titulo.lower()}",
                "url": f"/d/trafico-{seccion}"}
+    unidad = inv.get("unit", "Mbps")
     if seccion == "proveedores":
         t, n, k = _targets_util(inv, seccion, grupo)
         if not t:
@@ -435,26 +456,26 @@ def _card(inv, seccion, titulo, grupo, pid, grid):
         if not t:
             return None
         return panel_stat_grid(
-            f"{titulo} (Mbps)",
+            f"{titulo} ({unidad})",
             "Trafico de entrada de cada enlace de nodos y borde.",
-            t, n, k, pid, grid, links=[detalle])
+            t, n, k, pid, grid, unidad=unidad, links=[detalle])
     if seccion == "vlan":
         t, n, k = _targets_mbps(inv, seccion, grupo)
         if not t:
             return None
         return panel_timeseries(
-            f"{titulo} (Mbps)",
+            f"{titulo} ({unidad})",
             "Trafico de entrada por VLAN y nodo en el rango de tiempo seleccionado.",
-            t, n, k, pid, grid, links=[detalle])
+            t, n, k, pid, grid, unidad=unidad, links=[detalle])
     if seccion == "acceso":
         t, n, k = _targets_mbps(inv, seccion, grupo, solo_kind="switch",
                                 alias_ifname=True)
         if not t:
             return None
         return panel_barras(
-            "Switch Acceso (Mbps)",
+            f"Switch Acceso ({unidad})",
             "Trafico de entrada de cada puerto del switch de acceso.",
-            t, "Mbps", pid, grid, links=[detalle],
+            t, unidad, pid, grid, links=[detalle],
             overrides=_colores(n, k), name_placement="left",
             color_mode="palette-classic")
     if seccion == "servicios":
@@ -462,9 +483,9 @@ def _card(inv, seccion, titulo, grupo, pid, grid):
         if not t:
             return None
         return panel_timeseries(
-            f"{titulo} (Mbps)",
+            f"{titulo} ({unidad})",
             "Trafico de entrada de servidores y voz en el rango de tiempo seleccionado.",
-            t, n, k, pid, grid, links=[detalle])
+            t, n, k, pid, grid, unidad=unidad, links=[detalle])
     if seccion == "pon":
         pons = _pons(inv)
         if not pons:
@@ -571,6 +592,8 @@ def generar_hub(inv: dict) -> dict:
 def generar_detalle(inv: dict, seccion: str, titulo: str):
     """Dashboard de una seccion, con link de vuelta al hub."""
     grupo = "/.*/"
+    unidad = inv.get("unit", "Mbps")
+    simulated = bool(inv.get("simulated", True))
     enlaces = _enlaces(inv, seccion)
     pons = _pons(inv) if seccion == "pon" else []
     radios = _radios(inv) if seccion == "wifi" else []
@@ -637,7 +660,8 @@ def generar_detalle(inv: dict, seccion: str, titulo: str):
             x = 0
             y += alto
         paneles.append(panel_enlace(dev, itf, grupo, pid,
-                                    {"h": alto, "w": ancho, "x": x, "y": y}))
+                                    {"h": alto, "w": ancho, "x": x, "y": y},
+                                    unidad=unidad, simulated=simulated))
         pid += 1
         x += ancho
     return _dashboard(f"Trafico - {titulo}", f"trafico-{seccion}",
@@ -697,10 +721,10 @@ def main() -> int:
                 if not check:
                     destino.parent.mkdir(parents=True, exist_ok=True)
                     destino.write_text(texto)
-                    print(f"generado: {destino.relative_to(ROOT)} "
+                    print(f"generado: {_rel(destino)} "
                           f"({len(dash['panels'])} paneles)")
             elif not check:
-                print(f"sin cambios: {destino.relative_to(ROOT)}")
+                print(f"sin cambios: {_rel(destino)}")
     # Un detalle que dejo de corresponder (seccion vacia o inventario cambiado)
     # se borra: el dashboard es un artefacto generado, no una fuente.
     for path in sorted(salida.rglob("trafico-*.json")):
@@ -708,7 +732,7 @@ def main() -> int:
             cambios += 1
             if not check:
                 path.unlink()
-                print(f"eliminado: {path.relative_to(ROOT)}")
+                print(f"eliminado: {_rel(path)}")
     if check and cambios:
         print(f"{cambios} archivo(s) desactualizados: corre gen_trafico.py")
         return 1

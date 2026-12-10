@@ -203,7 +203,10 @@ saturación.
   Grafana** (o esperar 1 h): el plugin de Zabbix cachea el catálogo de items
   (`cacheTTL: 1h`) y, si no, los items nuevos no aparecen en los paneles.
 - En un cliente real el inventario se completa con lo que existe; el simulador
-  no se usa.
+  no se usa. Si los ítems reales no son `Trafico entrada ... (Mbps)`, cada boca
+  declara `item_in`/`item_out` con el nombre exacto y `unit: bps` cuando la
+  unidad es bits/s (la capacidad sigue en Mbps). Un nodo sin host en Zabbix va
+  en el mapa con `hostless: true` (ver `docs/mapas-red.md`).
 
 ## Set de dashboards por sitio
 

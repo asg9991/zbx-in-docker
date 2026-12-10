@@ -1,4 +1,4 @@
-# Observabilidad por sitio — parametrización (T1)
+# Observabilidad por sitio — parametrización (T1–T2)
 
 **Objetivo:** extender el contrato de capas a la capa de observabilidad: el
 genérico trae los dashboards *site-agnostic*, los generadores y el compose;
@@ -39,6 +39,15 @@ no se ensucia.
   repo público lo controla.
 - **S6 — El lab sigue funcionando.** Mismos dashboards y navegación que hoy,
   con el set generado movido a `dashboards-lab/`.
+- **S7 — Tráfico de un sitio real.** El inventario puede declarar por boca el
+  nombre exacto del ítem de Zabbix (`item_in`/`item_out`) y la unidad de los
+  valores (`unit: bps`; la capacidad sigue en Mbps). El default del simulador
+  (`Trafico entrada/salida … (Mbps)`) no cambia.
+- **S8 — Nodos sin host.** Un mapa puede marcar `hostless: true`: el nodo no se
+  resuelve contra la API, no consulta estado ni tráfico, se dibuja gris con
+  `sin monitoreo` y queda fuera de la tabla de problemas. `trafico: false`
+  (topológico) omite la línea de tráfico cuando la convención del simulador no
+  aplica.
 
 ## Tasks
 
@@ -58,6 +67,16 @@ no se ensucia.
 - [x] **T1.5 — Entrega.** Commit(s) en `develop`; push de `develop`; el release a
   `main` queda a la espera del OK explícito. *Check:* push; `check_all` en el
   commit publicado.
+- [x] **T2.1 — Tráfico real.** `item_in`/`item_out`/`item_util`, `unit: bps`,
+  `simulated: false`; defaults del lab intactos. *Check:* tests nuevos.
+- [x] **T2.2 — Mapa sin host.** `hostless: true` y `trafico: false`; sin
+  consultas para esos nodos. *Check:* test nuevo.
+- [x] **T2.3 — `--salida` externo.** Los generadores imprimen rutas aunque la
+  salida quede fuera del repo. *Check:* tests con directorio temporal.
+- [x] **T2.4 — Documentación.** Runbook de alta, `docs/mapas-red.md` y README.
+  *Check:* `check_all` TODO OK.
+- [ ] **T2.5 — Entrega.** Commit/push de `develop`; release a `main` pendiente de
+  OK explícito. *Check:* push; `check_all` en el commit publicado.
 
 ## Log
 
@@ -80,3 +99,12 @@ no se ensucia.
   (sin duplicados). Set genérico en `dashboards/` (5), del lab en
   `dashboards-lab/` (12). Generadores y gates parametrizados. Commit/push de
   `develop`; release a `main` pendiente de OK.
+- **L5 (2026-12-10):** al preparar un sitio real apareció que sus ítems de
+  tráfico no siguen la convención del simulador: son `net.if.in[...]` /
+  `net.if.out[...]` en bps, con nombres `Interface <if>(<alias>): Bits
+  received/sent`; la OLT no publica tráfico por PON y los APs no publican
+  clientes. Los mapas además necesitan elementos sin host (pares en tándem y
+  VMs sin agente). Se implementó T2: overrides de ítem por boca, unidad bps y
+  nodos `hostless`; el set del lab quedó byte-idéntico (los `--check` siguen
+  verdes). `check_all` TODO OK con 14 tests. Commit/push de `develop`; release
+  a `main` pendiente de OK.

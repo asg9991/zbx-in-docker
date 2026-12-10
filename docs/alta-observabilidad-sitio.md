@@ -153,6 +153,15 @@ En el repo del cliente, bajo `client/` (el genérico queda intacto):
    (`grafana.volumes: !override` con el directorio del sitio en
    `/var/lib/grafana/dashboards-site`).
 
+Si los ítems del sitio **no** siguen la convención del simulador, el inventario
+lo declara por interfaz: `item_in` / `item_out` con el **nombre exacto** del ítem
+en Zabbix, y `unit: bps` cuando los valores vienen en bits/s (la capacidad sigue
+en Mbps y el generador ajusta los umbrales). Las secciones sin ítems (por
+ejemplo PON o WiFi) se omiten y no generan tarjeta. En el mapa, un nodo
+representativo sin host en Zabbix (un par en tándem, una VM sin agente) lleva
+`hostless: true`; si la convención de tráfico del simulador no aplica, el
+topológico puede fijar `trafico: false` y la tarjeta muestra solo el estado.
+
 Después, regenerar y verificar:
 
 ```bash

@@ -75,13 +75,15 @@ def generar(topo_path: Path, resolve: bool, salida: Path, check: bool) -> dict:
     slug = re.sub(r"[^a-z0-9]+", "-",
                   (cfg.get("slug") or cfg.get("name") or topo_path.stem).lower()).strip("-")
     uid = f"mapa-{slug}"
+    trafico = bool(cfg.get("trafico", True))
 
     if resolve:
-        faltan = [n["name"] for n in nodes if not n.get("hostid")]
+        faltan = [n["name"] for n in nodes
+                  if not n.get("hostid") and not n.get("hostless")]
         if faltan:
             ids = resolver_hostids(faltan)
             for n in nodes:
-                if not n.get("hostid"):
+                if not n.get("hostid") and not n.get("hostless"):
                     n["hostid"] = ids.get(n["name"], "")
                     if not n["hostid"]:
                         sys.exit(f"ERROR: host '{n['name']}' no existe en Zabbix")
@@ -152,17 +154,23 @@ def generar(topo_path: Path, resolve: bool, salida: Path, check: bool) -> dict:
         nombre = node["name"]
         x, y = posiciones[nombre]
         hostid = str(node.get("hostid", ""))
-        if not hostid:
+        sin_host = bool(node.get("hostless"))
+        if not hostid and not sin_host:
             sys.exit(f"ERROR: el nodo {nombre} no tiene hostid (usa --resolve)")
-        targets.append(queries.estado_host(hostid, i))
-        targets.append(queries.trafico_host(hostid, i))
+        if not sin_host:
+            targets.append(queries.estado_host(hostid, i))
+            if trafico:
+                targets.append(queries.trafico_host(hostid, i))
         etiqueta = node.get("label", nombre)
-        enlaces = [
-            {"title": f"Problemas, trafico y logs de {nombre}",
-             "url": f"/d/equipo?var-host={nombre}&var-hostid={hostid}"},
-            {"title": "Panel de trafico completo",
-             "url": "/d/red-capacidad"},
-        ]
+        if sin_host:
+            enlaces = []
+        else:
+            enlaces = [
+                {"title": f"Problemas, trafico y logs de {nombre}",
+                 "url": f"/d/equipo?var-host={nombre}&var-hostid={hostid}"},
+                {"title": "Panel de trafico completo",
+                 "url": "/d/red-capacidad"},
+            ]
         icono = f"img/icons/unicons/{node['icon']}.svg" if node.get("icon") else None
 
         tarjeta = _texto(
@@ -176,12 +184,14 @@ def generar(topo_path: Path, resolve: bool, salida: Path, check: bool) -> dict:
         elementos.append(tarjeta)
 
         if icono:
+            relleno = ({"fixed": "#5f6b7a"} if sin_host
+                       else {"field": f"c_{i}"})
             elementos.append({
                 "type": "icon", "name": f"ic_{nombre}",
                 "placement": {"left": x + 10, "top": y + 12,
                               "width": icon_size, "height": icon_size},
                 "config": {"path": {"mode": "fixed", "fixed": icono},
-                           "fill": {"field": f"c_{i}"}},
+                           "fill": relleno},
                 "links": enlaces,
             })
 
@@ -192,19 +202,25 @@ def generar(topo_path: Path, resolve: bool, salida: Path, check: bool) -> dict:
             {"text": {"mode": "fixed", "fixed": etiqueta}, "size": 14,
              "align": "left", "valign": "middle", "color": {"fixed": "#e6edf3"}},
             links=enlaces))
+        estado_cfg = ({"text": {"mode": "fixed", "fixed": "sin monitoreo"}}
+                      if sin_host
+                      else {"text": {"mode": "field", "field": f"s_{i}"}})
         elementos.append(_texto(
             f"st_{nombre}",
             {"left": x + 10 + (icon_size + 8 if icono else 0), "top": y + 32,
              "width": node_w - 20 - (icon_size + 8 if icono else 0), "height": 18},
-            {"text": {"mode": "field", "field": f"s_{i}"}, "size": 11,
-             "align": "left", "valign": "middle", "color": {"fixed": "#9fb3c8"}},
+            dict(estado_cfg, size=11, align="left", valign="middle",
+                 color={"fixed": "#9fb3c8"}),
             links=enlaces))
+        trafico_cfg = ({"text": {"mode": "field", "field": f"t_{i}"}}
+                       if (not sin_host and trafico)
+                       else {"text": {"mode": "fixed", "fixed": "—"}})
         elementos.append(_texto(
             f"tr_{nombre}",
             {"left": x + 10, "top": y + node_h - 22, "width": node_w - 20,
              "height": 18},
-            {"text": {"mode": "field", "field": f"t_{i}"}, "size": 11,
-             "align": "left", "valign": "middle", "color": {"fixed": "#7cc4ff"}},
+            dict(trafico_cfg, size=11, align="left", valign="middle",
+                 color={"fixed": "#7cc4ff"}),
             links=enlaces))
 
         if nombre in salientes:
@@ -217,11 +233,16 @@ def generar(topo_path: Path, resolve: bool, salida: Path, check: bool) -> dict:
                 for dst in salientes[nombre]
             ]
 
+    descripcion = ("Verde = sin problemas activos. Rojo = tiene problemas. "
+                   "El trafico es la entrada total del equipo. Cada equipo "
+                   "consulta su propio estado y trafico.")
+    if not trafico:
+        descripcion = ("Verde = sin problemas activos. Rojo = tiene problemas. "
+                       "Solo equipos monitoreados; el trafico esta en el "
+                       "dashboard de trafico.")
     canvas = {
         "type": "canvas", "title": cfg.get("title", "Mapa de red"),
-        "description": ("Verde = sin problemas activos. Rojo = tiene problemas. "
-                        "El trafico es la entrada total del equipo. Cada equipo "
-                        "consulta su propio estado y trafico."),
+        "description": descripcion,
         "id": 1,
         "datasource": {"type": "yesoreyeram-infinity-datasource", "uid": "zabbix-api"},
         "gridPos": {"h": 22, "w": 24, "x": 0, "y": 0},
@@ -232,14 +253,15 @@ def generar(topo_path: Path, resolve: bool, salida: Path, check: bool) -> dict:
                  {"id": "color", "value": {"mode": "thresholds"}},
                  {"id": "thresholds", "value": {"mode": "absolute", "steps": [
                      {"color": "green", "value": None}, {"color": "red", "value": 1}]}}]}
-            for i in range(len(nodes))]},
+            for i, n in enumerate(nodes) if not n.get("hostless")]},
         "options": {"inlineEditing": False, "panZoom": True, "showAdvancedTypes": False,
                     "zoomToContent": True,
                     "root": {"name": "root", "type": "frame", "elements": elementos},
                     "tooltip": {"mode": "single"}},
     }
 
-    detalle = queries.problemas_de([str(n.get("hostid")) for n in nodes])
+    detalle = queries.problemas_de(
+        [str(n["hostid"]) for n in nodes if n.get("hostid")])
     tab = {
         "type": "table", "title": "Problemas de los equipos del mapa", "id": 2,
         "datasource": {"type": "yesoreyeram-infinity-datasource", "uid": "zabbix-api"},
@@ -300,6 +322,14 @@ def generar(topo_path: Path, resolve: bool, salida: Path, check: bool) -> dict:
             "cambio": cambio}
 
 
+def _rel(path: Path) -> str:
+    """Ruta legible aunque `--salida` apunte fuera del repo."""
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
 def main() -> int:
     argv = sys.argv[1:]
     resolve = "--resolve" in argv
@@ -335,9 +365,9 @@ def main() -> int:
         r = generar(f, resolve, salida, check)
         if r.get("cambio"):
             cambios += 1
-            print(f"desactualizado: {r['destino'].relative_to(ROOT)}")
+            print(f"desactualizado: {_rel(r['destino'])}")
         else:
-            print(f"{r['destino'].relative_to(ROOT)}: {r['nodos']} nodos, "
+            print(f"{_rel(r['destino'])}: {r['nodos']} nodos, "
                   f"{r['aristas']} aristas, {r['zonas']} zonas -> {r['uid']}")
     if check and cambios:
         print(f"{cambios} mapa(s) desactualizados: corré gen_map.py")
