@@ -99,6 +99,8 @@ edges:
 | --- | --- |
 | `level` | columna (0 = izquierda). El generador centra cada columna |
 | `icon` | icono de Grafana; si se omite, la tarjeta queda sin icono |
+| `hostless: true` | nodo representativo **sin host** en Zabbix (par en tándem, VM sin agente): no se resuelve, se dibuja gris con `sin monitoreo` y queda fuera de la tabla de problemas |
+| `trafico: false` (top-level) | omite la línea de tráfico de las tarjetas (la convención de ítems del simulador no aplica a un sitio real); el estado sigue |
 | `zones` | bandas de fondo con título; `from`/`to` son niveles |
 | `x_gap` / `y_gap` | separación horizontal / vertical |
 | `node_w` / `node_h` | tamaño de la tarjeta |
@@ -110,7 +112,9 @@ edges:
 La tarjeta muestra **nombre, estado** (`OK` / `N problemas`) y el **tráfico de
 entrada total** del equipo (suma de sus bocas). El color del icono es el estado:
 verde sin problemas, rojo con problemas activos. Un equipo sin interfaces de
-tráfico muestra `-`.
+tráfico muestra `-`. Un nodo `hostless` no consulta estado ni tráfico: su tarjeta
+dice `sin monitoreo` y sirve para representar el par o la VM que no está en
+Zabbix.
 
 ---
 
@@ -176,7 +180,8 @@ al mapa es agregar la línea y volver a correr el generador.
 ## 5. Checklist de aceptación
 
 1. El dashboard responde 200 en `/d/mapa-<slug>`.
-2. Todos los nodos tienen datos: una consulta por nodo (N/N).
+2. Todos los nodos monitoreados tienen datos: una consulta por nodo (N/N);
+   los `hostless` no consultan y se ven grises.
 3. Los equipos con problemas activos se ven **rojos** y coinciden con la tabla.
 4. La tabla "Problemas de los equipos del mapa" lista solo hosts del mapa.
 5. El menú **Mapas** lista todos los mapas del sitio.

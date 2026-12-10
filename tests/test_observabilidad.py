@@ -132,6 +132,67 @@ class GeneradoresDelLab(unittest.TestCase):
         self.assertEqual(self.check("scripts/gen_map.py", "--check"), 0)
 
 
+class GeneradoresDeSitio(unittest.TestCase):
+    """Los generadores aceptan los datos reales de un sitio, no solo el lab."""
+
+    def gen(self, *args):
+        return subprocess.run([sys.executable, *args], cwd=ROOT,
+                              capture_output=True, text=True)
+
+    def test_trafico_con_items_reales_y_bps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inv = pathlib.Path(tmp, "trafico")
+            out = pathlib.Path(tmp, "dash")
+            inv.mkdir()
+            (inv / "sitio.yml").write_text(
+                "slug: sitio\nuid: red-capacidad\ntitle: Trafico de Red\n"
+                "unit: bps\nsimulated: false\ndevices:\n"
+                "  - host: host1\n    label: Router\n    kind: router\n"
+                "    interfaces:\n"
+                "      - ifname: X0\n        section: nucleo\n        role: uplink\n"
+                "        capacity: 1000\n"
+                "        item_in: 'Interface X0(ALIAS): Bits received'\n"
+                "        item_out: 'Interface X0(ALIAS): Bits sent'\n")
+            r = self.gen("scripts/gen_trafico.py", "--inventario", str(inv),
+                         "--salida", str(out))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            d = json.loads((out / "Cliente/trafico-nucleo.json").read_text())
+            panel = next(p for p in d["panels"] if p.get("targets"))
+            self.assertEqual(panel["fieldConfig"]["defaults"]["unit"], "bps")
+            self.assertTrue(panel["description"].startswith("Enlace."))
+            filtros = [t["item"]["filter"] for t in panel["targets"]]
+            self.assertTrue(any("Interface X0" in f for f in filtros), filtros)
+            tope = panel["fieldConfig"]["defaults"]["thresholds"]["steps"][-1]
+            self.assertAlmostEqual(tope["value"], 950_000_000.0)
+
+    def test_mapa_con_nodos_sin_host(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            mp = pathlib.Path(tmp, "maps")
+            out = pathlib.Path(tmp, "dash")
+            mp.mkdir()
+            (mp / "sitio.yml").write_text(
+                "slug: sitio\nname: sitio\ntitle: General\ntrafico: false\n"
+                "nodes:\n"
+                "  - {name: a, label: A, hostid: '1', level: 0}\n"
+                "  - {name: b, label: B, hostless: true, level: 0}\n"
+                "edges:\n  - [a, b]\n")
+            r = self.gen("scripts/gen_map.py", "--mapas", str(mp),
+                         "--salida", str(out))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            d = json.loads((out / "Tecnico/mapa-sitio.json").read_text())
+            self.assertEqual(len(d["panels"][0]["targets"]), 1)
+            elementos = {e["name"]: e
+                         for e in d["panels"][0]["options"]["root"]["elements"]}
+            self.assertEqual(elementos["st_b"]["config"]["text"]["fixed"],
+                             "sin monitoreo")
+            self.assertEqual(elementos["tr_b"]["config"]["text"]["fixed"], "—")
+            self.assertEqual(elementos["st_a"]["config"]["text"]["field"], "s_0")
+            hostids = json.loads(
+                d["panels"][1]["targets"][0]["url_options"]["data"]
+            )["params"]["hostids"]
+            self.assertEqual(hostids, ["1"])
+
+
 class LimitesDeMemoria(unittest.TestCase):
     def config(self):
         return compose_services()
