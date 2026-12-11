@@ -113,6 +113,20 @@ class ProvisioningDeDashboards(unittest.TestCase):
             paths, {"/var/lib/grafana/dashboards", "/var/lib/grafana/dashboards-site"})
 
 
+class ProvisioningDeDatasources(unittest.TestCase):
+    def test_secretos_se_recrean_para_tomar_la_rotacion(self):
+        cfg = yaml.safe_load((
+            ROOT / "docker/observability/grafana/provisioning/datasources/datasources.yml"
+        ).read_text())
+        borrados = {d["name"] for d in cfg.get("deleteDatasources", [])}
+        con_secretos = {
+            d["name"] for d in cfg["datasources"] if d.get("secureJsonData")
+        }
+        self.assertEqual(
+            con_secretos - borrados, set(),
+            "los datasources con secureJsonData deben recrearse al rotar credenciales")
+
+
 class MontajesDeDashboards(unittest.TestCase):
     def test_dos_sets(self):
         svc = compose_services()
