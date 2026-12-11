@@ -4,6 +4,16 @@
 
 apiVersion: 1
 
+# Grafana 13 no re-aplica secureJsonData (password/token) a un datasource que
+# ya existe al reiniciar: actualiza jsonData pero deja el secreto viejo. Por eso
+# los datasources con secretos se borran y recrean en cada arranque, asi la
+# rotacion de credenciales (GF_ZABBIX_PASSWORD, ZBX_API_TOKEN) toma efecto.
+deleteDatasources:
+  - name: Zabbix
+    orgId: 1
+  - name: Zabbix API
+    orgId: 1
+
 datasources:
 
   - name: Loki
