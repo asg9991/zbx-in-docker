@@ -43,6 +43,14 @@ NAV = [
 ]
 
 
+def _rel(path: Path) -> str:
+    """Ruta legible aunque --salida apunte fuera del repo."""
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
 def token() -> str:
     tok = os.getenv("ZBX_API_TOKEN", "")
     if tok:
@@ -275,13 +283,13 @@ def main() -> int:
     if check:
         actual = salida.read_text() if salida.exists() else ""
         if actual != texto:
-            print(f"desactualizado: {salida.relative_to(ROOT)} (corré gen_servicios.py)")
+            print(f"desactualizado: {_rel(salida)} (corré gen_servicios.py)")
             return 1
-        print(f"ok: {salida.relative_to(ROOT)} ({len(servicios)} servicios)")
+        print(f"ok: {_rel(salida)} ({len(servicios)} servicios)")
         return 0
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(texto)
-    print(f"{salida.relative_to(ROOT)}: {len(servicios)} servicios + salud de red "
+    print(f"{_rel(salida)}: {len(servicios)} servicios + salud de red "
           f"-> uid estado-servicio")
     return 0
 
