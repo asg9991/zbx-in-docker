@@ -20,7 +20,7 @@ import queries  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 DASH_DEFAULT = [
     ROOT / "docker/observability/grafana/dashboards",
-    ROOT / "docker/observability/grafana/dashboards-lab",
+    ROOT / "docker/observability/grafana/dashboards-site",
 ]
 
 

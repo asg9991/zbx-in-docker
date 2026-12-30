@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / "scripts/observability"))
 import clases as cat  # noqa: E402
 
 CLASES = cat.CLASES
-SERVICIOS = ROOT / "docker/observability/clases/servicios-lab.yml"
+SERVICIOS = ROOT / "docker/observability/clases/servicios.ejemplo.yaml"
 
 ZBX_URL = os.getenv("ZBX_API_URL", "http://127.0.0.1/api_jsonrpc.php")
 GRAFANA = os.getenv("GRAFANA_URL", "http://127.0.0.1/grafana")

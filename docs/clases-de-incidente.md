@@ -20,7 +20,6 @@ Cada clase une tres cosas:
 Clases cubiertas (13): enlace, fibra, tráfico, wifi, disco, memoria, ruteo,
 servicios, energía, seguridad, cpu, latencia y *desconocido*. **El orden importa**: las específicas van antes que las genéricas.
 
-Todas las consultas están **validadas contra Loki** con datos reales del lab.
 
 ### Cómo se usa
 
@@ -49,13 +48,12 @@ pueda ejecutar sin investigar.
 ## 2. Servicios críticos (D10)
 
 Esquema: `docker/observability/clases/servicios.ejemplo.yaml`.
-Ejemplo funcional del lab: `docker/observability/clases/servicios-lab.yml`.
 El archivo real vive en el **repo privado del cliente**.
 
 ### Generación
 
 ```bash
-python3 scripts/gen_servicios.py docker/observability/clases/servicios-lab.yml --resolve
+python3 scripts/gen_servicios.py docker/observability/clases/servicios.ejemplo.yaml --resolve
 ```
 
 Crea el dashboard **Cliente → Estado de la Red** (uid `estado-servicio`): un
@@ -83,9 +81,7 @@ es y de cuánto afecta a ese servicio. La tabla vive en
 | *desconocido* | Alta (4) | — | un problema que no matchea ninguna clase y es Alta o superior nunca deja el servicio en verde; los avisos desconocidos no mueven el semáforo (ruido) |
 
 Un problema se clasifica buscando su nombre contra `patrones_zabbix` de cada
-clase. **Los patrones tienen que cubrir los nombres reales del sitio**: en el
-lab el trigger dice `Perdida 40%` y el patrón era `perdida de paquetes`; no
-matcheaba y el servicio quedaba OK con pérdida de paquetes activa.
+clase. **Los patrones tienen que cubrir los nombres reales del sitio**.
 
 ### Override por servicio
 
@@ -198,7 +194,7 @@ del sitio: candidatos y banco del sitio van a `client/` del repo privado
 toca desde un sitio. `evaluar_real.py` se niega a escribir dentro de
 `tests/fixtures/` a propósito.
 
-### Última medición (lab, 30 días)
+### Medición de referencia
 
 - 500 incidentes, 499 con clase derivada, **100 % de coincidencia**.
 - 1 sin etiqueta: el item no está en `mapeo_items` (queda visible como hueco).

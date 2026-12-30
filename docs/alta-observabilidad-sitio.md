@@ -38,7 +38,7 @@ docker stats --no-stream  # consumo actual de Zabbix
 | Reducido | Menos RAM, pero disco suficiente | Solo rsyslog + Alloy (envío a colector central, si el cliente lo autoriza) |
 | Sin logs | Disco por debajo del mínimo operativo | Se queda Zabbix-only y se documenta la limitación |
 
-Consumo medido en el lab (idle): Grafana ~400 MB, Loki ~80 MB, Alloy ~95 MB,
+Consumo de referencia (idle): Grafana ~400 MB, Loki ~80 MB, Alloy ~95 MB,
 rsyslog ~2 MB. Los topes por contenedor (`GRAFANA_MEM_LIMIT`, `LOKI_MEM_LIMIT`,
 …) hacen que un pico no se lleve puesto a Zabbix.
 
@@ -154,13 +154,13 @@ En el repo del cliente, bajo `client/` (el genérico queda intacto):
    (`grafana.volumes: !override` con el directorio del sitio en
    `/var/lib/grafana/dashboards-site`).
 
-Si los ítems del sitio **no** siguen la convención del simulador, el inventario
+Si los ítems del sitio **no** siguen la convención de nombres por defecto, el inventario
 lo declara por interfaz: `item_in` / `item_out` con el **nombre exacto** del ítem
 en Zabbix, y `unit: bps` cuando los valores vienen en bits/s (la capacidad sigue
 en Mbps y el generador ajusta los umbrales). Las secciones sin ítems (por
 ejemplo PON o WiFi) se omiten y no generan tarjeta. En el mapa, un nodo
 representativo sin host en Zabbix (un par en tándem, una VM sin agente) lleva
-`hostless: true`; si la convención de tráfico del simulador no aplica, el
+`hostless: true`; si la convención de nombres de tráfico no aplica, el
 topológico puede fijar `trafico: false` y la tarjeta muestra solo el estado.
 
 Después, regenerar y verificar:
@@ -174,8 +174,8 @@ bash scripts/check_site.sh       # o check_all.sh, que delega si existe client/
 ```
 
 Los generadores escriben en el set del sitio, **no** en `docker/observability/…`.
-`gen_servicios.py` **exige** la ruta del YAML y `--resolve`: sin argumentos usa
-el fixture del laboratorio y falla por falta de `hostids`. `gen_trafico.py`
+`gen_servicios.py` **exige** la ruta del YAML y `--resolve`; sin argumentos usa
+`servicios.ejemplo.yaml` y puede fallar por falta de `hostids`. `gen_trafico.py`
 toma todos los inventarios del directorio y genera un dashboard por sitio: los
 nombres de host de ese dashboard son del sitio **a propósito** (es un artefacto
 generado, no un valor escrito a mano).
@@ -190,8 +190,7 @@ docker compose -f docker-compose.yml -f docker-compose.observability.yml \
   --profile observability up -d
 ```
 
-En un sitio **no** se usa `docker-compose.lab.yml` (ese es del laboratorio). Los
-overrides de `client/` son los del sitio (TLS y set de dashboards).
+Los overrides de `client/` son los del sitio (TLS y set de dashboards).
 
 ## 9. Verificar (no opcional)
 

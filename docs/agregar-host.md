@@ -73,37 +73,18 @@ cerrado el alta.
 
 ---
 
-## 3. Host simulado (laboratorio)
-
-1. Agregar el nombre a `SIM_HOSTS` en `scripts/bootstrap_lab_sim.py`.
-2. Agregar sus métricas en `docker/simulator/scenarios.yml` y sus bocas en
-   `docker/observability/trafico/lab.yml` (o dejarlo sin tráfico).
-   (`devices.<host>.metrics`) y, si manda logs, en `syslog.devices`.
-3. Correr el bootstrap y reiniciar el simulador:
-
-```bash
-ZABBIX_URL=http://<host-zabbix>/api_jsonrpc.php ZABBIX_PASSWORD=<admin> \
-  python3 scripts/bootstrap_lab_sim.py
-docker compose -f docker/docker-compose.yml -f docker/docker-compose.lab.yml \
-  -f docker/docker-compose.observability.yml --profile lab --profile observability \
-  up -d --build lab-simulator
-```
-
-4. Verificar que el trapper responde `sent: 1` (no `failed`) en los logs.
-
----
-
-## 4. Métrica nueva en una plantilla existente
+## 3. Métrica nueva en una plantilla existente
 
 1. Editar la plantilla (`templates/*.yaml` o la UI).
-2. Si es una plantilla del repo, importar con `bootstrap_lab_sim.py`
-   (`updateExisting: True`) y confirmar propagación a los hosts linkeados.
+2. Si es una plantilla del repo, importarla en Zabbix con
+   `configuration.import` (`updateExisting: True`) y confirmar propagación a
+   los hosts linkeados.
 3. Verificar en el host que el item apareció y no está *not supported*.
 4. Si tiene trigger, probar el disparo con un valor fuera de umbral.
 
 ---
 
-## 5. Reglas que evitan el dolor
+## 4. Reglas que evitan el dolor
 
 - **Una métrica, un dueño.** Si la plantilla la define, no se replica a mano.
 - **Nada de items huérfanos**: antes de crear, buscar si ya existe por clave.

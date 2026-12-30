@@ -1,7 +1,7 @@
 """Invariantes estáticos de la capa de observabilidad.
 
 No necesita el stack levantado (salvo el bloque de compose, que usa `docker
-compose config`). Lo corre `scripts/check_all.sh` (lab) y `check_site.sh`.
+compose config`). Lo corre `scripts/check_all.sh` (generico) y `check_site.sh` (cliente).
 
     python3 -m unittest tests.test_observabilidad -v
 """
@@ -21,22 +21,15 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 GENERICOS = ROOT / "docker/observability/grafana/dashboards"
-GENERADOS = ROOT / "docker/observability/grafana/dashboards-lab"
 CLIENTE = GENERICOS / "Cliente"
-PROHIBIDO = [re.compile(p) for p in (r"\$grupo", r"Lab/Simulados", r"172\.28\.")]
+PROHIBIDO = [re.compile(p) for p in (r"\$grupo", r"172\.28\.")]
 SERVICIOS = ("rsyslog", "rsyslog-retention", "loki", "alloy", "grafana")
 
-# Set genérico (site-agnostic) y set del lab (generado). Un cliente reemplaza
-# el segundo con client/docker/observability/grafana/dashboards.
+# Set genérico (site-agnostic) del repo público. Un sitio/cliente reemplaza el
+# segundo set (dashboards-site) con el suyo en client/.
 UID_GENERICOS = {
     "capacidades", "tecnico-observabilidad", "problemas", "salud-monitoreo",
     "equipo",
-}
-UID_GENERADOS = {
-    "estado-servicio", "red-capacidad",
-    "trafico-acceso", "trafico-nucleo", "trafico-pon", "trafico-proveedores",
-    "trafico-servicios", "trafico-vlan", "trafico-wifi",
-    "mapa-geo", "mapa-lab", "mapa-servidores",
 }
 
 
@@ -99,9 +92,6 @@ class SetsDeDashboards(unittest.TestCase):
     def test_genericos(self):
         self.assertEqual(self.uids(GENERICOS), UID_GENERICOS)
 
-    def test_generados_en_lab(self):
-        self.assertEqual(self.uids(GENERADOS), UID_GENERADOS)
-
 
 class ProvisioningDeDashboards(unittest.TestCase):
     def test_dos_providers(self):
@@ -136,20 +126,8 @@ class MontajesDeDashboards(unittest.TestCase):
         self.assertIn("/var/lib/grafana/dashboards-site", targets_)
 
 
-class GeneradoresDelLab(unittest.TestCase):
-    def check(self, *args):
-        return subprocess.run([sys.executable, *args], cwd=ROOT,
-                              capture_output=True).returncode
-
-    def test_trafico(self):
-        self.assertEqual(self.check("scripts/gen_trafico.py", "--check"), 0)
-
-    def test_mapas(self):
-        self.assertEqual(self.check("scripts/gen_map.py", "--check"), 0)
-
-
 class GeneradoresDeSitio(unittest.TestCase):
-    """Los generadores aceptan los datos reales de un sitio, no solo el lab."""
+    """Los generadores aceptan los datos reales de un sitio (fixtures temporales)."""
 
     def gen(self, *args):
         return subprocess.run([sys.executable, *args], cwd=ROOT,

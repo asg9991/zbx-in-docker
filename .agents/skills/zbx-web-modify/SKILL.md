@@ -68,4 +68,4 @@ operar: ahí están los alias, rutas y particularidades del sitio.
 ## Cuándo NO usar este flujo
 
 - Diagnóstico o cambios en DB → usar `zbx-ssh-diagnose`.
-- Crear hosts masivos → scripts de bootstrap (`scripts/bootstrap_lab_sim.py`) o API con token, pero validar con el flujo de arriba.
+- Crear hosts masivos → API de Zabbix con token, pero validar con el flujo de arriba.

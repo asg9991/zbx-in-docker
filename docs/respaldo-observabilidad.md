@@ -26,14 +26,14 @@ API de backup de SQLite (consistente con la base abierta) y verifica
 
 ---
 
-## 2. Restauración (drill, en el lab)
+## 2. Restauración (drill en entorno de prueba)
 
 Se corre **con confirmación explícita** porque reemplaza la base local.
 
 ```bash
 # 1. parar Grafana
 cd docker
-docker compose -f docker-compose.yml -f docker-compose.lab.yml \
+docker compose -f docker-compose.yml -f docker-compose.observability.yml \
   -f docker-compose.observability.yml --profile observability stop grafana
 
 # 2. respaldar la actual y restaurar
@@ -60,7 +60,7 @@ Si algo falla: restaurar `/tmp/grafana.db.pre-restore` y volver a levantar.
 | Cuándo | Qué |
 | --- | --- |
 | Antes de cada actualización de Grafana | respaldo |
-| Cada 6 meses | **drill completo** de restauración en el lab |
+| Cada 6 meses | **drill completo** de restauración en entorno de prueba |
 | Al cerrar un cliente | documentar en su repo la ruta y la fecha del respaldo |
 
 ### Lo que el drill demuestra

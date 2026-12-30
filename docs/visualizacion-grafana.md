@@ -99,7 +99,7 @@ por defecto.
 
 - **Menos paneles, menos consultas.** Consolidar series en un panel en vez de
   un panel por equipo (Grafana: "consolidate panels where possible").
-- **Refresco acorde al dato.** El hub refresca cada 1 min; el simulador emite
+- **Refresco acorde al dato.** El hub refresca cada 1 min; el colector emite
   cada 10 s. No hace falta 5 s y castiga al backend.
 - **Rango por defecto corto.** 6 h en el hub y los detalles; 24 h solo para
   tendencias. Los rangos largos procesan más datos.
