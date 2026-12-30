@@ -27,7 +27,7 @@ import clases as cat  # noqa: E402
 import queries  # noqa: E402
 
 CLASES = ROOT / "docker/observability/clases/clases.yaml"
-DEFAULT_SALIDA = ROOT / "docker/observability/grafana/dashboards-lab/Cliente/estado-servicio.json"
+DEFAULT_SALIDA = ROOT / "docker/observability/grafana/dashboards-site/Cliente/estado-servicio.json"
 PANELES_RED = ROOT / "docker/observability/grafana/panels/red-salud.json"
 
 NAV = [
@@ -184,7 +184,7 @@ def main() -> int:
             pos.append(a)
         i += 1
     src = Path(pos[0]) if pos else \
-        ROOT / "docker/observability/clases/servicios-lab.yml"
+        ROOT / "docker/observability/clases/servicios.ejemplo.yaml"
     cfg = yaml.safe_load(src.read_text())
     servicios = cfg["servicios"]
 

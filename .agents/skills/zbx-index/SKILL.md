@@ -32,9 +32,7 @@ aparece aquí, preguntar antes de improvisar.
 | Mediatype / Telegram / ES | `docs/telegram-es-i18n.md` |
 | Integración UniFi | `docs/unifi-external-check.md` |
 | Proxmox / TLS de monitoreo | `docs/proxmox-monitoreo-tls.md` |
-| MCP lab (read-only) | `docs/mcp-spike-fase2.md` |
 | Hosts / freshness | `scripts/zbx-host-freshness.sh`, `scripts/zbx-active-agents.sh` |
-| Bootstrap lab | `scripts/bootstrap_lab_agent.py`, `scripts/bootstrap_lab_sim.py` |
 | Templates | `templates/` (XML/YAML) |
 | Hoja de ruta | `docs/ROADMAP.md` |
 | Seguridad / secretos | `docs/seguridad-secretos.md` |

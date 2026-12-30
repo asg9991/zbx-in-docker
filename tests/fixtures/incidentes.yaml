@@ -8,7 +8,7 @@ umbral: 0.80
 
 casos:
   # --- enlace ---
-  - {id: e01, nombre: "Link caido: ap-sim-04", esperado: enlace}
+  - {id: e01, nombre: "Link caido: ap-04", esperado: enlace}
   - {id: e02, nombre: "Enlace caído: gigabitEthernet 1/0/16", esperado: enlace}
   - {id: e03, nombre: "Interface Down", esperado: enlace}
   - {id: e04, nombre: "Network Generic Device: Interface Port 16(16): Link down", esperado: enlace}
@@ -20,10 +20,10 @@ casos:
 
   # --- latencia / pérdida ---
   - {id: l01, nombre: "ICMP Ping: High ICMP ping response time", esperado: latencia}
-  - {id: l02, nombre: "Perdida 35% en router-sim-02", esperado: latencia}
-  - {id: l03, nombre: "Latencia 450ms en fw-sim-08", esperado: latencia}
-  - {id: l04, nombre: "Latencia alta en equipo simulado (>150ms)", esperado: latencia}
-  - {id: l05, nombre: "Perdida de paquetes en equipo simulado (>20%)", esperado: latencia}
+  - {id: l02, nombre: "Perdida 35% en router-02", esperado: latencia}
+  - {id: l03, nombre: "Latencia 450ms en fw-08", esperado: latencia}
+  - {id: l04, nombre: "Latencia alta en equipo (>150ms)", esperado: latencia}
+  - {id: l05, nombre: "Perdida de paquetes en equipo (>20%)", esperado: latencia}
 
   # --- wifi ---
   - {id: w01, nombre: "Tasa de errores alta: wifi1 ()", esperado: wifi}
@@ -35,16 +35,16 @@ casos:
   - {id: f02, nombre: "ONT-4-DYINGGASP: ONT sin respuesta", esperado: fibra}
 
   # --- disco ---
-  - {id: d01, nombre: "Disco casi lleno en equipo simulado (>85%)", esperado: disco}
+  - {id: d01, nombre: "Disco casi lleno en equipo (>85%)", esperado: disco}
   - {id: d02, nombre: "Linux: sdb: Disk read/write request responses are too high", esperado: disco}
 
   # --- memoria ---
   - {id: m01, nombre: "High swap space usage (less than 50% free)", esperado: memoria}
-  - {id: m02, nombre: "Memoria alta en equipo simulado (>90%)", esperado: memoria}
+  - {id: m02, nombre: "Memoria alta en equipo (>90%)", esperado: memoria}
   - {id: m03, nombre: "Proxmox VE: VM [nodo1/Radius (qemu/4401)] high memory usage (over 90% use)", esperado: memoria}
 
   # --- cpu ---
-  - {id: c01, nombre: "CPU alta en equipo simulado (>90%)", esperado: cpu}
+  - {id: c01, nombre: "CPU alta en equipo (>90%)", esperado: cpu}
 
   # --- servicios ---
   - {id: s01, nombre: "Servicio detenido: GoogleUpdaterInternalService159.0.8140.0", esperado: servicios}

@@ -42,7 +42,7 @@ Este es el flujo primario de operación. No desplegar MCP ni APIs para esto.
 ## Trampas (gotchas) a recordar
 
 - **cgroup, no pgrep**: container y nativo se llaman igual; verificar `/proc/$p/cgroup` para detectar procesos host (ver checklist §1).
-- **VPN secuestra subredes Docker** (`172.28.x`): si curl cuelga con VPN activa, agregar `ip rule` por subred del lab.
+- **VPN secuestra subredes Docker** (`172.28.x`): si curl cuelga con VPN activa, agregar `ip rule` para la subred del stack.
 - **Caché sorda a inserts nuevos**: si un item recién creado no recibe datos en 5 min → `zabbix_server -R config_cache_reload`, si sigue → restart.
 - **`name_upper` no se rellena por API**: tras alta nueva, verificar `select hostid from hosts where name_upper='' or name_upper is null;` y corregir con UPDATE.
 - **`psql -c` no interpola variables** en este entorno: usar SQL por stdin con dollar-quoting (`$tag$...$tag$`) para textos largos.
@@ -79,9 +79,8 @@ archivo existe, leerlo antes de improvisar.
 - `docs/instalacion.md` — instalación y tuning
 - `docs/migracion-checklist.md` — verificación posterior a migración
 - `docs/telegram-es-i18n.md` — mediatype/Telegram/ES
-- `docs/mcp-spike-fase2.md` — MCP lab (solo lectura, no modificar)
 
 ## Cuándo NO usar este flujo
 
 - Modificar dashboards o partes web → usar `zbx-web-modify`.
-- Consultas read-only simples en lab → MCP lab (`127.0.0.1:8080`, read-only) es aceptable, pero SSH+psql sigue siendo la fuente de verdad.
+- Consultas read-only simples → vía API/CLI de Zabbix; SSH+psql sigue siendo la fuente de verdad.

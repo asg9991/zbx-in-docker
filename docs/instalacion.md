@@ -157,52 +157,9 @@ el propio server, donde no hay agente: la disponibilidad queda en rojo y el
 log spamea `connection refused`.
 
 El stack incluye el servicio `zabbix-agent` (`zabbix-agent2`, imagen alpine,
-misma versión pinneada que el resto) en la red `backend`. Solo falta repuntar la
-interfaz del host al DNS `zabbix-agent` (una vez, idempotente):
-
-```bash
-export ZABBIX_URL=http://127.0.0.1/api_jsonrpc.php
-export ZABBIX_USER=Admin
-export ZABBIX_PASSWORD='tu-password'
-python3 scripts/bootstrap_lab_agent.py
-```
-
-En ~1 minuto el ícono de disponibilidad agent del host `Zabbix server`
-debería quedar en verde y el log deja de quejarse.
-
-## Datos simulados (solo lab, Fase 1 NOC Agent)
-
-Un simulador alimenta 4 hosts falsos con métricas trapper y ventanas de
-incidente cíclicas, para tener **problemas reales que consultar** desde el
-agente. Nunca arranca en producción: vive detrás del profile `lab` de Compose.
-
-**1. Crear template, host group y hosts (idempotente):**
-
-```bash
-export ZABBIX_URL=http://127.0.0.1/api_jsonrpc.php
-export ZABBIX_USER=Admin
-export ZABBIX_PASSWORD='tu-password'
-python3 scripts/bootstrap_lab_sim.py
-```
-
-**2. Levantar el simulador (el compose vive en `docker/`):**
-
-```bash
-cd docker
-docker compose --profile lab up -d lab-simulator
-docker logs -f lab-simulator   # cada envío queda logueado
-```
-
-**3. Qué esperar:** a los ~3-4 min aparecen los primeros problemas en
-*Monitoring → Problems*: CPU alta (`olt-sim-01`), pérdida de paquetes + latencia
-(`router-sim-02`) y flaps de link (`ap-sim-04`). A los ~11 min el disco de
-`server-sim-03` cruza el umbral y queda lleno (problema persistente, no se
-resuelve solo).
-
-Los escenarios (frecuencia, duración y valores de cada incidente) se editan en
-`docker/simulator/scenarios.yml` — tomar efecto requiere recrear el contenedor:
-`docker compose --profile lab up -d --force-recreate lab-simulator`.
-Los umbrales de disparo viven en `templates/template_lab_simulado.yaml`.
+misma versión pinneada que el resto) en la red `backend`. Repuntar la interfaz
+agent del host `Zabbix server` al DNS `zabbix-agent` (por UI/API de Zabbix);
+en ~1 minuto la disponibilidad queda en verde y el log deja de quejarse.
 
 ## Redes internas
 

@@ -345,7 +345,7 @@ def main() -> int:
     resolve = "--resolve" in argv
     check = "--check" in argv
     mapas = ROOT / "docker/observability/maps"
-    salida = ROOT / "docker/observability/grafana/dashboards-lab"
+    salida = ROOT / "docker/observability/grafana/dashboards-site"
     pos = []
     i = 0
     while i < len(argv):

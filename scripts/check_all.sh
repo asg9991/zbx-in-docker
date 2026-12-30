@@ -24,20 +24,17 @@ else
 fi
 
 echo "== compose"
-if (cd docker && docker compose -f docker-compose.yml -f docker-compose.lab.yml \
-     -f docker-compose.observability.yml --profile lab --profile observability \
+if (cd docker && docker compose -f docker-compose.yml \
+     -f docker-compose.observability.yml --profile observability \
      config --quiet 2>/dev/null); then ok "config válido"; else bad "config inválido"; fi
 
 echo "== generadores sincronizados"
 python3 scripts/gen_queries.py --check >/dev/null 2>&1 && ok "consultas" || bad "consultas desincronizadas"
 python3 scripts/nav_links.py --check >/dev/null 2>&1 && ok "navegación" || bad "navegación inconsistente"
-python3 scripts/gen_trafico.py --check >/dev/null 2>&1 && ok "dashboard de tráfico" || bad "dashboard de tráfico desactualizado (gen_trafico.py)"
-python3 scripts/gen_map.py --check >/dev/null 2>&1 && ok "mapas" || bad "mapas desactualizados (gen_map.py)"
-python3 scripts/gen_servicios.py --resolve --check >/dev/null 2>&1 && ok "estado de la red" || bad "estado de la red desactualizado (gen_servicios.py --resolve)"
 
 echo "== límites de memoria"
-if (cd docker && docker compose -f docker-compose.yml -f docker-compose.lab.yml \
-     -f docker-compose.observability.yml --profile lab --profile observability \
+if (cd docker && docker compose -f docker-compose.yml \
+     -f docker-compose.observability.yml --profile observability \
      config --format json 2>/dev/null) | python3 -c '
 import json, sys
 svc = json.load(sys.stdin)["services"]
@@ -52,13 +49,13 @@ fi
 echo "== higiene de dashboards"
 # Los dashboards GENÉRICOS de cliente no llevan valores de sitio (ni variables):
 # el grupo se resuelve con /.*/ (todos los grupos del Zabbix del sitio). El set
-# del sitio (dashboards-lab/ o client/...) sí lleva sus hosts: es generado.
+# del sitio (client/) sí lleva sus hosts: es generado.
 if python3 - <<'PY_HIG'
 import pathlib, re, sys
 d = pathlib.Path("docker/observability/grafana/dashboards/Cliente")
 if not d.is_dir():
     sys.exit(2)
-prohibido = re.compile(r"\$grupo|Lab/Simulados|172\.28\.")
+prohibido = re.compile(r"\$grupo|172\.28\.")
 for f in sorted(d.glob("*.json")):
     if prohibido.search(f.read_text()):
         print(f.name)
@@ -117,19 +114,16 @@ check_mount() {
 }
 if command -v docker >/dev/null 2>&1 && docker inspect zbx-grafana >/dev/null 2>&1; then
   check_mount "docker/observability/grafana/dashboards" "/var/lib/grafana/dashboards" "set genérico"
-  check_mount "docker/observability/grafana/dashboards-lab" "/var/lib/grafana/dashboards-site" "set del lab"
 else
   ok "Grafana no desplegado: sin verificar"
 fi
 
 echo "== dashboards servidos"
 if command -v curl >/dev/null; then
-  # UIDs y titulos esperados desde los dashboards presentes (genérico + lab):
-  # sirve en lab y en un cliente, sin listas hardcodeadas que se desactualizan.
+  # UIDs y titulos esperados desde los dashboards genericos presentes.
   PAIRS=$(python3 - <<'PY_UIDS'
 import json, pathlib
-for base in ("docker/observability/grafana/dashboards",
-             "docker/observability/grafana/dashboards-lab"):
+for base in ("docker/observability/grafana/dashboards",):
     for f in sorted(pathlib.Path(base).rglob("*.json")):
         d = json.loads(f.read_text())
         if d.get("uid"):

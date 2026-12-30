@@ -6,8 +6,8 @@ Resolución determinista, sin LLM:
      (problemas activos + evidencia de log).
   2. Si no, busca el texto en los logs de la ventana.
 
-Uso: python3 scripts/preguntar.py "¿qué pasó con sw-sim-09?"
-     python3 scripts/preguntar.py "¿qué pasó con sw-sim-09?" --since 1440
+Uso: python3 scripts/preguntar.py "¿qué pasó con sw-edge-01?"
+     python3 scripts/preguntar.py "¿qué pasó con sw-edge-01?" --since 1440
      python3 scripts/preguntar.py "buscar LINK-3-DOWN"
 """
 
@@ -40,8 +40,8 @@ def main() -> int:
         return 1
     t = texto.lower()
 
-    # El nombre más largo que aparece gana: "sw-sim-1" no debe robarle
-    # "sw-sim-10" solo por venir antes en la lista.
+    # El nombre más largo que aparece gana: "sw-edge-1" no debe robarle
+    # "sw-edge-10" solo por venir antes en la lista.
     candidatos = [h for h in hosts_conocidos() if h.lower() in t]
     host = max(candidatos, key=len) if candidatos else None
     if host:
