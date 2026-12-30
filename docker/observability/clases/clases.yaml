@@ -87,6 +87,10 @@ clases:
       - "enlace caído"
       - "sin respuesta a ping"
       - "lower speed"
+      - "enlace cargado"
+      - "enlace saturado"
+      - "link loaded"
+      - "link saturated"
     logql: '{job="syslog", host="$HOST"} |~ "LINK-[0-9]-DOWN|LINK-[0-9]-UP|Enlace caido"'
     accion: "Revisar energía del equipo y el siguiente salto; comparar UP/DOWN en el mismo minuto."
     evidencia: "secuencia de LINK DOWN/UP con la interfaz"
@@ -209,6 +213,7 @@ clases:
     nombre: Latencia o pérdida alta
     patrones_zabbix:
       - "latencia"
+      - "latency"
       - "ping response time"
       - "perdida"
       - "packet loss"

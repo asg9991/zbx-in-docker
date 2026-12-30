@@ -2,7 +2,7 @@
 #
 # Override opcional: el stack base sigue funcionando sin esto.
 #
-#   docker compose -f docker-compose.yml -f docker-compose.lab.yml \
+#   docker compose -f docker-compose.yml \
 #     -f docker-compose.observability.yml --profile observability up -d
 #
 # Reglas que este archivo respeta (ADR D5, D6):
@@ -239,9 +239,10 @@ services:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
       # Genéricos (site-agnostic) del repo.
       - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
-      # Generados del sitio. En el lab es dashboards-lab/; un cliente lo
-      # reemplaza con un override en client/ (docs/alta-observabilidad-sitio.md).
-      - ./observability/grafana/dashboards-lab:/var/lib/grafana/dashboards-site:ro
+      # Generados del sitio: en un cliente se monta el set de client/ con un
+      # override (docs/alta-observabilidad-sitio.md); en el generico es un
+      # directorio placeholder vacio (el lab local monta su set por overlay).
+      - ./observability/grafana/dashboards-site:/var/lib/grafana/dashboards-site:ro
       - ${DATA_DIR:-/opt/monitoring/data}/grafana:/var/lib/grafana
 
     # backend para Loki y zabbix-web; frontend para que nginx la alcance.
@@ -261,17 +262,3 @@ services:
       options:
         max-size: "10m"
         max-file: "5"
-
-  # El simulador tambien emite syslog al receptor. Necesita la red
-  # `frontend` porque rsyslog vive ahi (es el unico que escucha hacia afuera).
-  lab-simulator:
-    profiles: ["lab"]
-    networks:
-      - backend
-      - frontend
-    environment:
-      ZABBIX_SERVER: zabbix-server
-      SYSLOG_HOST: rsyslog
-      SYSLOG_PORT: "1514"
-      # 0 en regimen normal; se sube puntualmente para sembrar historia.
-      LAB_BACKFILL_DAYS: ${LAB_BACKFILL_DAYS:-0}

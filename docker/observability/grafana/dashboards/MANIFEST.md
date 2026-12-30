@@ -8,9 +8,8 @@ Dos sets, unidos por el provisioning de Grafana:
 
 - **Genérico** (`docker/observability/grafana/dashboards/`): site-agnostic; llega
   por merge desde `upstream/main`.
-- **Del sitio** (lab: `dashboards-lab/`; cliente:
-  `client/docker/observability/grafana/dashboards/`): generado con los datos
-  del sitio.
+- **Del sitio** (`client/docker/observability/grafana/dashboards/`):
+  generado con los datos del sitio.
 
 El árbol define la carpeta (`foldersFromFilesStructure: true`). La **audiencia**
 sale de las etiquetas: `cliente`, `tecnico` o `mapa` (+ `nav`). Los dashboards
@@ -48,5 +47,5 @@ Reglas:
   borra.
 - Cambiar un dashboard es un cambio de código: JSON en el repo, no en la DB.
 - El set del sitio no vive en `docker/observability/...`: va en `client/` (o en
-  `dashboards-lab/` para el lab), así el merge del genérico no choca y el gate
+  `client/` para cada sitio), así el merge del genérico no choca y el gate
   de deriva sigue valiendo.

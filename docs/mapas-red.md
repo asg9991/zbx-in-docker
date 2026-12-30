@@ -100,7 +100,7 @@ edges:
 | `level` | columna (0 = izquierda). El generador centra cada columna |
 | `icon` | icono de Grafana; si se omite, la tarjeta queda sin icono |
 | `hostless: true` | nodo representativo **sin host** en Zabbix (par en tándem, VM sin agente): no se resuelve, se dibuja gris con `sin monitoreo` y queda fuera de la tabla de problemas |
-| `trafico: false` (top-level) | omite la línea de tráfico de las tarjetas (la convención de ítems del simulador no aplica a un sitio real); el estado sigue |
+| `trafico: false` (top-level) | omite la línea de tráfico de las tarjetas (la convención de ítems por defecto no aplica a un sitio real); el estado sigue |
 | `zones` | bandas de fondo con título; `from`/`to` son niveles |
 | `x_gap` / `y_gap` | separación horizontal / vertical |
 | `node_w` / `node_h` | tamaño de la tarjeta |

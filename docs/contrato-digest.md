@@ -30,13 +30,13 @@ no escribe nada.
       "problemas": 1,
       "hallazgos": [
         {
-          "host": "sw-sim-09",
-          "problema": "Link caido: sw-sim-09",
+          "host": "sw-edge-01",
+          "problema": "Link caido: sw-edge-01",
           "severidad": 4,
           "clase": "enlace",
           "clase_nombre": "Enlace caído o inestable",
           "accion": "Revisar energía del equipo y el siguiente salto...",
-          "evidencia": ["sw-sim-09 | LINK-3-DOWN ..."]
+          "evidencia": ["sw-edge-01 | LINK-3-DOWN ..."]
         }
       ]
     }
@@ -95,8 +95,8 @@ Sin destinatario configurado imprime y no falla: es seguro correrlo en el lab.
 ## Consulta (N5)
 
 ```bash
-python3 scripts/preguntar.py "¿qué pasó con server-sim-03?"
-python3 scripts/preguntar.py "¿qué pasó con server-sim-03?" --since 1440
+python3 scripts/preguntar.py "¿qué pasó con server-app-03?"
+python3 scripts/preguntar.py "¿qué pasó con server-app-03?" --since 1440
 python3 scripts/preguntar.py "buscar LINK-3-DOWN"
 ```
 

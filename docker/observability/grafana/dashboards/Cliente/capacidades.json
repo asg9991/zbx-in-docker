@@ -97,7 +97,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "CPU utilizacion (%)"
+            "filter": "/^(CPU utilizacion \\(%\\)|CPU utilization \\(%\\))$/"
           },
           "itemTag": {
             "filter": ""
@@ -235,7 +235,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "CPU utilizacion (%)"
+            "filter": "/^(CPU utilizacion \\(%\\)|CPU utilization \\(%\\))$/"
           },
           "itemTag": {
             "filter": ""
@@ -411,7 +411,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "Memoria utilizada (%)"
+            "filter": "/^(Memoria utilizada \\(%\\)|Memory used \\(%\\))$/"
           },
           "itemTag": {
             "filter": ""
@@ -549,7 +549,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "Memoria utilizada (%)"
+            "filter": "/^(Memoria utilizada \\(%\\)|Memory used \\(%\\))$/"
           },
           "itemTag": {
             "filter": ""
@@ -725,7 +725,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "Disco utilizado (%)"
+            "filter": "/^(Disco utilizado \\(%\\)|Disk used \\(%\\))$/"
           },
           "itemTag": {
             "filter": ""
@@ -863,7 +863,7 @@
             "filter": ""
           },
           "item": {
-            "filter": "Disco utilizado (%)"
+            "filter": "/^(Disco utilizado \\(%\\)|Disk used \\(%\\))$/"
           },
           "itemTag": {
             "filter": ""

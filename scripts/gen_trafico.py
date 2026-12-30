@@ -2,13 +2,13 @@
 """Genera el dashboard "Trafico de Red" desde el inventario de enlaces.
 
 Entrada: docker/observability/trafico/<slug>.yml (equipos e interfaces).
-Salida:  el set del sitio (--salida; por defecto dashboards-lab/): un JSON por
+Salida:  el set del sitio (--salida; por defecto dashboards-site/): un JSON por
          dashboard generado.
 
 Un panel por enlace (in/out con umbrales sobre la capacidad contratada), una
 fila por seccion del inventario y resumenes de PON y WiFi. Ningun panel filtra
 `/.*/`: cada uno consulta un host y un item exactos, asi el dashboard no mezcla
-equipos. El mismo inventario alimenta al simulador.
+equipos. El mismo inventario define los ítems de tráfico.
 
 Uso: python3 scripts/gen_trafico.py [--inventario <dir>] [--salida <dir>] [--check]
 """
@@ -22,7 +22,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 INVENTARIO_DEFAULT = ROOT / "docker/observability/trafico"
-SALIDA_DEFAULT = ROOT / "docker/observability/grafana/dashboards-lab"
+SALIDA_DEFAULT = ROOT / "docker/observability/grafana/dashboards-site"
 
 SECCIONES = [
     ("proveedores", "Proveedores"),
@@ -35,6 +35,35 @@ SECCIONES = [
 ]
 
 DS_ZBX = {"type": "alexanderzobnin-zabbix-datasource", "uid": "zabbix"}
+
+# Item display names by inventory language (default es: client sites stay as
+# before; lab inventory opts into en). Keys/expressions in Zabbix are language
+# neutral; only the display names follow the inventory.
+ITEM_NAMES = {
+    "es": {
+        "traffic_in": "Trafico entrada {ifname} (Mbps)",
+        "traffic_out": "Trafico salida {ifname} (Mbps)",
+        "utilization": "Utilizacion {ifname} (%)",
+        "wifi_clients": "Clientes WiFi {band}",
+        "wifi_radio": "Trafico radio {band} (Mbps)",
+        "pon_onus": "ONUs online PON {ifname}",
+    },
+    "en": {
+        "traffic_in": "Inbound traffic {ifname} (Mbps)",
+        "traffic_out": "Outbound traffic {ifname} (Mbps)",
+        "utilization": "Utilization {ifname} (%)",
+        "wifi_clients": "WiFi clients {band}",
+        "wifi_radio": "Radio traffic {band} (Mbps)",
+        "pon_onus": "ONUs online PON {ifname}",
+    },
+}
+
+
+def _item_names(inv: dict) -> dict:
+    lang = inv.get("item_lang", "es")
+    if lang not in ITEM_NAMES:
+        raise SystemExit(f"ERROR: item_lang desconocido en inventario: {lang!r}")
+    return ITEM_NAMES[lang]
 
 # Un color estable por tipo de equipo: el ojo separa firewall de switch de OLT
 # sin leer la leyenda. Paleta de contraste alto (base Okabe-Ito).
@@ -76,7 +105,7 @@ def _rel(path: Path) -> str:
 
 
 def _item(itf: dict, clave: str, default: str) -> str:
-    """Nombre exacto del item en Zabbix, o el default del simulador."""
+    """Nombre exacto del item en Zabbix, o el default por convención."""
     return itf.get(clave) or default
 
 
@@ -139,7 +168,8 @@ def umbrales(capacity: float) -> dict:
 
 def panel_enlace(dev: dict, itf: dict, grupo: str, pid: int,
                  grid: dict, unidad: str = "Mbps",
-                 simulated: bool = True) -> dict:
+                 simulated: bool = True, names: dict | None = None) -> dict:
+    names = names or ITEM_NAMES["es"]
     nombre = f'{dev["label"]} - {itf["ifname"]}'
     capacidad = _cap(itf, unidad)
     detalle = []
@@ -149,8 +179,10 @@ def panel_enlace(dev: dict, itf: dict, grupo: str, pid: int,
         detalle.append(f'capacidad {itf["capacity"]:g} Mbps')
     if itf.get("role"):
         detalle.append(f'rol {itf["role"]}')
-    item_in = _item(itf, "item_in", f"Trafico entrada {itf['ifname']} (Mbps)")
-    item_out = _item(itf, "item_out", f"Trafico salida {itf['ifname']} (Mbps)")
+    item_in = _item(itf, "item_in",
+                    names["traffic_in"].format(ifname=itf["ifname"]))
+    item_out = _item(itf, "item_out",
+                     names["traffic_out"].format(ifname=itf["ifname"]))
     descripcion = ("Enlace simulado. " if simulated else "Enlace. ") \
         + " · ".join(detalle).capitalize() + "."
     return {
@@ -413,7 +445,9 @@ def _targets_mbps(inv, seccion, grupo, solo_kind=None, alias_ifname=False):
     targets, nombres, kinds = [], [], []
     for n, (d, i) in enumerate(enlaces):
         nombre = i["ifname"] if alias_ifname else _nombre(d, i)
-        item_in = _item(i, "item_in", f"Trafico entrada {i['ifname']} (Mbps)")
+        names = _item_names(inv)
+        item_in = _item(i, "item_in",
+                        names["traffic_in"].format(ifname=i["ifname"]))
         targets.append(target(
             d["host"], f"/^{esc(item_in)}$/", grupo, f"U{n}", alias=nombre))
         nombres.append(nombre)
@@ -426,7 +460,9 @@ def _targets_util(inv, seccion, grupo):
     targets, nombres, kinds = [], [], []
     for n, (d, i) in enumerate(_enlaces(inv, seccion)):
         nombre = _nombre(d, i)
-        item_util = _item(i, "item_util", f"Utilizacion {i['ifname']} (%)")
+        names = _item_names(inv)
+        item_util = _item(i, "item_util",
+                          names["utilization"].format(ifname=i["ifname"]))
         targets.append(target(
             d["host"], f"/^{esc(item_util)}$/", grupo, f"U{n}", alias=nombre))
         nombres.append(nombre)
@@ -490,11 +526,13 @@ def _card(inv, seccion, titulo, grupo, pid, grid):
         pons = _pons(inv)
         if not pons:
             return None
+        names = _item_names(inv)
         t = []
         for n, (d, i) in enumerate(pons):
+            item_util = names["utilization"].format(ifname=i["ifname"])
             t.append(target(
                 d["host"],
-                f"/^Utilizacion {esc(i['ifname'])} \\(%\\)$/",
+                f"/^{esc(item_util)}$/",
                 grupo, f"P{n}", alias=_nombre(d, i)))
         return panel_gauge(
             f"{titulo} (%)",
@@ -505,10 +543,12 @@ def _card(inv, seccion, titulo, grupo, pid, grid):
         radios = _radios(inv)
         if not radios:
             return None
+        names = _item_names(inv)
         t, n = [], []
         for idx, (d, i) in enumerate(radios):
             nombre = _nombre(d, i)
-            t.append(target(d["host"], f"/^Clientes WiFi {esc(i['band'])}/",
+            item_clients = names["wifi_clients"].format(band=i["band"])
+            t.append(target(d["host"], f"/^{esc(item_clients)}/",
                             grupo, f"C{idx}", alias=nombre))
             n.append(nombre)
         return panel_stat_spark(
@@ -531,11 +571,13 @@ def _panel_radios(inv, grupo, pid, grid):
     radios = _radios(inv)
     if not radios:
         return None
+    names = _item_names(inv)
     return {
         "id": pid, "type": "timeseries", "title": "Trafico por radio (Mbps)",
         "description": "Throughput de cada radio WiFi, por AP y banda.",
         "datasource": DS_ZBX, "gridPos": grid,
-        "targets": [target(d["host"], f"/^Trafico radio {esc(i['band'])} \\(Mbps\\)$/",
+        "targets": [target(d["host"],
+                           f"/^{esc(names['wifi_radio'].format(band=i['band']))}$/",
                            grupo, f"R{n}", alias=_nombre(d, i))
                     for n, (d, i) in enumerate(radios)],
         "fieldConfig": {"defaults": {
@@ -594,6 +636,7 @@ def generar_detalle(inv: dict, seccion: str, titulo: str):
     grupo = "/.*/"
     unidad = inv.get("unit", "Mbps")
     simulated = bool(inv.get("simulated", True))
+    names = _item_names(inv)
     enlaces = _enlaces(inv, seccion)
     pons = _pons(inv) if seccion == "pon" else []
     radios = _radios(inv) if seccion == "wifi" else []
@@ -609,9 +652,10 @@ def generar_detalle(inv: dict, seccion: str, titulo: str):
         for host, (dev, ifaces) in por_host.items():
             targets, nombres, kinds = [], [], []
             for n, itf in enumerate(ifaces):
+                item_in = names["traffic_in"].format(ifname=itf["ifname"])
                 targets.append(target(
                     dev["host"],
-                    f"/^Trafico entrada {esc(itf['ifname'])} \\(Mbps\\)$/",
+                    f"/^{esc(item_in)}$/",
                     grupo, f"V{n}", alias=itf["ifname"]))
                 nombres.append(itf["ifname"])
                 kinds.append(dev.get("kind"))
@@ -630,21 +674,27 @@ def generar_detalle(inv: dict, seccion: str, titulo: str):
     if seccion == "pon":
         paneles.append(panel_barras(
             "ONUs online por PON", "ONUs registradas en cada puerto PON.",
-            [target(d["host"], f"/^ONUs online PON {esc(i['ifname'])}/", grupo,
-                    f"P{n}", alias=_nombre(d, i)) for n, (d, i) in enumerate(pons)],
+            [target(d["host"],
+                    f"/^{esc(names['pon_onus'].format(ifname=i['ifname']))}/",
+                    grupo, f"P{n}", alias=_nombre(d, i))
+             for n, (d, i) in enumerate(pons)],
             "short", pid, {"h": 6, "w": 12, "x": 0, "y": y}))
         pid += 1
         paneles.append(panel_barras(
             "Utilizacion por PON (%)", "Uso de la capacidad de cada PON.",
-            [target(d["host"], f"/^Utilizacion {esc(i['ifname'])} \\(%\\)$/", grupo,
-                    f"P{n}", alias=_nombre(d, i)) for n, (d, i) in enumerate(pons)],
+            [target(d["host"],
+                    f"/^{esc(names['utilization'].format(ifname=i['ifname']))}$/",
+                    grupo, f"P{n}", alias=_nombre(d, i))
+             for n, (d, i) in enumerate(pons)],
             "percent", pid, {"h": 6, "w": 12, "x": 12, "y": y}, capacity=100))
         pid += 1
         y += 6
     if seccion == "wifi":
         paneles.append(panel_barras(
             "Clientes WiFi por radio", "Clientes asociados a cada radio.",
-            [target(d["host"], f"/^Clientes WiFi {esc(i['band'])}/", grupo, f"C{n}")
+            [target(d["host"],
+                    f"/^{esc(names['wifi_clients'].format(band=i['band']))}/",
+                    grupo, f"C{n}")
              for n, (d, i) in enumerate(radios)],
             "short", pid, {"h": 6, "w": 12, "x": 0, "y": y}))
         pid += 1
@@ -661,7 +711,8 @@ def generar_detalle(inv: dict, seccion: str, titulo: str):
             y += alto
         paneles.append(panel_enlace(dev, itf, grupo, pid,
                                     {"h": alto, "w": ancho, "x": x, "y": y},
-                                    unidad=unidad, simulated=simulated))
+                                    unidad=unidad, simulated=simulated,
+                                    names=names))
         pid += 1
         x += ancho
     return _dashboard(f"Trafico - {titulo}", f"trafico-{seccion}",
